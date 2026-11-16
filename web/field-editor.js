@@ -60,3 +60,36 @@ export function fieldSources(record, field) {
     return !definitions.some(other => other.path === source.path && other.line > source.line && other.line <= origin.line);
   }));
 }
+export function preferredFieldSource(record, sources, preferredPath = '') {
+  const definitions = record.definitions ?? record.sources;
+  const byPath = new Map(), counts = new Map();
+  const key = source => source.path+'\0'+source.line;
+  for (const source of definitions) {
+    if (!byPath.has(source.path)) byPath.set(source.path,[]);
+    byPath.get(source.path).push(source);
+  }
+  for (const entries of byPath.values()) entries.sort((a,b) => a.line-b.line);
+  for (const origins of Object.values(record.origins ?? {})) {
+    const owners = new Set();
+    for (const origin of origins) {
+      let owner;
+      for (const source of byPath.get(origin.path) ?? []) {
+        if (source.line > origin.line) break;
+        owner = source;
+      }
+      if (owner) owners.add(key(owner));
+    }
+    for (const owner of owners) counts.set(owner,(counts.get(owner) ?? 0)+1);
+  }
+  const scoped = sources.some(source => source.path === preferredPath);
+  let best = -1;
+  for (let index=0; index<sources.length; index++) {
+    const source = sources[index];
+    if (scoped && source.path !== preferredPath) continue;
+    const previous = sources[best], score = counts.get(key(source)) ?? 0;
+    const previousScore = previous ? counts.get(key(previous)) ?? 0 : -1;
+    if (!previous || score > previousScore || score === previousScore &&
+        (source.path < previous.path || source.path === previous.path && source.line < previous.line)) best = index;
+  }
+  return best;
+}

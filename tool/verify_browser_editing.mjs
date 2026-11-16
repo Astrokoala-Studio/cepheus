@@ -9,7 +9,7 @@ const repo=path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const {chromium}=createRequire(path.join(repo,'.dart_tool/browser-check/package.json'))('playwright');
 const root=await mkdtemp(path.join(tmpdir(),'cepheus-browser-edit-'));
 const facts=path.join(root,'facts.cep'), extra=path.join(root,'extra.cep');
-await writeFile(facts,'\ufeff# Keep this comment\r\nItem A\r\n  name: Alpha\r\n  score: 1\r\n  active: true\r\n  friend: @B\r\n  tags: [old, @B]\r\n  settings:\r\n    theme: dark\r\n    flags: [one, @B]\r\n  关系\r\n    @B\r\n      weight: 2\r\n\r\nItem B\r\n  name: Beta\r\n\r\n关系 Team\r\n  [@A, @B]\r\n');
+await writeFile(facts,'\ufeff# Keep this comment\r\nItem A\r\n  name: Alpha\r\n  score: 1\r\n  active: true\r\n  friend: @B\r\n  tags: [old, @B]\r\n  settings:\r\n    theme: dark\r\n    flags: [one, @B]\r\n  关系\r\n    @B\r\n      weight: 2\r\n\r\nItem B\r\n  name: Beta\r\n\r\n关系 Team\r\n  [@A, @B]\r\n\r\nItem A\r\n  secondary: Another declaration\r\n');
 await writeFile(extra,'Item A\n  note: Another definition\n');
 const server=spawn(path.join(repo,'dist',process.platform==='win32'?'cepheus.exe':'cepheus'),['serve','--root',root,'--port','0'],{windowsHide:true,env:{...process.env,CEPHEUS_WEB_DIR:path.join(repo,'web')}});
 let browser;
@@ -27,7 +27,7 @@ try {
  async function edit(name){await page.getByRole('button',{name:'修改字段：'+name,exact:true}).click();await editor.waitFor();assert.equal(await page.getByRole('dialog').count(),0,'Editing happens inside the property row without a popup');assert.equal(await page.locator('.mb-property [data-field-form]').count(),1);assert.equal(await type().count(),0,'Existing fields have no type switch');}
  async function save(){await editor.getByRole('button',{name:'保存',exact:true}).click();await page.waitForFunction(()=>!document.querySelector('[data-field-form]')||!!document.querySelector('[data-field-form] [role="alert"]'));assert.equal(await editor.getByRole('alert').count(),0,await editor.getByRole('alert').allTextContents());await idle();}
  async function record(id='A'){return (await (await fetch(base+'api/browser?'+new URLSearchParams({mode:'record',id}))).json()).result.record;}
- async function add(name,kind,text){await page.getByRole('button',{name:'＋ 字段',exact:true}).click();await field().fill(name);await type().selectOption(kind);if(kind!=='null')await value().fill(text);await page.getByLabel('写入来源',{exact:true}).selectOption({label:'extra.cep:1'});await save();}
+ async function add(name,kind,text){await page.getByRole('button',{name:'＋ 字段',exact:true}).click();await field().fill(name);await type().selectOption(kind);if(kind!=='null')await value().fill(text);assert.equal(await page.getByLabel('写入来源',{exact:true}).count(),0,'New fields choose their definition automatically');assert.equal(await editor.getByRole('button',{name:'保存',exact:true}).isEnabled(),true);await save();}
  await page.goto(base+'browser.html?type=Item');await idle();
  await page.locator('[data-field-row="name"] .mb-property-value').click();await editor.waitFor();
  assert.equal(await value().evaluate(node=>node.tagName),'INPUT','Short values become inputs in place');
@@ -61,7 +61,18 @@ try {
  assert.equal(await readFile(facts,'utf8'),beforeMap,'Opening and saving a nested map without edits preserves the exact source');
  await add('literal','map','"$ref": ordinary\nnested:\n  peers: [@B, 0]');
  assert.deepEqual((await record()).props.literal,{$map:{$ref:'ordinary',nested:{$map:{peers:[{$ref:'B'},0]}}}});
- assert.match(await readFile(extra,'utf8'),/literal:/,'New fields are written to the selected definition');
+ assert.match(await readFile(facts,'utf8'),/literal:/,'New fields prefer the definition owning most properties, even when it is not first');
+ assert.doesNotMatch(await readFile(extra,'utf8'),/literal:/);
+ const primaryText=await readFile(facts,'utf8');
+ assert.ok(primaryText.indexOf('literal:')<primaryText.indexOf('\r\nItem B'),'Automatic writes select the main declaration when a file defines the same ID twice');
+ await page.locator('[data-action="source"][data-source="extra.cep"]').click();await idle();
+ await add('scoped','text','Follow the selected source');
+ assert.match(await readFile(extra,'utf8'),/scoped:/,'A source filter supplies the automatic destination');
+ assert.equal(await readFile(facts,'utf8'),primaryText);
+ await page.locator('[data-action="source"][data-source="extra.cep"]').click();await idle();
+ await edit('note');await value().fill('Changed in its own source');await save();
+ assert.match(await readFile(extra,'utf8'),/Changed in its own source/);
+ assert.equal(await readFile(facts,'utf8'),primaryText,'Existing fields retain their own source instead of the automatic new-field destination');
  await add('empty','null','');assert.equal((await record()).props.empty,null);
  await add('备注','text','保留中文、标点和 @普通文本');assert.equal((await record()).props['备注'],'保留中文、标点和 @普通文本');
  await edit('备注');await value().fill('42');await save();assert.equal((await record()).props['备注'],'42','Numeric-looking text retains its text type');
