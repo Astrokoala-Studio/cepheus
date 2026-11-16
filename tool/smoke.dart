@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:cepheus/cepheus.dart';
+import 'package:cepheus/src/web_assets.g.dart';
 import 'package:path/path.dart' as p;
 
 void check(bool value, String message) {
@@ -20,6 +21,33 @@ void checkVersionMatchesPubspec() {
     declared == cepheusVersion,
     'pubspec version $declared != cepheusVersion $cepheusVersion',
   );
+}
+
+/// `serve` carries the presentation shell inside the executable, so a stale
+/// bundle means the shipped page no longer matches `web/`. Catch that here
+/// instead of discovering it on a running server.
+void checkWebAssetsBundled() {
+  final directory = Directory('web');
+  check(directory.existsSync(), 'web/ is missing');
+  final files = directory.listSync(recursive: true).whereType<File>();
+  check(files.isNotEmpty, 'web/ has no files');
+  for (final file in files) {
+    final key = '/${p.split(p.relative(file.path, from: directory.path)).join('/')}';
+    final bundled = webAssetBytes(key);
+    check(
+      bundled != null,
+      'web asset not bundled: $key (run dart run tool/bundle_web.dart)',
+    );
+    final onDisk = file.readAsBytesSync();
+    final sameLength = bundled!.length == onDisk.length;
+    final sameBytes = sameLength &&
+        Iterable<int>.generate(onDisk.length)
+            .every((index) => bundled[index] == onDisk[index]);
+    check(
+      sameBytes,
+      'bundled copy of $key is stale (run dart run tool/bundle_web.dart)',
+    );
+  }
 }
 
 /// Pattern table for `.cepignore`: directory-only rules, unanchored names,
@@ -166,6 +194,7 @@ Future<void> main() async {
   checkVersionMatchesPubspec();
   checkIgnorePatterns();
   checkInitScaffold();
+  checkWebAssetsBundled();
 
   final status = host.status(project: '三国');
   check(status['indexState'] == 'ready', 'model should be ready');

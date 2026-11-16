@@ -238,12 +238,16 @@ function render() {
     ctx.globalAlpha = 1;
   }
 
+  // Without edges every node has degree 0; hiding low-degree labels would then
+  // blank the whole view, so only filter labels when there is something to
+  // filter against.
+  const hideIsolated = graph.edges.length > 0;
   const showLabels = focusId || graph.nodes.length <= 40 || camera.zoom >= 1.6;
   if (showLabels) {
     for (const p of nodes) {
       const isFocus = p.node.id === focusId;
       if (focusId && !isFocus && !visible.has(p.node.id)) continue;
-      if (!focusId && graph.nodes.length > 40 && camera.zoom < 2.2 && (degrees.get(p.node.id) || 0) < 3) continue;
+      if (hideIsolated && !focusId && graph.nodes.length > 40 && camera.zoom < 2.2 && (degrees.get(p.node.id) || 0) < 1) continue;
       const label = String(p.node.id);
       ctx.font = isFocus ? '600 12px ui-sans-serif, -apple-system, "PingFang SC", sans-serif' : '500 10px ui-sans-serif, -apple-system, "PingFang SC", sans-serif';
       const metrics = ctx.measureText(label);

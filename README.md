@@ -76,6 +76,14 @@ cepheus init --root ~/knowledge/三国
 cepheus status --root ~/knowledge/三国 --project .
 ```
 
+已有项目想换新版说明书，跑 `cepheus upgrade`：
+
+```bash
+cepheus upgrade --root ~/knowledge/三国 --project .
+```
+
+它只重写 `SKILL.md`，不动 `.cep`、`.cepv`、`.cepignore`；`state` 返回 `created` / `updated` / `unchanged`。
+
 生成三样东西：
 
 | 路径 | 作用 |
@@ -180,13 +188,23 @@ dart run tool/sync_version.dart --check  # 只校验，漂移则退出码 1
 
 `tool/smoke.dart` 启动时也会校验两者一致，避免 `cepheus --version` 报出过期版本号。
 
+## 界面资源
+
+`serve` 会把 `web/` 里的页面、脚本、样式打进可执行文件，所以在任何目录下启动都能打开网页；磁盘上有 `web/` 时优先用磁盘（开发时改完刷新就能看到）。
+
+```bash
+dart run tool/bundle_web.dart   # 改完 web/ 后重新打包
+```
+
+`tool/smoke.dart` 会比较磁盘与内置副本，不一致就失败。启动时会打印 `shell: embedded` 或 `shell: <路径>`。
+
 ## 目录
 
 ```text
 bin/cepheus.dart           CLI 入口
 lib/src/core/              Cepheus parser / store / query / runtime
 lib/src/project_host.dart  项目根目录授权与 runtime 缓存
-lib/src/init.dart          `cepheus init` 脚手架（生成 .cepignore 与 agents 技能）
+lib/src/init.dart          `cepheus init` / `cepheus upgrade` 脚手架与说明书升级
 lib/src/core/cepignore.dart .cepignore 规则解析
 lib/src/cli.dart           status / query / describe / neighbors / init / serve / mcp
 lib/src/mcp_server.dart    MCP stdio server
@@ -211,3 +229,4 @@ dart run tool/sync_version.dart --check
 - 这是独立项目的首个可运行版本，尚未把 Crux2 的正式 `ConstellationView` Svelte renderer 迁入。
 - web shell 的布局是确定性的轻量 3D 投影，不是大规模图布局算法；正式 view 迁移后再替换。
 - 核心代码目前直接复制自 Crux2，后续可以把 `lib/src/core` 发布成 package，让 Crux2 反过来依赖 Cepheus。
+- `.cepv` 只做编译期校验（对照当前模型查类型、属性、查询参数），`serve` 还不执行里面的查询。

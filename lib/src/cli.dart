@@ -13,6 +13,7 @@ Cepheus — a programming language for knowledge
 
 Usage:
   cepheus init     [--root DIR] [--project NAME] [--force]
+  cepheus upgrade  [--root DIR] [--project NAME]   refresh the agent skill only
   cepheus status   [--root DIR] [--project NAME]
   cepheus query    --query JSON|@FILE [--root DIR] [--project NAME]
   cepheus describe --section types|properties|schema [--type TYPE] [--root DIR] [--project NAME]
@@ -95,6 +96,17 @@ Future<void> runCli(List<String> args) async {
     return;
   }
 
+  if (command == 'upgrade') {
+    printJson(
+      runUpgrade(
+        Directory(flags['root'] ?? Directory.current.path),
+        project: flags['project'],
+      ),
+      compact: compact,
+    );
+    return;
+  }
+
   final host = hostFor(flags);
 
   switch (command) {
@@ -146,7 +158,7 @@ Future<void> runCli(List<String> args) async {
       final server = PresentationServer(host, port: port);
       await server.start();
       stdout.writeln(
-        'Cepheus presentation server listening on ${server.url}',
+        'Cepheus presentation server listening on ${server.url} (shell: ${server.shellSource})',
       );
       await Future<void>.delayed(const Duration(days: 3650));
     case 'mcp':

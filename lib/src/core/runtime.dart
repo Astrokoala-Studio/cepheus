@@ -7,6 +7,7 @@ import 'package:path/path.dart' as p;
 import 'parser.dart';
 import 'cepignore.dart';
 import 'query.dart';
+import 'spec.dart';
 import 'store.dart';
 
 /// One explicitly selected project. Source files are the only persistent state.
@@ -16,6 +17,12 @@ class ModelRuntime {
     : store = store ?? ModelStore();
   final String root, sourcePrefix;
   final ModelStore store;
+
+  /// `.cepv` 只校验、不载入模型：这里持有它们最近一次的解析结果与诊断。
+  final Map<String, List<Json>> specDeclarations = {};
+  List<Json> specDiagnostics = const [];
+  int specRevision = 0, specCount = 0;
+  String _specDigest = '';
 
   /// Rules from `<root>/.cepignore`; a missing or unreadable file ignores
   /// nothing beyond the built-in directory names.
@@ -39,6 +46,7 @@ class ModelRuntime {
 
   Json refresh() {
     final changes = <String, String?>{}, errors = <Json>[];
+    final specTexts = <String, String>{};
     final source = _sourceDirectory();
     final seen = <String>{}, queue = <Directory>[source];
     final watch = Stopwatch()..start();
@@ -81,7 +89,10 @@ class ModelRuntime {
               queue.add(entry);
             continue;
           }
-          if (entry is! File || !entry.path.endsWith('.cep')) continue;
+          final isSpec = entry.path.endsWith('.cepv');
+          if (entry is! File ||
+              !(entry.path.endsWith('.cep') || isSpec))
+            continue;
           final relative = p
               .relative(entry.path, from: root)
               .split(p.separator)
@@ -90,7 +101,7 @@ class ModelRuntime {
           final name = sourcePrefix.isEmpty
               ? relative
               : '$sourcePrefix/$relative';
-          seen.add(name);
+          if (!isSpec) seen.add(name);
           if (++files > 4096)
             throw ModelError(
               'MODEL_BUDGET_EXCEEDED',
@@ -129,8 +140,11 @@ class ModelRuntime {
                 {'path': name},
               );
             final hash = sha256.convert(data).toString();
-            if (store.knownHash(name) != hash)
+            if (isSpec) {
+              specTexts[name] = utf8.decode(data);
+            } else if (store.knownHash(name) != hash) {
               changes[name] = utf8.decode(data);
+            }
           } on ModelError catch (e) {
             errors.add(e.toJson());
           } on FileSystemException {
@@ -167,7 +181,57 @@ class ModelRuntime {
       for (final name in store.knownSources().keys) {
         if (!seen.contains(name)) changes[name] = null;
       }
-    return store.apply(changes, readErrors: errors);
+    final status = store.apply(changes, readErrors: errors);
+    _validateSpecs(specTexts);
+    return status;
+  }
+
+  /// 只做校验：解析 `.cepv`，对着当前模型查结构，错了记诊断。
+  void _validateSpecs(Map<String, String> texts) {
+    final declarations = <String, List<Json>>{};
+    final diagnostics = <Json>[];
+    final owners = <String, List<String>>{};
+    final validator = SpecValidator(store);
+    for (final entry in texts.entries) {
+      try {
+        final parsed = ModelParser(
+          entry.key,
+          entry.value,
+          sha256.convert(utf8.encode(entry.value)).toString(),
+        ).parse();
+        declarations[entry.key] = parsed;
+        for (final declaration in parsed) {
+          (owners[declaration['id'] as String] ??= <String>[]).add(entry.key);
+        }
+        diagnostics.addAll(validator.validate(entry.key, parsed));
+      } on ModelError catch (e) {
+        diagnostics.add({...e.toJson(), 'path': entry.key});
+      }
+    }
+    for (final entry in owners.entries) {
+      if (entry.value.length < 2) continue;
+      diagnostics.add({
+        'code': 'E_SPEC_DUPLICATE',
+        'message': '呈现 `${entry.key}` 在 ${entry.value.length} 份文件里重名。',
+        'path': entry.value.join(', '),
+        'hint': '一份呈现一个名字；重名的先改名。',
+      });
+    }
+    final pieces = texts.entries
+        .map((e) => '${e.key}\u0000${sha256.convert(utf8.encode(e.value))}')
+        .toList()
+      ..sort();
+    final digest =
+        sha256.convert(utf8.encode(pieces.join('\u0001'))).toString();
+    if (digest != _specDigest) {
+      _specDigest = digest;
+      specRevision++;
+    }
+    specDeclarations
+      ..clear()
+      ..addAll(declarations);
+    specDiagnostics = diagnostics;
+    specCount = texts.length;
   }
 
   Json run(String method, Json input) {
@@ -184,8 +248,27 @@ class ModelRuntime {
         ],
       );
     }
-    return ModelQuery(store).run(method, input);
+    final result = ModelQuery(store).run(method, input);
+    return method == 'model_status' ? _withSpecs(result) : result;
   }
+
+  /// 把 `.cepv` 的诊断并进 status，agent 每次查询都能看见。
+  Json _withSpecs(Json status) {
+    final merged = [
+      ...(status['diagnostics'] as List? ?? const []).cast<Json>(),
+      ...specDiagnostics,
+    ];
+    return {
+      ...status,
+      'specCount': specCount,
+      'specRevision': specRevision,
+      'specIndexState': specDiagnostics.isEmpty ? 'ready' : 'error',
+      'diagnosticCount': merged.length,
+      'diagnosticsLimited': false,
+      'diagnostics': merged,
+    };
+  }
+
 }
 
 /// Lazy worker, one resident project, idle eviction, bounded pending requests.
