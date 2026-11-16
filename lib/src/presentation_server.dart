@@ -6,6 +6,7 @@ import 'presentation_layout.dart';
 import 'package:path/path.dart' as p;
 
 import 'bundled_assets.dart';
+import 'codec.dart';
 import 'core/parser.dart';
 import 'core/query.dart';
 import 'presentation.dart';
@@ -87,7 +88,8 @@ class PresentationServer {
                   error.code == 'PROJECT_NOT_FOUND' ||
                   error.code == 'RECORD_NOT_FOUND'
               ? 404
-              : error.code == 'PRESENTATION_CHANGED'
+              : ['PRESENTATION_CHANGED', 'SOURCE_CHANGED', 'REVISION_CHANGED']
+                      .contains(error.code)
                   ? 409
                   : 400);
     } on FormatException {
@@ -115,7 +117,8 @@ class PresentationServer {
 
   Future<void> _api(HttpRequest request) async {
     final path = request.uri.path;
-    final post = path == '/api/query' || path == '/api/layout';
+    final post =
+        path == '/api/query' || path == '/api/layout' || path == '/api/update';
     if (request.method != (post ? 'POST' : 'GET')) {
       await _json(request,
           {'ok': false, 'error': post ? 'Use POST.' : 'Use GET.'}, 405);
@@ -125,6 +128,8 @@ class PresentationServer {
     final project = parameters['project'];
     switch (path) {
       case '/api/layout':
+      case '/api/update':
+        final updating = path == '/api/update';
         final origin = request.headers.value('origin');
         final authority = request.headers.value('host');
         if (request.headers.value('sec-fetch-site') == 'cross-site' ||
@@ -134,14 +139,17 @@ class PresentationServer {
               {
                 'ok': false,
                 'error': {
-                  'code': 'LAYOUT_ORIGIN',
-                  'message': 'Save layout from this presentation server.'
+                  'code': updating ? 'UPDATE_ORIGIN' : 'LAYOUT_ORIGIN',
+                  'message': 'Save changes from this presentation server.'
                 }
               },
               403);
           return;
         }
-        if (request.headers.contentType?.mimeType != 'application/json') {
+        if (!(updating
+            ? ['application/json', 'text/plain', 'text/cep']
+                .contains(request.headers.contentType?.mimeType)
+            : request.headers.contentType?.mimeType == 'application/json')) {
           await _json(
               request, {'ok': false, 'error': 'Use application/json.'}, 415);
           return;
@@ -150,19 +158,29 @@ class PresentationServer {
         await for (final chunk in request) {
           if (bytes.length + chunk.length > 65536) {
             await _json(request,
-                {'ok': false, 'error': 'Layout body exceeds 64 KiB.'}, 413);
+                {'ok': false, 'error': 'Save request exceeds 64 KiB.'}, 413);
             return;
           }
           bytes.addAll(chunk);
         }
-        final input = jsonDecode(utf8.decode(bytes));
+        final input = updating
+            ? decodeDocument(utf8.decode(bytes))
+            : jsonDecode(utf8.decode(bytes));
         if (input is! Map<String, dynamic>)
-          throw ModelError(
-              'INVALID_LAYOUT', 'Expected a layout update object.');
+          throw ModelError(updating ? 'INVALID_UPDATE' : 'INVALID_LAYOUT',
+              'Expected an update object.');
+        if (updating &&
+            input.containsKey('project') &&
+            input['project'] != (project ?? host.defaultProject)) {
+          throw ModelError('PROJECT_SCOPE',
+              'Update project must match the selected project.');
+        }
         await _json(request, {
           'ok': true,
-          'result':
-              savePresentationLayout(host.projectDirectory(project), input)
+          'result': updating
+              ? host.run('model_update', {...input}..remove('project'),
+                  project: project)
+              : savePresentationLayout(host.projectDirectory(project), input)
         });
       case '/api/health':
         await _json(request,

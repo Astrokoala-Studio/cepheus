@@ -524,6 +524,12 @@ class ModelBrowser {
       ..._summary(record),
       'props': record['props'],
       'origins': record['origins'],
+      'definitions': [
+        for (final origin in (record['sources'] as List).take(256))
+          {
+            for (final key in ['path', 'line', 'sourceHash']) key: origin[key]
+          }
+      ],
       'sources': sources,
       'references': references.take(40).toList(),
       'referenceCount': references.length,

@@ -282,6 +282,7 @@ cepheus guide --topic presentations
 | `GET /api/schema?section=schema&type=人物` | observed schema |
 | `GET /api/graph` | 有向边、对象、独立群体、revision 和截断状态 |
 | `POST /api/query` | body 为 query object |
+| `POST /api/update` | CEP/JSON 定义更新；使用来源 hash 校验并写回 `.cep` |
 | `POST /api/layout` | 按文件 revision 保存或清除 `.cepv` 节点位置 |
 | `GET /api/scene?presentation=overview.presentation.html` | 一致 revision 的 scene |
 | `GET /api/info?id=黄忠` | 按类型默认 view 读取引用对象的 info card scene |
@@ -304,6 +305,10 @@ cepheus guide --topic presentations
 字段详情显示数值的平均值、中位数和范围，或常见值及频次；全部唯一时显示示例值。
 统计由 runtime 从完整筛选范围计算，复用 CLI/MCP 的 `describe --section schema`。
 保存 `.cep` 后，浏览器会随 runtime 发布自动刷新；主题和语言偏好保存在当前浏览器。
+条目详情的“＋ 字段”和各属性旁的“修改”可直接编辑事实，支持文本、数字、布尔、
+引用、列表、映射与 null。列表和映射使用 CEP 语法；多处定义时选择写入来源。
+保存复用 runtime update：校验通过后写回 `.cep`，保留注释、BOM 和换行；源文件发生
+变化时拒绝旧版本写入。HTTP 更新仅接受本站请求，输入上限 64 KiB。
 
 ## 验证
 
@@ -334,6 +339,7 @@ verify 使用隔离临时项目检查项目范围、HTML spec、跨 dataset revi
 ```sh
 npm install --prefix .dart_tool/browser-check --no-package-lock playwright
 node tool/verify_browser_storage.mjs
+node tool/verify_browser_editing.mjs
 ```
 
 自定义 view 还需要浏览器检查。内置 views 是轻量实现，不是大规模图布局引擎；scene

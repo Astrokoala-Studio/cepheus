@@ -1,0 +1,82 @@
+import {createRequire} from 'node:module';
+import {fileURLToPath} from 'node:url';
+import {mkdtemp,writeFile,readFile,rm} from 'node:fs/promises';
+import {spawn} from 'node:child_process';
+import {tmpdir} from 'node:os';
+import path from 'node:path';
+import assert from 'node:assert/strict';
+const repo=path.dirname(path.dirname(fileURLToPath(import.meta.url)));
+const {chromium}=createRequire(path.join(repo,'.dart_tool/browser-check/package.json'))('playwright');
+const root=await mkdtemp(path.join(tmpdir(),'cepheus-browser-edit-'));
+const facts=path.join(root,'facts.cep'), extra=path.join(root,'extra.cep');
+await writeFile(facts,'\ufeff# Keep this comment\r\nItem A\r\n  name: Alpha\r\n  score: 1\r\n  active: true\r\n  friend: @B\r\n  tags: [old, @B]\r\n  settings:\r\n    theme: dark\r\n    flags: [one, @B]\r\n  关系\r\n    @B\r\n      weight: 2\r\n\r\nItem B\r\n  name: Beta\r\n\r\n关系 Team\r\n  [@A, @B]\r\n');
+await writeFile(extra,'Item A\n  note: Another definition\n');
+const server=spawn(path.join(repo,'dist',process.platform==='win32'?'cepheus.exe':'cepheus'),['serve','--root',root,'--port','0'],{windowsHide:true,env:{...process.env,CEPHEUS_WEB_DIR:path.join(repo,'web')}});
+let browser;
+try {
+ const base=await new Promise((resolve,reject)=>{server.on('error',reject);server.stdout.on('data',chunk=>{const match=String(chunk).match(/listening on (http:\/\/[^\s]+)/);if(match)resolve(match[1]);});server.on('exit',code=>reject(new Error('Server exited: '+code)));});
+ browser=await chromium.launch({headless:true,...(process.platform==='win32'?{channel:'msedge'}:{})});
+ const context=await browser.newContext({viewport:{width:1280,height:820},locale:'zh-CN'});
+ const page=await context.newPage();page.setDefaultTimeout(15000);
+ const errors=[];page.on('pageerror',error=>errors.push(error.message));
+ const idle=()=>page.waitForSelector('.model-browser[aria-busy="false"] .mb-table');
+ const dialog=page.locator('.mb-field-dialog');
+ const field=()=>page.getByLabel('字段名称',{exact:true});
+ const value=()=>page.getByLabel('值',{exact:true});
+ const type=()=>page.getByLabel('值类型',{exact:true});
+ async function edit(name){await page.getByRole('button',{name:'修改字段：'+name,exact:true}).click();await dialog.waitFor();}
+ async function save(){await dialog.getByRole('button',{name:'保存',exact:true}).click();await page.waitForFunction(()=>!document.querySelector('.mb-field-dialog')||!!document.querySelector('.mb-field-dialog [role="alert"]'));assert.equal(await dialog.getByRole('alert').count(),0,await dialog.getByRole('alert').allTextContents());await idle();}
+ async function record(id='A'){return (await (await fetch(base+'api/browser?'+new URLSearchParams({mode:'record',id}))).json()).result.record;}
+ async function add(name,kind,text){await page.getByRole('button',{name:'＋ 字段',exact:true}).click();await field().fill(name);await type().selectOption(kind);if(kind!=='null')await value().fill(text);await page.getByLabel('写入来源',{exact:true}).selectOption({label:'extra.cep:1'});await save();}
+ await page.goto(base+'browser.html?type=Item');await idle();
+ await edit('name');await value().fill('新的名称\n第二行');await save();
+ assert.equal((await record()).props.name,'新的名称\n第二行');
+ await edit('score');await type().selectOption('number');await value().fill('42.5');await save();
+ assert.equal((await record()).props.score,42.5);
+ await edit('active');await value().selectOption('false');await save();assert.equal((await record()).props.active,false);
+ await edit('friend');await value().fill('@Missing');await dialog.getByRole('button',{name:'保存',exact:true}).click();await dialog.getByRole('alert').waitFor();
+ assert.deepEqual((await record()).props.friend,{$ref:'B'},'Invalid references leave the model unchanged');
+ assert.equal(await value().inputValue(),'@Missing','Failed edits retain the draft');
+ await value().fill('@A');await save();assert.deepEqual((await record()).props.friend,{$ref:'A'});
+ await edit('tags');await value().fill('[changed, @B, false, 0]');await save();
+ assert.deepEqual((await record()).props.tags,['changed',{$ref:'B'},false,0]);
+ const beforeMap=await readFile(facts,'utf8');await edit('settings');await save();
+ assert.equal(await readFile(facts,'utf8'),beforeMap,'Opening and saving a nested map without edits preserves the exact source');
+ await add('literal','map','"$ref": ordinary\nnested:\n  peers: [@B, 0]');
+ assert.deepEqual((await record()).props.literal,{$map:{$ref:'ordinary',nested:{$map:{peers:[{$ref:'B'},0]}}}});
+ assert.match(await readFile(extra,'utf8'),/literal:/,'New fields are written to the selected definition');
+ await add('empty','null','');assert.equal((await record()).props.empty,null);
+ await add('备注','text','保留中文、标点和 @普通文本');assert.equal((await record()).props['备注'],'保留中文、标点和 @普通文本');
+ await page.locator('[data-mode="schema"]').click();await idle();assert.equal(await page.getByLabel('在表格中显示：literal',{exact:true}).count(),1);
+ await page.locator('[data-mode="items"]').click();await idle();await page.reload();await idle();
+ assert.equal(await page.getByRole('button',{name:'修改字段：literal',exact:true}).count(),1,'Saved fields survive reload');
+ await edit('score');await value().fill('99');
+ await writeFile(facts,(await readFile(facts,'utf8')).replace('42.5','43.5'));
+ await dialog.getByRole('button',{name:'保存',exact:true}).click();await dialog.getByRole('alert').waitFor();
+ assert.match(await dialog.getByRole('alert').innerText(),/源文件已变化/);
+ assert.equal((await record()).props.score,43.5,'Stale source hashes never overwrite a newer edit');
+ await dialog.getByRole('button',{name:'取消',exact:true}).click();await page.reload();await idle();
+ await edit('score');await value().fill('44.5');await save();
+ const bytes=await readFile(facts);assert.equal(bytes.subarray(0,3).toString('hex'),'efbbbf');assert.match(bytes.toString('utf8'),/^\ufeff# Keep this comment\r\n/);
+ assert.ok(!/(?<!\r)\n/.test(bytes.toString('utf8')),'Editing preserves uniform CRLF');
+ await page.locator('button[data-kind="edge"]').click();await idle();await edit('weight');await value().fill('3');await save();
+ const edge=(await (await fetch(base+'api/browser?kind=edge')).json()).result.record;assert.equal(edge.props.weight,3,'Edge properties use their source/target identity');
+ await page.locator('button[data-kind="group"]').click();await idle();await edit('成员');await value().fill('[@B, @A]');await save();
+ assert.deepEqual((await record('Team')).members,['A','B'],'Group member values retain reference semantics');
+ const b=await record('B'), owner=b.definitions[0];
+ const jsonUpdate=await fetch(base+'api/update',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({target:'B',source:owner.path,declarationLine:owner.line,expectedSourceHash:owner.sourceHash,set:{rating:0}})});
+ assert.equal(jsonUpdate.status,200);assert.equal((await record('B')).props.rating,0,'The same HTTP update supports structured JSON and preserves zero');
+ const baseline=await readFile(facts,'utf8');
+ const deny=await fetch(base+'api/update',{method:'POST',headers:{'Content-Type':'application/json',Origin:'https://foreign.example'},body:'{}'});
+ assert.equal(deny.status,403);assert.equal((await deny.json()).error.code,'UPDATE_ORIGIN');
+ const mismatch=await fetch(base+'api/update',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({project:'other',target:'A',set:{score:100},expectedSourceHash:'0'.repeat(64)})});
+ assert.equal(mismatch.status,400);assert.equal((await mismatch.json()).error.code,'PROJECT_SCOPE');
+ const oversized=await fetch(base+'api/update',{method:'POST',headers:{'Content-Type':'text/cep'},body:'x'.repeat(65537)});assert.equal(oversized.status,413);
+ assert.equal(await readFile(facts,'utf8'),baseline,'Rejected HTTP writes do not touch facts');
+ assert.deepEqual(errors,[]);
+ console.log('Browser editing: OK (new fields, all value types, source ownership, nested/literal maps, schema refresh, persistence, stale writes, BOM/CRLF, edges, groups, origin and project scope)');
+} finally {
+ await browser?.close();server.kill();
+ await new Promise(resolve=>server.exitCode!=null?resolve():server.once('exit',resolve));
+ if(path.dirname(root)===tmpdir()&&path.basename(root).startsWith('cepheus-browser-edit-'))await rm(root,{recursive:true,force:true});
+}

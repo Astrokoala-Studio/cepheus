@@ -59,7 +59,10 @@ dynamic decodeDocument(String source, {String path = '<input>'}) {
           'INVALID_INPUT', 'An Update header already supplies target.');
     }
     result['target'] = declaration['id'];
-    // Update values keep CEP's explicit map/reference distinction.
+  }
+  // Both Update headers and request mappings with an explicit target carry
+  // model values. Preserve literal maps whose keys look like reference tags.
+  if (result.containsKey('target')) {
     final values = declaration['props']['set'];
     if (values is Map && values[r'$map'] is Map)
       result['set'] = values[r'$map'];
