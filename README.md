@@ -2,7 +2,38 @@
 
 Cepheus 是一个“知识即程序”的 Dart runtime：`.cep` 源文件是唯一事实来源，runtime 在内存中编译对象、关系与群体，并对外提供查询、CLI、MCP 和 presentation web 服务。
 
-这个仓库从 Crux2 的 `backend/lib/declarative` 独立出来，目标是让 Cepheus 不再依赖 Crux 应用壳。当前版本是可运行的 v0.1 脚手架，核心 parser / store / query / runtime 已迁入。
+这个仓库从 Crux2 的 `backend/lib/declarative` 独立出来，目标是让 Cepheus 不再依赖 Crux 应用壳。当前版本 0.2：核心 parser / store / query / runtime 已迁入，0.2 补齐了 `init` 脚手架、`.cepignore` 与版本单一来源。
+
+## 安装 CLI
+
+CLI 没有发布到 pub.dev（`publish_to: none`），所以只能从源码装。三种方式：
+
+**编译为独立 exe（推荐）**
+
+```powershell
+dart compile exe bin\cepheus.dart -o %USERPROFILE%\.local\bin\cepheus.exe
+```
+
+产物约 7 MB，自带 Dart 运行时，不依赖 PATH 上的 `dart`，启动比 `dart run` 快。`%USERPROFILE%\.local\bin` 默认在 PATH 上，装完直接 `cepheus --version` 可用；改了代码要重新编译。
+
+**pub 全局激活（路径源）**
+
+```powershell
+dart pub global activate --source path C:\Projects\cepheus
+```
+
+生成 `%LOCALAPPDATA%\Pub\Cache\bin\cepheus.bat`。注意该目录默认不在 PATH 上，需要自行添加或用全路径；好处是直接跑源码，改代码即时生效。
+
+**薄 wrapper**
+
+在任一 PATH 目录放 `cepheus.bat`：
+
+```bat
+@echo off
+dart run C:\Projects\cepheus\bin\cepheus.dart %*
+```
+
+依赖 PATH 上的 `dart`，每次启动有 JIT 开销。
 
 ## 快速开始
 
@@ -32,7 +63,40 @@ dart run bin/cepheus.dart neighbors --root examples --project 三国 \
   --ids 刘备 --depth 1
 ```
 
-`--query` 也接受 `@path/to/query.json`。所有命令输出 JSON，`--json` 使用紧凑格式。
+`--query` 也接受 `@path/to/query.json`。所有命令输出 JSON，`--json` 使用紧凑格式。退出码：参数/用法错误 64，模型与作用域错误 1（错误 JSON 打到 stderr）。
+
+## 初始化项目
+
+```bash
+# 在根目录下新建一个项目
+cepheus init --root ~/knowledge --project 三国
+
+# 直接把目标目录本身当项目，之后查询用 --project .
+cepheus init --root ~/knowledge/三国
+cepheus status --root ~/knowledge/三国 --project .
+```
+
+生成三样东西：
+
+| 路径 | 作用 |
+| --- | --- |
+| `.cepignore` | 编译发现规则，项目根一份 |
+| `示例.cep` | 能通过编译的最小示例，可直接删 |
+| `agents/skills/cepheus/SKILL.md` | 给 agent 的技能说明（语法、硬规则、校验流程） |
+
+技能目录跟随仓库既有约定：项目里已有 `.agents/`（如 Ashsong）就写 `.agents/skills/cepheus/SKILL.md`，否则写 `agents/skills/cepheus/SKILL.md`；两者都不会落到项目根。
+
+技能放在 `agents/skills/` 而不是项目根，避免和知识源混在一起。已存在的文件默认跳过，`--force` 才覆盖；输出含 `created`、`skipped` 和 `next`（可直接粘贴的状态命令）。
+
+## .cepignore
+
+gitignore 风格的发现规则，只在项目根放一份：
+
+- 空行和 `#` 注释忽略
+- 结尾带 `/` 只匹配目录，整棵子树都不编译、也不计入 `sourceCount`
+- 含 `/` 的规则相对项目根锚定；不含 `/` 的规则匹配任意层级的名字
+- 支持 `*`（单层）、`**`（跨层）、`?`（单字符）；不支持 `!` 反选
+- `.git`、`.dart_tool`、`node_modules` 始终跳过，不用重复写
 
 ## MCP
 
@@ -102,18 +166,33 @@ Spec (ViewModel)  ->  Scene (VM 求值结果)  ->  Renderer (View)
 
 View 不查数据；VM 只写差异；Scene 与 Spec 共用同一 revision。`web/` 可以被替换为正式 Three.js / Svelte renderer，而不改 runtime、CLI 或 MCP。
 
+## 版本号
+
+`pubspec.yaml` 的 `version:` 是唯一事实来源；`lib/src/version.dart` 里的 `cepheusVersion` 常量由脚本从 pubspec 生成，`cepheus --version` 和 `cepheus version` 读的就是这个常量。
+
+```bash
+dart run tool/sync_version.dart          # 改完 pubspec 后同步常量
+dart run tool/sync_version.dart --check  # 只校验，漂移则退出码 1
+```
+
+`tool/smoke.dart` 启动时也会校验两者一致，避免 `cepheus --version` 报出过期版本号。
+
 ## 目录
 
 ```text
 bin/cepheus.dart           CLI 入口
 lib/src/core/              Cepheus parser / store / query / runtime
 lib/src/project_host.dart  项目根目录授权与 runtime 缓存
-lib/src/cli.dart           status / query / describe / neighbors / serve / mcp
+lib/src/init.dart          `cepheus init` 脚手架（生成 .cepignore 与 agents 技能）
+lib/src/core/cepignore.dart .cepignore 规则解析
+lib/src/cli.dart           status / query / describe / neighbors / init / serve / mcp
 lib/src/mcp_server.dart    MCP stdio server
 lib/src/presentation_server.dart  HTTP API + 静态网页
 web/                       内置 presentation shell
 examples/三国/             可编译示例
+lib/src/version.dart       版本常量（由 pubspec 生成）
 tool/smoke.dart            无测试框架的端到端冒烟检查
+tool/sync_version.dart     把 pubspec 版本同步到 version.dart
 ```
 
 ## 验证
@@ -121,6 +200,7 @@ tool/smoke.dart            无测试框架的端到端冒烟检查
 ```bash
 dart analyze
 dart run tool/smoke.dart
+dart run tool/sync_version.dart --check
 ```
 
 ## 当前边界

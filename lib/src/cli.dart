@@ -2,26 +2,31 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'core/parser.dart';
+import 'init.dart';
 import 'project_host.dart';
 import 'mcp_server.dart';
 import 'presentation_server.dart';
+import 'version.dart';
 
 const _usage = '''
 Cepheus — a programming language for knowledge
 
 Usage:
+  cepheus init     [--root DIR] [--project NAME] [--force]
   cepheus status   [--root DIR] [--project NAME]
   cepheus query    --query JSON|@FILE [--root DIR] [--project NAME]
   cepheus describe --section types|properties|schema [--type TYPE] [--root DIR] [--project NAME]
   cepheus neighbors --ids ID1,ID2 [--depth N] [--root DIR] [--project NAME]
   cepheus serve    [--root DIR] [--project NAME] [--port 8787]
   cepheus mcp      [--root DIR] [--project NAME]
+  cepheus version  (print the runtime version)
 
 Options:
   --root     Authorized project root (default: current directory)
   --project  Project below root, or an absolute path inside root
   --port     Presentation web server port (default: 8787)
   --json     Compact JSON output
+  --force    Rewrite files that `init` would otherwise skip
 ''';
 
 class CliFailure implements Exception {
@@ -71,13 +76,26 @@ Future<void> runCli(List<String> args) async {
     return;
   }
   if (args.first == '--version' || args.first == 'version') {
-    stdout.writeln('cepheus 0.1.0');
+    stdout.writeln('cepheus $cepheusVersion');
     return;
   }
   final command = args.first;
   final flags = parseFlags(args.skip(1).toList());
-  final host = hostFor(flags);
   final compact = flags['json'] == 'true';
+
+  if (command == 'init') {
+    printJson(
+      runInit(
+        Directory(flags['root'] ?? Directory.current.path),
+        project: flags['project'],
+        force: flags['force'] == 'true',
+      ),
+      compact: compact,
+    );
+    return;
+  }
+
+  final host = hostFor(flags);
 
   switch (command) {
     case 'status':
@@ -138,7 +156,9 @@ Future<void> runCli(List<String> args) async {
   }
 }
 
-Future<void> main(List<String> args) async {
+/// Entry point with error mapping: usage errors exit 64, model errors exit 1
+/// and print their JSON payload on stderr.
+Future<void> runMain(List<String> args) async {
   try {
     await runCli(args);
   } on CliFailure catch (error) {

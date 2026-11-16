@@ -5,6 +5,7 @@ import 'dart:isolate';
 import 'package:crypto/crypto.dart';
 import 'package:path/path.dart' as p;
 import 'parser.dart';
+import 'cepignore.dart';
 import 'query.dart';
 import 'store.dart';
 
@@ -15,11 +16,25 @@ class ModelRuntime {
     : store = store ?? ModelStore();
   final String root, sourcePrefix;
   final ModelStore store;
+
+  /// Rules from `<root>/.cepignore`; a missing or unreadable file ignores
+  /// nothing beyond the built-in directory names.
+  CepIgnore _loadIgnore() {
+    final file = File(p.join(root, '.cepignore'));
+    try {
+      if (!file.existsSync()) return CepIgnore.empty;
+      return CepIgnore.parse(file.readAsStringSync());
+    } on FileSystemException {
+      return CepIgnore.empty;
+    }
+  }
+
   Json refresh() {
     final changes = <String, String?>{}, errors = <Json>[];
     final seen = <String>{}, queue = <Directory>[Directory(root)];
     final watch = Stopwatch()..start();
     var entries = 0, files = 0, bytes = 0, complete = true;
+    final ignore = _loadIgnore();
     final physicalRoot = Directory(root).resolveSymbolicLinksSync();
     try {
       while (queue.isNotEmpty) {
@@ -44,11 +59,16 @@ class ModelRuntime {
               'Project discovery budget exceeded.',
             );
           if (entry is Directory) {
-            if (!{
+            final relative = p
+                .relative(entry.path, from: root)
+                .split(p.separator)
+                .join('/');
+            final builtin = const {
               '.git',
               '.dart_tool',
               'node_modules',
-            }.contains(p.basename(entry.path)))
+            }.contains(p.basename(entry.path));
+            if (!builtin && !ignore.ignores(relative, isDirectory: true))
               queue.add(entry);
             continue;
           }
@@ -57,6 +77,7 @@ class ModelRuntime {
               .relative(entry.path, from: root)
               .split(p.separator)
               .join('/');
+          if (ignore.ignores(relative, isDirectory: false)) continue;
           final name = sourcePrefix.isEmpty
               ? relative
               : '$sourcePrefix/$relative';
