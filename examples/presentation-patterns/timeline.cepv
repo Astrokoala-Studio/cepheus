@@ -1,0 +1,12 @@
+ViewModel ReadingSequence
+  presentation: timeline
+  title: One step at a time
+  items:
+    type: Step
+    sort: order
+  label: label
+  summary: summary
+  group: group
+  details:
+    output: Output
+  caption: This sequence expresses order. Card spacing does not encode elapsed time.

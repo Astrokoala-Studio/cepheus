@@ -28,29 +28,67 @@ class ModelStore {
   Json _stats = {};
   Iterable<Json> get records => _records.values;
   Json? record(String key) => _records[key];
+
+  /// Isolated candidate validation, sharing immutable declarations and records.
+  ModelStore fork() {
+    if (status()['stale'] == true)
+      throw ModelError('MODEL_NOT_CURRENT', 'Model has unpublished changes.');
+    final copy =
+        ModelStore(maxRecords: maxRecords, maxSourceBytes: maxSourceBytes);
+    copy._sources.addAll(_sources);
+    copy._contributions.addAll(_contributions);
+    copy._records.addAll(_records);
+    copy._refs.addAll(_refs);
+    final indexes = [
+      dependents,
+      byKind,
+      byType,
+      outgoing,
+      incoming,
+      memberships
+    ];
+    final targets = [
+      copy.dependents,
+      copy.byKind,
+      copy.byType,
+      copy.outgoing,
+      copy.incoming,
+      copy.memberships
+    ];
+    for (var index = 0; index < indexes.length; index++) {
+      targets[index].addAll(
+          indexes[index].map((key, value) => MapEntry(key, {...value})));
+    }
+    copy.revision = revision;
+    copy.generation = generation;
+    copy.publishedGeneration = publishedGeneration;
+    copy.checkedAt = checkedAt;
+    return copy;
+  }
+
   Json status() => {
-    'session': session,
-    'revision': revision == 0 ? null : revision,
-    'indexState': _diagnostics.isNotEmpty
-        ? 'error'
-        : revision == 0
-        ? 'notReady'
-        : 'ready',
-    'stale': _pending.isNotEmpty || _diagnostics.isNotEmpty,
-    'observedGeneration': generation,
-    'publishedGeneration': publishedGeneration,
-    'checkedAt': checkedAt,
-    'diagnostics': _diagnostics,
-    'diagnosticCount': _diagnosticCount,
-    'diagnosticsLimited': _diagnosticCount > _diagnostics.length,
-    'stats': _stats,
-    'recordCount': _records.length,
-    'sourceCount': _sources.length,
-  };
+        'session': session,
+        'revision': revision == 0 ? null : revision,
+        'indexState': _diagnostics.isNotEmpty
+            ? 'error'
+            : revision == 0
+                ? 'notReady'
+                : 'ready',
+        'stale': _pending.isNotEmpty || _diagnostics.isNotEmpty,
+        'observedGeneration': generation,
+        'publishedGeneration': publishedGeneration,
+        'checkedAt': checkedAt,
+        'diagnostics': _diagnostics,
+        'diagnosticCount': _diagnosticCount,
+        'diagnosticsLimited': _diagnosticCount > _diagnostics.length,
+        'stats': _stats,
+        'recordCount': _records.length,
+        'sourceCount': _sources.length,
+      };
   Map<String, String> knownSources() => {
-    for (final entry in {..._sources, ..._pending}.entries)
-      if (entry.value.hash != null) entry.key: entry.value.hash!,
-  };
+        for (final entry in {..._sources, ..._pending}.entries)
+          if (entry.value.hash != null) entry.key: entry.value.hash!,
+      };
   String? knownHash(String path) => (_pending[path] ?? _sources[path])?.hash;
 
   Json apply(Map<String, String?> changes, {List<Json> readErrors = const []}) {
@@ -155,8 +193,7 @@ class ModelStore {
         diagnostics.add(e.toJson());
       }
     }
-    final count =
-        _records.length +
+    final count = _records.length +
         updates.entries.fold<int>(
           0,
           (n, e) =>
@@ -174,8 +211,7 @@ class ModelStore {
     for (final key in candidate.keys.where((k) => k.startsWith('entity:'))) {
       // Content changes cannot invalidate another record's target existence/kind.
       if (updates.containsKey(key) &&
-          _records[key]?['kind'] == updates[key]?['kind'])
-        continue;
+          _records[key]?['kind'] == updates[key]?['kind']) continue;
       owners.addAll(dependents[key.substring(7)] ?? {});
     }
     for (final owner in owners) {
@@ -187,9 +223,8 @@ class ModelStore {
             'code': target == null ? 'E_UNRESOLVED_REF' : 'E_TARGET_KIND',
             'message': 'Invalid target @${ref.key}',
             'record': owner,
-            'sources':
-                (updates[owner] ??
-                    _records[owner])?['referenceOrigins']?[ref.key] ??
+            'sources': (updates[owner] ?? _records[owner])?['referenceOrigins']
+                    ?[ref.key] ??
                 (updates[owner] ?? _records[owner])?['sources'] ??
                 [],
             'expected': ref.value
@@ -399,9 +434,8 @@ class ModelStore {
           'hint':
               'Add an indented list of at least two distinct object references.',
         });
-      result['members'] = (props.remove('成员') as List)
-          .map((v) => (v as Map)['\$ref'])
-          .toList();
+      result['members'] =
+          (props.remove('成员') as List).map((v) => (v as Map)['\$ref']).toList();
     }
     return result;
   }
@@ -420,16 +454,16 @@ dynamic freeze(dynamic value) => value is Map
         value.map((k, v) => MapEntry(k as String, freeze(v))),
       )
     : value is List
-    ? List<dynamic>.unmodifiable(value.map(freeze))
-    : value;
+        ? List<dynamic>.unmodifiable(value.map(freeze))
+        : value;
 
 String valueKind(dynamic value) => switch (value) {
-  null => 'null',
-  bool _ => 'boolean',
-  num _ => 'number',
-  String _ => 'text',
-  List _ => 'list',
-  Map v when v.containsKey(r'$ref') => 'reference',
-  Map _ => 'map',
-  _ => throw ArgumentError('Invalid model value'),
-};
+      null => 'null',
+      bool _ => 'boolean',
+      num _ => 'number',
+      String _ => 'text',
+      List _ => 'list',
+      Map v when v.containsKey(r'$ref') => 'reference',
+      Map _ => 'map',
+      _ => throw ArgumentError('Invalid model value'),
+    };

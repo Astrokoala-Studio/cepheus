@@ -1,0 +1,13 @@
+ViewModel 汉中之战
+  presentation: timeline
+  title: 汉中之战：刘备如何夺取汉中？
+  locale: zh
+  items:
+    ids: [曹操平汉中, 瓦口隘之战, 天荡山之战, 定军山之战, 汉水之战, 曹操退汉中, 刘备进位汉中王]
+    sort: 叙事顺序
+  label: 名称
+  summary: 经过
+  date: 回目
+  details: [起因, 地点, 参与人物, 结果, 影响]
+  links: 参考链接
+  caption: 《三国演义》第67、70—73回。

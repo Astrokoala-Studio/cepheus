@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8"><title>Star map lifecycle verification</title>
+<style>body{margin:20px;background:#070a12;color:#d8dfed;font:14px system-ui}.instances{display:flex;gap:20px}.instance{width:420px;height:480px;min-width:0}pre{white-space:pre-wrap}</style>
+<h1>Star map lifecycle verification</h1><p id="result" role="status">Running…</p><div class="instances"><div id="first" class="instance"></div><div id="second" class="instance"></div></div><pre id="report"></pre>
+<script type="module">
+import { graphData, mount } from '/cepheus/views/star-map.js';
+const checks = [], result = document.getElementById('result');
+const assert = (value, message) => { if (!value) throw new Error(message); checks.push(message); };
+const dataset = (columns, rows) => ({ columns, rows, truncated:false });
+const makeContext = () => { const listeners = new Set(); return {
+  selection:null,
+  select(identity) { this.selection=identity; for(const listener of listeners) listener(identity); },
+  subscribe(listener) { listeners.add(listener); return () => listeners.delete(listener); },
+  get listenerCount() { return listeners.size; },
+}; };
+const first = document.getElementById('first'), second = document.getElementById('second');
+const contexts = [makeContext(),makeContext()];
+const data = {
+  nodes: dataset([{meta:'id'},{meta:'type'},{property:['名称']}], [['A','concept','Alpha'],['B','concept',{$missing:true}]]),
+  extra: dataset([{meta:'id'},{meta:'type'},{property:['名称']}], [['B','concept','Beta']]),
+  edges: dataset([{meta:'source'},{meta:'target'},{property:['语义类型']}], [['A','B',['declared']],['A','C',['declared']]]),
+  duplicate: dataset([{meta:'source'},{meta:'target'},{property:['语义类型']}], [['A','B',['second meaning']]]),
+  groups: dataset([{meta:'id'},{meta:'members'}], [['G',['A','B']]]),
+};
+const options = {nodeAliases:['nodes','extra'],edgeAliases:['edges','duplicate'],includeEndpoints:true,title:'Test map'};
+const props = (context, source=data) => ({context,data:source,options,scene:{presentation:{title:'Test map'},model:{revision:1}}});
+const nativeRaf = window.requestAnimationFrame.bind(window), nativeCancel = window.cancelAnimationFrame.bind(window), nativeFetch=window.fetch;
+const pending = new Set();
+let a,b,c;
+try {
+  const graph=graphData(data,options);
+  assert(graph.nodes.length===4,'Overlapping node datasets deduplicate identities');
+  assert(graph.nodes.find(node=>node.id==='B').label==='Beta','A missing projected value does not erase loaded detail');
+  assert(graph.nodes.find(node=>node.id==='C').partial===true,'Unloaded endpoints are explicitly marked');
+  assert(graph.edges.filter(edge=>!edge.membership).length===2,'Repeated directed edges deduplicate');
+  assert(graph.edges.find(edge=>edge.source==='A'&&edge.target==='B').meanings.length===2,'Repeated edges retain each declared meaning');
+  assert(graph.edges.filter(edge=>edge.membership).length===2&&!graph.edges.some(edge=>edge.source==='B'&&edge.target==='A'),'Groups produce membership links without invented pairwise edges');
+  assert(graphData(data,{...options,includeEndpoints:false}).omittedEdges===1,'Missing endpoints are reported when not expanded');
+  window.requestAnimationFrame=(callback)=>{let id;id=nativeRaf(time=>{pending.delete(id);callback(time);});pending.add(id);return id;};
+  window.cancelAnimationFrame=(id)=>{pending.delete(id);nativeCancel(id);};
+  window.fetch=()=>{throw new Error('A view attempted to fetch model data');};
+  a=mount(first,props(contexts[0]));b=mount(second,props(contexts[1]));
+  await new Promise(nativeRaf);
+  assert(pending.size===2,'Each instance owns one animation loop');
+  contexts[0].select({id:'A'});
+  assert(first.shadowRoot.querySelector('.detail h3').textContent==='Alpha','Shared selection focuses the matching node');
+  assert(second.shadowRoot.querySelector('.detail').hidden&&contexts[1].selection===null,'Independent instances do not leak selection');
+  const search=first.shadowRoot.querySelector('input');search.value='Beta';search.dispatchEvent(new Event('input',{bubbles:true}));
+  first.shadowRoot.querySelector('.result').click();
+  assert(contexts[0].selection.id==='B','Search results select a supplied model identity');
+  a.update(props(contexts[0],{nodes:dataset([{meta:'id'},{meta:'type'},{property:['名称']}],[['D','concept','Delta']])}));
+  assert(contexts[0].selection===null&&first.shadowRoot.querySelector('.detail').hidden,'Removed selections clear on scene update');
+  a.dispose();a.dispose();
+  assert(pending.size===1&&contexts[0].listenerCount===0&&first.shadowRoot.children.length===0,'Disposal is idempotent and releases animation, selection and DOM');
+  c=mount(first,props(contexts[0]));
+  assert(pending.size===2,'A disposed mount can be remounted in the same host');
+  c.dispose();b.dispose();
+  assert(pending.size===0&&contexts.every(context=>context.listenerCount===0),'Every instance releases its resources');
+  result.textContent=`PASS · ${checks.length} checks`;result.dataset.result='pass';
+} catch(error) {
+  result.textContent=`FAIL · ${error.message}`;result.dataset.result='fail';console.error(error);
+} finally {
+  a?.dispose();b?.dispose();c?.dispose();
+  window.requestAnimationFrame=nativeRaf;window.cancelAnimationFrame=nativeCancel;window.fetch=nativeFetch;
+  document.getElementById('report').textContent=checks.join('\n');
+}
+</script>
+</html>

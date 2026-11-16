@@ -1,0 +1,50 @@
+# This project describes the implementation in this checkout.
+项目 Cepheus
+  名称: Cepheus
+  简介: 用极简模型、运行时查询和可复用呈现，帮助 Agent 与用户快速沟通、交换信息和对齐。
+  工作方式: 读相关 CEP，查询 runtime，选一个 presentation，写一个 CEPV ViewModel。
+  文件: [@CEP格式, @CEPV格式, @忽略配置, @HTML组合]
+  核心: [@ModelRuntime, @ModelStore, @ModelQuery, @PresentationService]
+
+文件格式 CEP格式
+  名称: .cep · 模型事实
+  简介: UTF-8 文本，用对象、属性、引用、有向关系和群体记录事实。
+  处理: @ModelParser
+  边界: 不执行表达式；不包含布局与交互。
+  代码: lib/src/core/parser.dart
+
+文件格式 CEPV格式
+  名称: .cepv · 绑定与呈现状态
+  简介: 使用 CEP 语法选择呈现、查询记录与映射字段，也保存用户拖动后的节点位置。
+  处理: @ViewModelCompiler
+  边界: 单个 ViewModel 单独编译，不进入事实模型；InfoCard 类型默认值使用独立的 CEPV 文件。
+  代码: lib/src/view_model_source.dart
+
+文件格式 忽略配置
+  名称: .cepignore · 发现范围
+  简介: 使用 gitignore 格式，排除模型与默认卡片的递归发现路径。
+  处理: @CepIgnore
+  边界: 从选中的项目根开始继承；不会读取该根以外的祖先规则。
+  代码: lib/src/core/ignore.dart
+
+文件格式 HTML组合
+  名称: .html · 高级组合
+  简介: 需要多个协调视图或新交互时，可用独立 HTML 组合已有 views。
+  处理: @BrowserSDK
+  边界: 日常呈现复用已有布局，只写 CEPV。
+  代码: skills/cepheus/references/html-presentations.md
+
+概念 模型发布
+  名称: 模型发布 · session / revision
+  简介: 合并并验证来源后，一次发布有效记录；有错误时保留最后有效版本并报告 stale。
+  相关: [@ModelStore, @ModelQuery]
+
+概念 Scene协议
+  名称: Scene · datasets + views
+  简介: 在同一模型发布上求值 ViewModel 的查询，返回带字段映射的视图描述和有限数据集。
+  相关: [@PresentationService, @BrowserSDK]
+
+概念 类型默认卡片
+  名称: InfoCard · 类型默认值
+  简介: 在项目中为类型注册一次字段映射；呈现中的引用自动支持 hover、点击固定和外部点击收起。
+  相关: [@InfoCardService, @BrowserSDK]

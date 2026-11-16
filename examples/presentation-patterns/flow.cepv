@@ -1,0 +1,12 @@
+ViewModel Workflow
+  presentation: flow
+  title: A workflow, explained
+  nodes:
+    type: Step
+    sort: order
+  edges:
+    from: relations
+  label: label
+  summary: summary
+  group: group
+  caption: Review branches to publication or revision.

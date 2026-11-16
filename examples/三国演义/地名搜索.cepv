@@ -1,0 +1,10 @@
+ViewModel 新野的地名搜索
+  presentation: timeline
+  items:
+    ids: [火烧新野]
+  label: 名称
+  summary: 经过
+  date: 回目
+  details: [地点, 起因, 结果]
+  links: 参考链接
+  locale: zh

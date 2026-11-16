@@ -1,0 +1,65 @@
+<!doctype html><meta charset="utf-8"><title>Map style checks</title>
+<style>body{font:14px system-ui;margin:20px}#map,#second{width:316px}#result{white-space:pre-wrap}</style>
+<h1>Map style checks</h1><pre id="result">Running…</pre><div id="map"></div><div id="second"></div>
+<script type="module">
+import {mount} from '/cepheus/views/map.js';
+const output=document.querySelector('#result'),checks=[];
+const check=(ok,label)=>{if(!ok)throw new Error(label);checks.push(label)};
+const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+async function until(fn){for(let n=0;n<200;n++){if(fn())return;await sleep(30)}throw new Error('Timeout')}
+const realFetch=window.fetch;let fail=false,hold=false,release,reads=0;
+const styles=[];
+window.fetch=async(url,options)=>{
+ const uri=new URL(typeof url==='string'?url:url.url,location.href);
+ if(uri.hostname==='tiles.openfreemap.org'&&uri.pathname.startsWith('/styles/')){
+  reads++;styles.push(uri.pathname);
+  if(hold)await new Promise(resolve=>{release=resolve});
+  if(fail)return new Response('Unavailable',{status:503});
+  return Response.json({version:8,sources:{probe:{type:'geojson',data:{type:'FeatureCollection',features:[{type:'Feature',properties:{},geometry:{type:'Point',coordinates:[107,33]}}]}}},
+    layers:[{id:'background',type:'background',paint:{'background-color':uri.pathname.endsWith('dark')?'#15252a':'#dbe9d4'}},
+    {id:'probe',type:'circle',source:'probe',paint:{'circle-color':'#77946a'}}]});
+ }
+ return realFetch(url,options);
+};
+const context={selection:{id:'a'},listeners:new Set(),subscribe(fn){this.listeners.add(fn);return()=>this.listeners.delete(fn)},select(value){this.selection=value;for(const fn of this.listeners)fn(value)}};
+const data={places:{columns:[{meta:'id'},{property:['latitude']},{property:['longitude']}],rows:[['a',33,107],['b',34,109]],truncated:false}};
+const element=document.querySelector('#map');let live,second;
+const props={data,context,options:{info:true,focusId:'a',mapStyle:'offline'},scene:{info:{id:'a'}}};
+try{
+ live=mount(element,props);const root=element.shadowRoot;
+ const viewport=()=>root.querySelector('.map-viewport'),select=()=>root.querySelector('select');
+ check(reads===0&&!root.querySelector('canvas'),'Explicit diagram style loads no online renderer or tiles');
+ check(select().options.length===6,'Six choices include standard, light, color, dark, 3D and diagram');
+ function choose(value){select().value=value;select().dispatchEvent(new Event('change',{bubbles:true}))}
+ choose('liberty');await until(()=>viewport().dataset.mapStatus==='ready');
+ check(root.querySelector('canvas')&&root.querySelector('.map-base').clientHeight===180,'Real MapLibre canvas fits the 180 px card viewport');
+ check(styles.at(-1)==='/styles/liberty'&&root.querySelector('figcaption').textContent.includes('OpenMapTiles'),'Online style uses its source and visible attribution');
+ check(root.querySelector('.active').dataset.cepheusRef==='a'&&context.selection.id==='a','Changing styles preserves record identity and presentation selection');
+ choose('dark');await until(()=>viewport().dataset.mapStatus==='ready');
+ check(viewport().classList.contains('dark')&&styles.at(-1)==='/styles/dark','Dark style changes the online basemap and marker contrast');
+ const stableCanvas=root.querySelector('canvas');
+ live.update({...props,data:{places:{...data.places,checkedAt:Date.now().toString()}}});await sleep(60);
+ check(root.querySelector('canvas')===stableCanvas,'Polling query metadata never recreates the map or resets its camera');
+ check(select().value==='dark','A runtime data refresh preserves the user style choice');
+ fail=true;choose('positron');await until(()=>viewport().dataset.mapStatus==='fallback');
+ check(!root.querySelector('canvas')&&root.querySelector('.land'),'Provider failure releases WebGL and keeps the diagram');
+ check(root.querySelector('figcaption').textContent.includes('Natural Earth')&&root.querySelector('.map-state').textContent.includes('unavailable'),'Fallback identifies the active source and failure');
+ fail=false;choose('3d');await until(()=>viewport().dataset.mapStatus==='ready');
+ check(viewport().classList.contains('three-d')&&styles.at(-1)==='/styles/liberty','3D uses the building-capable Liberty style');
+ check(!root.querySelector('.map-base').hasAttribute('aria-hidden')||root.querySelector('.map-base').getAttribute('aria-hidden')==='false','Interactive 3D canvas remains accessible');
+ const active=root.querySelector('.active').getAttribute('transform');
+ const numbers=active.match(/[-\d.]+/g).map(Number);
+ check(Math.abs(numbers[0]-158)<2&&Math.abs(numbers[1]-90)<2,'3D projects the focused marker through the tilted camera');
+ choose('offline');const before=reads;await sleep(50);
+ check(!root.querySelector('canvas')&&reads===before,'Switching to diagram releases the online renderer without new requests');
+ hold=true;choose('bright');await until(()=>release);choose('offline');release();await sleep(180);
+ check(viewport().dataset.mapStatus==='offline'&&!root.querySelector('canvas'),'Late style loads cannot restore a discarded renderer');
+ live.dispose();await sleep(30);
+ check(context.listeners.size===0&&root.childElementCount===0,'Disposal releases renderer, observers and subscription');
+ second=mount(document.querySelector('#second'),props);
+ check(document.querySelector('#second').shadowRoot.querySelector('select').value==='offline','Location cards share the same presentation style preference');
+ second.dispose();
+ output.textContent=`PASS ${checks.length} checks\n`+checks.join('\n');output.dataset.complete='true';
+}catch(error){output.textContent='FAIL '+error.stack;output.dataset.failed='true';throw error}
+finally{live?.dispose();second?.dispose();window.fetch=realFetch}
+</script>

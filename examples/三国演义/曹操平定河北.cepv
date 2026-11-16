@@ -1,0 +1,19 @@
+ViewModel 曹操平定河北
+  presentation: timeline
+  title: 官渡之后，曹操如何平定河北？
+  locale: zh
+  items:
+    ids: [官渡之战, 仓亭之战, 袁氏兄弟争位, 曹操攻冀州, 南皮破袁谭, 白狼山之战, 公孙康献首]
+    sort: 叙事顺序
+    fields: [回目]
+  label: 名称
+  summary: 经过
+  date: 阅读标记
+  group: 河北阶段
+  details:
+    起因: 背景
+    结果: 结果
+    影响: 后续影响
+    讲解摘录: 原文摘录
+  links: 参考链接
+  caption: 按小说回目顺序；点击事件展开依据。

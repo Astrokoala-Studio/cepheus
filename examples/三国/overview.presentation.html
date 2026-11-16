@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>People, connected · Cepheus</title>
+  <style>
+    :root { color-scheme: light; --paper:#f4f0e7; --ink:#272c29; --muted:#777b70; --line:#deddd2; --accent:#975d35; }
+    * { box-sizing:border-box; }
+    body { margin:0; background:var(--paper); color:var(--ink); font-family:system-ui,-apple-system,"Microsoft YaHei",sans-serif; }
+    a { color:inherit; text-underline-offset:4px; }
+    button { font:inherit; cursor:pointer; }
+    :focus-visible { outline:3px solid #b96d36; outline-offset:5px; }
+    header, main, footer { width:min(1160px,calc(100% - 64px)); margin:auto; }
+    header { height:84px; display:flex; align-items:center; justify-content:space-between; border-bottom:1px solid var(--line); }
+    .brand { font-size:13px; letter-spacing:.14em; font-weight:700; text-transform:uppercase; }
+    .brand span { color:var(--accent); margin-right:10px; }
+    .hero { display:grid; grid-template-columns:1.4fr 1fr; gap:64px; align-items:end; padding:65px 0 43px; }
+    .eyebrow { color:var(--accent); font-size:11px; letter-spacing:.18em; text-transform:uppercase; font-weight:700; }
+    h1 { font-family:Georgia,serif; font-size:clamp(42px,5.5vw,72px); font-weight:400; line-height:1.05; letter-spacing:-.045em; margin:18px 0 23px; }
+    .intro { color:#696f63; max-width:460px; font-size:15px; line-height:1.75; margin:0; }
+    .metrics { display:grid; grid-template-columns:repeat(3,1fr); gap:18px; padding-bottom:5px; }
+    .metric { border-left:1px solid #d6d4c5; padding-left:20px; }
+    .metric strong { display:block; font-family:Georgia,serif; font-size:42px; font-weight:400; }
+    .metric span { display:block; font-size:11px; color:var(--muted); margin-top:5px; }
+    .section-head { display:flex; align-items:baseline; gap:14px; margin-bottom:18px; }
+    .section-head .number { font-size:11px; color:var(--accent); letter-spacing:.1em; }
+    h2 { font-size:17px; font-weight:600; letter-spacing:-.02em; margin:0; }
+    .section-head .aside { margin-left:auto; font-size:11px; color:var(--muted); }
+    .explore { display:grid; grid-template-columns:2.2fr 1fr; border:1px solid var(--line); border-radius:14px; overflow:hidden; }
+    .network-wrap { background:#172226; padding:26px 27px 17px; min-width:0; }
+    .network-label { color:#acb6ae; font-size:10px; letter-spacing:.15em; text-transform:uppercase; }
+    #network { height:370px; }
+    .legend { display:flex; gap:8px; align-items:center; color:#9faea8; font-size:11px; }
+    .legend span { color:#d5ad72; font-size:18px; }
+    .detail-wrap { background:#faf8f1; padding:30px; }
+    .detail-label { color:var(--muted); font-size:10px; letter-spacing:.15em; text-transform:uppercase; }
+    #detail h3 { font-size:27px; margin:27px 0 24px; font-weight:500; }
+    #detail dl { margin:0; }
+    #detail dt { font-size:11px; color:var(--muted); margin-top:20px; }
+    #detail dd { font-size:13px; line-height:1.7; margin:5px 0 0; white-space:pre-wrap; overflow-wrap:anywhere; }
+    .annotation { display:grid; grid-template-columns:1fr 2fr; gap:40px; font-size:12px; line-height:1.75; padding:23px 0 41px; color:#70766b; }
+    .annotation p { margin:0; }
+    .annotation strong { color:#535c50; font-weight:600; }
+    .comparison { border-top:1px solid var(--line); padding-top:33px; }
+    #comparison { overflow:auto; }
+    .cepheus-table { width:100%; border-collapse:collapse; font-size:13px; text-align:left; }
+    .cepheus-table caption { caption-side:bottom; text-align:left; font-size:11px; color:var(--muted); padding-top:15px; }
+    .cepheus-table th { text-transform:uppercase; letter-spacing:.08em; color:var(--muted); font-size:10px; font-weight:500; padding:12px 16px; border-bottom:1px solid #cfcfc1; }
+    .cepheus-table td { padding:17px 16px; border-bottom:1px solid var(--line); }
+    .cepheus-table th:first-child,.cepheus-table td:first-child { padding-left:0; }
+    .cepheus-table button { background:none; border:0; color:var(--accent); padding:0; }
+    .note { margin:26px 0 48px; color:var(--muted); font-size:11px; line-height:1.7; max-width:760px; }
+    footer { display:flex; justify-content:space-between; gap:20px; padding:23px 0 32px; border-top:1px solid var(--line); color:var(--muted); font-size:10px; letter-spacing:.03em; }
+    [data-error="true"] { color:#a2412d; }
+    @media(max-width:760px) { header,main,footer { width:calc(100% - 36px); } header { height:65px; } .hero { grid-template-columns:1fr; gap:30px; padding:38px 0; } .metrics { max-width:440px; } .explore { grid-template-columns:1fr; } .network-wrap { padding:20px 15px; } #network { height:310px; } .detail-wrap { padding:25px; } #detail dl { display:grid; grid-template-columns:1fr 2fr; gap:13px; } #detail dt,#detail dd { margin:0; } .annotation { grid-template-columns:1fr; gap:10px; } .section-head .aside { display:none; } footer { flex-direction:column; gap:9px; } }
+  </style>
+</head>
+<body>
+  <header><div class="brand"><span>✳</span>Cepheus / field notes</div></header>
+  <main>
+    <section class="hero" aria-labelledby="title">
+      <div><div class="eyebrow">An example knowledge model · 三国</div><h1 id="title">People,<br>connected.</h1><p class="intro">Explore people through the connections they declare. Start with the network, then select a person to bring their details into focus.</p></div>
+      <div id="summary" class="metrics" aria-label="Model overview"></div>
+    </section>
+    <section aria-labelledby="explore-title">
+      <div class="section-head"><span class="number">01 /</span><h2 id="explore-title">Follow the connections</h2><span class="aside">Select a node to inspect it</span></div>
+      <div class="explore">
+        <div class="network-wrap"><div class="network-label">The declared network</div><div id="network"></div><div class="legend"><span>→</span>Arrows follow the direction recorded in the model</div></div>
+        <aside class="detail-wrap" aria-label="Selected person"><div class="detail-label">In focus</div><div id="detail" aria-live="polite"></div></aside>
+      </div>
+      <div class="annotation"><p><strong>Two kinds of connection.</strong></p><p>Directed links express an object's association with another object. Groups record shared membership separately; they do not imply extra links between every pair of members.</p></div>
+    </section>
+    <section class="comparison" aria-labelledby="compare-title">
+      <div class="section-head"><span class="number">02 /</span><h2 id="compare-title">Compare what is recorded</h2><span class="aside">Select a name to see its details above</span></div>
+      <div id="comparison"></div>
+      <p class="note">This is a syntax demonstration, not a historical assessment. “Unknown” means the selected field is absent from the model; it does not mean an attribute has a zero or negative value. The example's relationship scores and descriptions are illustrative.</p>
+    </section>
+  </main>
+  <footer><span>One model, multiple perspectives.</span><span data-cepheus-status role="status">Loading model…</span></footer>
+  <script type="application/cepheus+json">
+  {
+    "format":"cepheus.presentation", "version":1,
+    "id":"three-kingdoms", "title":"People, connected",
+    "audience":"Readers exploring the example knowledge model",
+    "purpose":"Understand directed connections, compare recorded fields, and inspect an object",
+    "data": {
+      "objects":{"query":{"from":"objects","select":["$id","$type","字","语言","简介"]}},
+      "characters":{"query":{"from":"objects","type":"人物","select":["$id","字","语言"]}},
+      "relations":{"query":{"from":"relations","select":["$source","$target","身份"]}},
+      "groups":{"query":{"from":"groups","select":["$id","$members"]}}
+    },
+    "views":[
+      {"id":"summary","element":"summary","module":"views/summary.view.js","data":{"people":"characters","edges":"relations","groups":"groups"}},
+      {"id":"graph","element":"network","module":"builtin:graph","data":{"nodes":"objects","edges":"relations"}},
+      {"id":"detail","element":"detail","module":"builtin:card","data":{"records":"objects"}},
+      {"id":"table","element":"comparison","module":"builtin:table","data":{"rows":"characters"},"options":{"labels":["Person","Courtesy name","Language"]}}
+    ]
+  }
+  </script>
+  <script type="module">
+    import { connect } from '/cepheus/client.js';
+    await connect({ onScene(scene, context) {
+      const first = scene.datasets.characters.rows[0]?.[0];
+      if (!context.selection && first) context.select({ id: first });
+    }});
+  </script>
+</body>
+</html>

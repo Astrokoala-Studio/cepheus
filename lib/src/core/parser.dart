@@ -3,6 +3,17 @@ import 'unicode.dart';
 
 typedef Json = Map<String, dynamic>;
 
+String decodeModelSource(List<int> data) {
+  final text = utf8.decode(data);
+  return data.length >= 3 &&
+          data[0] == 239 &&
+          data[1] == 187 &&
+          data[2] == 191 &&
+          !text.startsWith('\ufeff')
+      ? '\ufeff$text'
+      : text;
+}
+
 /// Keep diagnostics useful even when a model has many contributing files.
 Json boundedDiagnostic(Json diagnostic) {
   final result = {...diagnostic};
@@ -42,8 +53,7 @@ String canonical(dynamic value) {
   if (value is List) return '[${value.map(canonical).join(',')}]';
   if (value is num &&
       value.abs() <= 9007199254740991 &&
-      value == value.truncateToDouble())
-    return value.toInt().toString();
+      value == value.truncateToDouble()) return value.toInt().toString();
   return jsonEncode(value);
 }
 
@@ -59,12 +69,12 @@ class _Line {
   final String original;
   final int number, offset, columnBase;
   _Line slice(int start, [int? end]) => _Line(
-    raw.substring(start, end),
-    number,
-    offset + start,
-    columnBase + start,
-    original,
-  );
+        raw.substring(start, end),
+        number,
+        offset + start,
+        columnBase + start,
+        original,
+      );
   String get prefix => RegExp(r'^[ \t]*').stringMatch(raw)!;
   String get text => raw.substring(prefix.length);
   bool get ignored => text.trim().isEmpty || text.startsWith('#');
@@ -72,7 +82,8 @@ class _Line {
 
 /// Pure parser. No filesystem, schema registry, or executable expressions.
 class ModelParser {
-  ModelParser(this.path, String source, this.hash) {
+  ModelParser(this.path, String source, this.hash,
+      {this.maxValueDepth = 32, this.captureEdits = false}) {
     final hasBom = source.startsWith('\ufeff');
     if (hasBom) source = source.substring(1);
     var offset = hasBom ? 1 : 0;
@@ -90,6 +101,10 @@ class ModelParser {
     }
   }
   final String path, hash;
+  final int maxValueDepth;
+  final bool captureEdits;
+  final commentOffsets = <int>{};
+  int _valueEnd = 0;
   final lines = <_Line>[];
   final declarations = <Json>[];
   int index = 0;
@@ -177,6 +192,8 @@ class ModelParser {
 
   void skip() {
     while (index < lines.length && lines[index].ignored) {
+      if (captureEdits && lines[index].text.startsWith('#'))
+        commentOffsets.add(lines[index].offset);
       index++;
     }
   }
@@ -192,10 +209,10 @@ class ModelParser {
     unit ??= prefix.startsWith('\t')
         ? '\t'
         : prefix.length == 2
-        ? '  '
-        : prefix.length == 4
-        ? '    '
-        : null;
+            ? '  '
+            : prefix.length == 4
+                ? '    '
+                : null;
     if (unit == null || prefix.replaceAll(unit!, '').isNotEmpty)
       fail(
         'Use consistent tabs, two spaces, or four spaces.',
@@ -216,18 +233,20 @@ class ModelParser {
     String type,
     _Line line, {
     String? target,
-  }) => {
-    'key': kind == 'edge' ? edgeKey(id, target!) : entityKey(id),
-    'kind': kind,
-    'id': id,
-    'type': type,
-    if (target != null) ...{'source': id, 'target': target},
-    'props': <String, dynamic>{},
-    'origins': <String, dynamic>{},
-    'referenceOrigins': <String, dynamic>{},
-    'origin': span(line),
-    'ordinal': ordinal++,
-  };
+  }) =>
+      {
+        'key': kind == 'edge' ? edgeKey(id, target!) : entityKey(id),
+        'kind': kind,
+        'id': id,
+        'type': type,
+        if (target != null) ...{'source': id, 'target': target},
+        'props': <String, dynamic>{},
+        'origins': <String, dynamic>{},
+        if (captureEdits) 'editRanges': <String, dynamic>{},
+        'referenceOrigins': <String, dynamic>{},
+        'origin': span(line),
+        'ordinal': ordinal++,
+      };
 
   List<Json> parse() {
     while (true) {
@@ -312,6 +331,11 @@ class ModelParser {
       fail('Duplicate property: $key', line, 'E_DUPLICATE_PROPERTY');
     props[key] = value;
     (record['origins'] as Json)[key] = span(line);
+    if (captureEdits)
+      (record['editRanges'] as Json)[key] = {
+        'start': line.offset,
+        'end': line.offset + line.raw.length,
+      };
   }
 
   (String, String) pair(_Line line) {
@@ -360,13 +384,19 @@ class ModelParser {
     final (key, value) = pair(line);
     index++;
     put(item, key, valueAfter(value, level, line), line);
+    if (captureEdits) {
+      final end = lines[_valueEnd - 1];
+      item['editRanges'][key]['end'] = end.offset + end.raw.length;
+    }
   }
 
   dynamic valueAfter(String value, int level, _Line line) {
-    if (level > 32) fail('Value nesting exceeds 32.', line);
+    if (level > maxValueDepth)
+      fail('Value nesting exceeds $maxValueDepth.', line);
     if (value == '|') {
       final buffer = <String>[];
       final required = (unit ?? '  ') * (level + 1);
+      _valueEnd = line.number;
       while (index < lines.length) {
         final next = lines[index];
         if (next.raw.trim().isEmpty) {
@@ -376,6 +406,7 @@ class ModelParser {
         }
         if (!next.raw.startsWith(required)) break;
         buffer.add(next.raw.substring(required.length));
+        _valueEnd = next.number;
         index++;
       }
       while (buffer.isNotEmpty && buffer.last.isEmpty) {
@@ -383,7 +414,8 @@ class ModelParser {
       }
       return '${buffer.join('\n')}\n';
     }
-    if (value.isNotEmpty)
+    if (value.isNotEmpty) {
+      _valueEnd = line.number;
       return inline(
         value,
         line.slice(
@@ -391,6 +423,7 @@ class ModelParser {
           line.raw.lastIndexOf(value) + value.length,
         ),
       );
+    }
     skip();
     if (index == lines.length || depth(lines[index]) != level + 1)
       fail('Expected an indented value.', line);
@@ -425,7 +458,8 @@ class ModelParser {
   }
 
   dynamic inline(String text, _Line at, [int nesting = 0]) {
-    if (nesting > 32) fail('Value nesting exceeds 32.', at);
+    if (nesting > maxValueDepth)
+      fail('Value nesting exceeds $maxValueDepth.', at);
     if (text.startsWith('"')) {
       try {
         return jsonDecode(text) as String;

@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Cepheus HTML composition spec v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["format", "version", "id", "title", "data", "views"],
+  "properties": {
+    "format": {"const": "cepheus.presentation"},
+    "version": {"const": 1},
+    "id": {"type": "string", "pattern": "\\S"},
+    "title": {"type": "string", "pattern": "\\S"},
+    "audience": {"type": "string"},
+    "purpose": {"type": "string"},
+    "data": {
+      "description": "Inline view model: select and project runtime model data into named output datasets.",
+      "type": "object", "maxProperties": 16,
+      "propertyNames": {"$ref": "#/$defs/name"},
+      "additionalProperties": {
+        "type": "object", "additionalProperties": false,
+        "required": ["query"],
+        "properties": {"query": {"type": "object"}, "limit": {"type": "integer", "minimum": 1, "maximum": 200}}
+      }
+    },
+    "views": {
+      "description": "Compose view modules by binding their input aliases to view-model output datasets and mounting them in HTML elements.",
+      "type": "array", "maxItems": 32,
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["id", "element", "module", "data"],
+        "properties": {
+          "id": {"$ref": "#/$defs/name"},
+          "element": {"$ref": "#/$defs/name"},
+          "module": {"type": "string", "pattern": "^(builtin:(graph|star-map|flow|timeline|table|card)|.+\\.js)$"},
+          "data": {"type": "object", "propertyNames": {"$ref": "#/$defs/name"}, "additionalProperties": {"type": "string"}},
+          "options": {"type": "object"}
+        }
+      }
+    }
+  },
+  "$defs": {"name": {"type": "string", "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"}}
+}

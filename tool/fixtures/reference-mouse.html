@@ -1,0 +1,9 @@
+<!doctype html><html><meta charset="utf-8"><title>Mouse reference probe</title><style>body{font:14px system-ui;margin:20px}#cepheus-view{width:480px}pre{font:11px monospace;white-space:pre-wrap}</style><h1>Mouse reference probe</h1><div id="cepheus-view"></div><pre id="events"></pre><pre id="state"></pre><script type="module">
+import {connect} from '/cepheus/client.js';
+const events=document.getElementById('events'),state=document.getElementById('state'),lines=[];
+function log(event){const node=event.composedPath().find(n=>n?.dataset?.cepheusRef);if(!node&&!['blur','focus','keydown'].includes(event.type))return;lines.push(`${event.type} ref=${node?.dataset.cepheusRef??'-'} composed=${event.composed} trusted=${event.isTrusted} key=${event.key??'-'}`);events.textContent=lines.slice(-30).join('\n')}
+for(const type of ['pointerover','pointerout','pointermove','mouseover','mouseout','mousemove','focusin','keydown'])document.addEventListener(type,log,true);
+for(const type of ['blur','focus'])window.addEventListener(type,log);
+const app=await connect({presentation:'timeline.cepv',project:'.',pollInterval:0});app.context.select({id:'event'});
+setInterval(()=>{const root=document.getElementById('cepheus-view').shadowRoot;const host=document.querySelector('[data-cepheus-info]');state.textContent=JSON.stringify({hovered:[...root.querySelectorAll('[data-cepheus-ref]')].filter(n=>n.matches(':hover')).map(n=>n.textContent),tooltip:host?.style.display,pinned:host?.dataset.pinned})},100);
+</script></html>

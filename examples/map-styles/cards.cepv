@@ -1,0 +1,9 @@
+InfoCard Landmark
+  label: name
+  locale: zh
+  map:
+    latitude: latitude
+    longitude: longitude
+    note: note
+    sources: sources
+    style: "3d"

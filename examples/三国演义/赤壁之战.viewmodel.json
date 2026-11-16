@@ -1,0 +1,68 @@
+{
+  "format": "cepheus.viewmodel",
+  "version": 1,
+  "presentation": "timeline",
+  "title": "赤壁之战：孙刘如何击退曹操？",
+  "purpose": "沿小说叙事核对联盟、战前谋划、火攻与败退；支持快速讨论和对齐。",
+  "data": {
+    "items": {
+      "query": {
+        "from": "objects",
+        "where": {
+          "$id": {
+            "$in": [
+              "舌战群儒",
+              "孙权决计抗曹",
+              "蒋干盗书",
+              "草船借箭",
+              "黄盖受刑诈降",
+              "庞统献连环计",
+              "七星坛借东风",
+              "赤壁之战",
+              "华容道释曹"
+            ]
+          }
+        },
+        "select": [
+          "$id",
+          "名称",
+          "经过",
+          "起因",
+          "结果",
+          "影响",
+          "叙事顺序",
+          "回目",
+          "参考链接"
+        ],
+        "sort": {
+          "叙事顺序": 1,
+          "$id": 1
+        }
+      },
+      "limit": 20
+    }
+  },
+  "options": {
+    "locale": "zh",
+    "labelField": "名称",
+    "summaryField": "经过",
+    "orderField": "叙事顺序",
+    "dateField": "回目",
+    "linkField": "参考链接",
+    "detailFields": [
+      {
+        "field": "起因",
+        "label": "背景"
+      },
+      {
+        "field": "结果",
+        "label": "结果"
+      },
+      {
+        "field": "影响",
+        "label": "影响"
+      }
+    ],
+    "caption": "《三国演义》第43—50回；按叙事顺序，间距不表示时长。点事件展开依据；借东风等为小说描写。"
+  }
+}

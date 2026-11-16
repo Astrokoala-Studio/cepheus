@@ -1,0 +1,62 @@
+<!doctype html><meta charset="utf-8"><title>Name lookup card checks</title>
+<style>body{font:14px system-ui;margin:20px}#result{white-space:pre-wrap}button{margin:8px}</style>
+<h1>Name lookup card checks</h1><pre id="result">Running…</pre>
+<button data-cepheus-ref="city">City without coordinates</button>
+<button data-cepheus-ref="late">Slow lookup</button><button id="outside">Outside</button>
+<script type="module">
+import {createReferenceInspector} from '/cepheus/references.js';
+const checks=[], result=document.querySelector('#result');
+const check=(value,label)=>{if(!value)throw new Error(label);checks.push(label)};
+const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+async function until(fn){for(let n=0;n<140;n++){if(fn())return;await sleep(25)}throw new Error('Timed out')}
+const set=(keys,rows)=>({columns:keys.map(key=>key.startsWith('$')?{meta:key.slice(1)}:{property:[key]}),rows,truncated:false,checkedAt:Date.now().toString()});
+const ctx={selection:{id:'parent-event'},listeners:new Set(),subscribe(fn){this.listeners.add(fn);return()=>this.listeners.delete(fn)}};
+const scene=(id,resolved=false)=>({format:'cepheus.scene',version:1,project:'.',
+ info:{id,type:'Place',location:{status:resolved?'matched':'pending',name:id,region:'',...(resolved?{attribution:'© OpenStreetMap contributors'}:{})}},
+ presentation:{id:'reference-info',title:id,revision:'same-config'},model:{revision:1,session:'test',stale:false},
+ datasets:{records:set(['$id','label','summary'],[[id,id,'Text is immediately available']]),
+ ...(resolved?{location:set(['$id','latitude','longitude','note','sources'],[[id,33.1,107.0,'City · Region',['https://www.openstreetmap.org/relation/42']]])}:{})},
+ views:[{id:'info',moduleUrl:'/cepheus/views/card.js',data:{records:'records',...(resolved?{location:'location'}:{})},
+ options:{info:true,labelField:'label',summaryField:'summary',map:{latitudeField:'latitude',longitudeField:'longitude',noteField:'note',sourceField:'sources'}}}]});
+const realFetch=window.fetch;let infoReads=0, locationReads=0, release, resolved=false, inspector;
+window.fetch=async(url,options={})=>{
+ const uri=new URL(String(url),location.origin),id=uri.searchParams.get('id');
+ if(uri.pathname==='/api/info'){infoReads++;return Response.json({ok:true,scene:scene(id,resolved&&id==='city')})}
+ if(uri.pathname==='/api/location'){
+  locationReads++;check(id==='city'||id==='late','Only the opened reference is sent to lookup');
+  await new Promise((resolve,reject)=>{release=resolve;options.signal?.addEventListener('abort',()=>reject(new DOMException('Aborted','AbortError')),{once:true})});
+  if(id==='city')resolved=true;return Response.json({ok:true,scene:scene(id,true)});
+ }
+ return realFetch(url,options);
+};
+const floating=()=>document.querySelector('[data-cepheus-info]');
+const root=()=>floating()?.shadowRoot;
+const map=()=>root()?.querySelector('[data-info-map]')?.shadowRoot;
+try{
+ inspector=createReferenceInspector({project:'.',context:ctx});inspector.refresh({views:[{options:{locale:'en'}}],model:{revision:1}});
+ check(infoReads===0&&locationReads===0,'Closed references do not start a name lookup');
+ document.querySelector('[data-cepheus-ref=city]').dispatchEvent(new PointerEvent('pointermove',{bubbles:true,composed:true}));
+ await until(()=>root()?.textContent.includes('Text is immediately available')&&locationReads===1);
+ check(map().querySelector('[data-map-empty]').textContent.includes('Looking up'),'Text and a loading state appear before provider completion');
+ check(!map().querySelector('svg'),'Missing coordinates are not plotted before lookup');
+ release();await until(()=>map()?.querySelector('svg'));
+ check(map().querySelector('.active').dataset.cepheusRef==='city','The derived location updates the same card');
+ check(map().querySelector('.note').textContent.includes('City · Region'),'Name lookup shows the matched address');
+ check(map().querySelector('figcaption').textContent.includes('© OpenStreetMap'),'Provider attribution is visible');
+ check(ctx.selection.id==='parent-event','Async lookup preserves the presentation selection');
+ const stableMap=root().querySelector('[data-info-map]');
+ await sleep(1900);inspector.refresh({views:[{options:{locale:'en'}}],model:{revision:1}});await until(()=>infoReads>=2);
+ check(root().querySelector('[data-info-map]')===stableMap,'Changing query checkedAt alone never remounts the live map');
+ document.querySelector('[data-cepheus-ref=city]').click();await until(()=>floating().dataset.pinned==='true');
+ check(locationReads===1,'Pinning a resolved tooltip reuses its cache');
+ check(!root().querySelector('header button').hidden,'Resolved pinned tooltips retain the normal close behavior');
+ document.querySelector('#outside').click();await until(()=>floating().style.display==='none');
+ document.querySelector('[data-cepheus-ref=late]').dispatchEvent(new PointerEvent('pointermove',{bubbles:true,composed:true}));
+ await until(()=>locationReads===2);
+ document.querySelector('#outside').click();release();await sleep(200);
+ check(floating().style.display==='none','A late lookup cannot reopen a dismissed tooltip');
+ inspector.dispose();check(ctx.listeners.size===0&&!floating(),'Disposal releases async lookup and card subscriptions');
+ result.textContent=`PASS ${checks.length} checks\n`+checks.join('\n');result.dataset.complete='true';
+}catch(error){result.textContent='FAIL '+error.stack;result.dataset.failed='true';throw error}
+finally{inspector?.dispose();window.fetch=realFetch}
+</script>

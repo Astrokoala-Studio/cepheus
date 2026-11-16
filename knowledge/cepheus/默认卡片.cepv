@@ -1,0 +1,14 @@
+InfoCard 模块
+  label: 名称
+  summary: 简介
+  details: [代码, 调用, 读取, 输入, 边界]
+
+InfoCard 文件格式
+  label: 名称
+  summary: 简介
+  details: [处理, 边界, 代码]
+
+InfoCard 概念
+  label: 名称
+  summary: 简介
+  details: [相关]

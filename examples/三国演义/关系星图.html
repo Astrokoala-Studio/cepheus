@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>三国演义 · 关系星图</title>
+  <style>
+    :root{color-scheme:dark}*{box-sizing:border-box}html,body{height:100%;margin:0;background:#060810;color:#a4aec1;font:12px system-ui,-apple-system,"Microsoft YaHei",sans-serif}
+    body{display:grid;grid-template-rows:minmax(0,1fr) auto;overflow:hidden}main{min-width:0;min-height:0}
+    footer{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:10px 18px;color:#8993a8;font-size:11px;line-height:1.6}
+    [data-error=true]{color:#efa695}@media(max-width:650px){footer{padding:8px 12px;font-size:10px}}
+  </style>
+</head>
+<body>
+  <main id="relations" aria-label="三国演义人物、阵营与战事关系"></main>
+  <footer><span>范围：有档案的人物、阵营与主要战役。人物阵营经历跨越不同时期。</span><span data-cepheus-status role="status">读取模型…</span></footer>
+  <script type="application/cepheus+json">
+  {
+    "format": "cepheus.presentation",
+    "version": 1,
+    "id": "sanguo-star-map",
+    "title": "三国演义 · 关系星图",
+    "audience": "阅读和探索小说人物、势力与主要战事的读者",
+    "purpose": "从亲属、结义、师承、主从和战役参与关系探索小说，点击节点查看相关内容",
+    "data": {
+      "people1": {"query":{"from":"objects","type":"人物","where":{"简介":{"$exists":true},"$or":[{"相关回目":{"$contains":{"$ref":"回目001"}}},{"相关回目":{"$contains":{"$ref":"回目002"}}},{"相关回目":{"$contains":{"$ref":"回目003"}}},{"相关回目":{"$contains":{"$ref":"回目004"}}},{"相关回目":{"$contains":{"$ref":"回目005"}}},{"相关回目":{"$contains":{"$ref":"回目006"}}},{"相关回目":{"$contains":{"$ref":"回目007"}}},{"相关回目":{"$contains":{"$ref":"回目008"}}},{"相关回目":{"$contains":{"$ref":"回目009"}}},{"相关回目":{"$contains":{"$ref":"回目010"}}},{"相关回目":{"$contains":{"$ref":"回目011"}}},{"相关回目":{"$contains":{"$ref":"回目012"}}},{"相关回目":{"$contains":{"$ref":"回目013"}}},{"相关回目":{"$contains":{"$ref":"回目014"}}},{"相关回目":{"$contains":{"$ref":"回目015"}}},{"相关回目":{"$contains":{"$ref":"回目016"}}},{"相关回目":{"$contains":{"$ref":"回目017"}}},{"相关回目":{"$contains":{"$ref":"回目018"}}},{"相关回目":{"$contains":{"$ref":"回目019"}}},{"相关回目":{"$contains":{"$ref":"回目020"}}},{"相关回目":{"$contains":{"$ref":"回目021"}}},{"相关回目":{"$contains":{"$ref":"回目022"}}},{"相关回目":{"$contains":{"$ref":"回目023"}}},{"相关回目":{"$contains":{"$ref":"回目024"}}},{"相关回目":{"$contains":{"$ref":"回目025"}}},{"相关回目":{"$contains":{"$ref":"回目026"}}},{"相关回目":{"$contains":{"$ref":"回目027"}}},{"相关回目":{"$contains":{"$ref":"回目028"}}},{"相关回目":{"$contains":{"$ref":"回目029"}}},{"相关回目":{"$contains":{"$ref":"回目030"}}}]},"select":["$id","$type","名称","简介","字","阵营经历","相关回目"]},"limit":200},
+      "people2": {"query":{"from":"objects","type":"人物","where":{"简介":{"$exists":true},"$or":[{"相关回目":{"$contains":{"$ref":"回目031"}}},{"相关回目":{"$contains":{"$ref":"回目032"}}},{"相关回目":{"$contains":{"$ref":"回目033"}}},{"相关回目":{"$contains":{"$ref":"回目034"}}},{"相关回目":{"$contains":{"$ref":"回目035"}}},{"相关回目":{"$contains":{"$ref":"回目036"}}},{"相关回目":{"$contains":{"$ref":"回目037"}}},{"相关回目":{"$contains":{"$ref":"回目038"}}},{"相关回目":{"$contains":{"$ref":"回目039"}}},{"相关回目":{"$contains":{"$ref":"回目040"}}},{"相关回目":{"$contains":{"$ref":"回目041"}}},{"相关回目":{"$contains":{"$ref":"回目042"}}},{"相关回目":{"$contains":{"$ref":"回目043"}}},{"相关回目":{"$contains":{"$ref":"回目044"}}},{"相关回目":{"$contains":{"$ref":"回目045"}}},{"相关回目":{"$contains":{"$ref":"回目046"}}},{"相关回目":{"$contains":{"$ref":"回目047"}}},{"相关回目":{"$contains":{"$ref":"回目048"}}},{"相关回目":{"$contains":{"$ref":"回目049"}}},{"相关回目":{"$contains":{"$ref":"回目050"}}},{"相关回目":{"$contains":{"$ref":"回目051"}}},{"相关回目":{"$contains":{"$ref":"回目052"}}},{"相关回目":{"$contains":{"$ref":"回目053"}}},{"相关回目":{"$contains":{"$ref":"回目054"}}},{"相关回目":{"$contains":{"$ref":"回目055"}}},{"相关回目":{"$contains":{"$ref":"回目056"}}},{"相关回目":{"$contains":{"$ref":"回目057"}}},{"相关回目":{"$contains":{"$ref":"回目058"}}},{"相关回目":{"$contains":{"$ref":"回目059"}}},{"相关回目":{"$contains":{"$ref":"回目060"}}}]},"select":["$id","$type","名称","简介","字","阵营经历","相关回目"]},"limit":200},
+      "people3": {"query":{"from":"objects","type":"人物","where":{"简介":{"$exists":true},"$or":[{"相关回目":{"$contains":{"$ref":"回目061"}}},{"相关回目":{"$contains":{"$ref":"回目062"}}},{"相关回目":{"$contains":{"$ref":"回目063"}}},{"相关回目":{"$contains":{"$ref":"回目064"}}},{"相关回目":{"$contains":{"$ref":"回目065"}}},{"相关回目":{"$contains":{"$ref":"回目066"}}},{"相关回目":{"$contains":{"$ref":"回目067"}}},{"相关回目":{"$contains":{"$ref":"回目068"}}},{"相关回目":{"$contains":{"$ref":"回目069"}}},{"相关回目":{"$contains":{"$ref":"回目070"}}},{"相关回目":{"$contains":{"$ref":"回目071"}}},{"相关回目":{"$contains":{"$ref":"回目072"}}},{"相关回目":{"$contains":{"$ref":"回目073"}}},{"相关回目":{"$contains":{"$ref":"回目074"}}},{"相关回目":{"$contains":{"$ref":"回目075"}}},{"相关回目":{"$contains":{"$ref":"回目076"}}},{"相关回目":{"$contains":{"$ref":"回目077"}}},{"相关回目":{"$contains":{"$ref":"回目078"}}},{"相关回目":{"$contains":{"$ref":"回目079"}}},{"相关回目":{"$contains":{"$ref":"回目080"}}},{"相关回目":{"$contains":{"$ref":"回目081"}}},{"相关回目":{"$contains":{"$ref":"回目082"}}},{"相关回目":{"$contains":{"$ref":"回目083"}}},{"相关回目":{"$contains":{"$ref":"回目084"}}},{"相关回目":{"$contains":{"$ref":"回目085"}}},{"相关回目":{"$contains":{"$ref":"回目086"}}},{"相关回目":{"$contains":{"$ref":"回目087"}}},{"相关回目":{"$contains":{"$ref":"回目088"}}},{"相关回目":{"$contains":{"$ref":"回目089"}}},{"相关回目":{"$contains":{"$ref":"回目090"}}}]},"select":["$id","$type","名称","简介","字","阵营经历","相关回目"]},"limit":200},
+      "people4": {"query":{"from":"objects","type":"人物","where":{"简介":{"$exists":true},"$or":[{"相关回目":{"$contains":{"$ref":"回目091"}}},{"相关回目":{"$contains":{"$ref":"回目092"}}},{"相关回目":{"$contains":{"$ref":"回目093"}}},{"相关回目":{"$contains":{"$ref":"回目094"}}},{"相关回目":{"$contains":{"$ref":"回目095"}}},{"相关回目":{"$contains":{"$ref":"回目096"}}},{"相关回目":{"$contains":{"$ref":"回目097"}}},{"相关回目":{"$contains":{"$ref":"回目098"}}},{"相关回目":{"$contains":{"$ref":"回目099"}}},{"相关回目":{"$contains":{"$ref":"回目100"}}},{"相关回目":{"$contains":{"$ref":"回目101"}}},{"相关回目":{"$contains":{"$ref":"回目102"}}},{"相关回目":{"$contains":{"$ref":"回目103"}}},{"相关回目":{"$contains":{"$ref":"回目104"}}},{"相关回目":{"$contains":{"$ref":"回目105"}}},{"相关回目":{"$contains":{"$ref":"回目106"}}},{"相关回目":{"$contains":{"$ref":"回目107"}}},{"相关回目":{"$contains":{"$ref":"回目108"}}},{"相关回目":{"$contains":{"$ref":"回目109"}}},{"相关回目":{"$contains":{"$ref":"回目110"}}},{"相关回目":{"$contains":{"$ref":"回目111"}}},{"相关回目":{"$contains":{"$ref":"回目112"}}},{"相关回目":{"$contains":{"$ref":"回目113"}}},{"相关回目":{"$contains":{"$ref":"回目114"}}},{"相关回目":{"$contains":{"$ref":"回目115"}}},{"相关回目":{"$contains":{"$ref":"回目116"}}},{"相关回目":{"$contains":{"$ref":"回目117"}}},{"相关回目":{"$contains":{"$ref":"回目118"}}},{"相关回目":{"$contains":{"$ref":"回目119"}}},{"相关回目":{"$contains":{"$ref":"回目120"}}}]},"select":["$id","$type","名称","简介","字","阵营经历","相关回目"]},"limit":200},
+      "ties1": {"query":{"from":"relations","where":{"$or":[{"语义类型":{"$contains":"小说所述父亲"}},{"语义类型":{"$contains":"小说所述母亲"}},{"语义类型":{"$contains":"小说所述子女"}},{"语义类型":{"$contains":"小说所述兄弟"}},{"语义类型":{"$contains":"小说所述配偶"}},{"语义类型":{"$contains":"小说所述结义"}},{"语义类型":{"$contains":"小说所述师承"}}]},"select":["$source","$target","语义类型"]},"limit":200},
+      "ties2": {"query":{"from":"relations","where":{"$or":[{"语义类型":{"$contains":"小说所述旧主"}},{"语义类型":{"$contains":"小说所述部将"}},{"语义类型":{"$contains":"小说所述义子"}},{"语义类型":{"$contains":"小说所述义父"}},{"语义类型":{"$contains":"小说所述侄子"}},{"语义类型":{"$contains":"小说所述叔父"}},{"语义类型":{"$contains":"小说所述堂兄"}}]},"select":["$source","$target","语义类型"]},"limit":200},
+      "ties3": {"query":{"from":"relations","where":{"$or":[{"语义类型":{"$contains":"小说所述堂弟"}},{"语义类型":{"$contains":"小说所述女婿"}},{"语义类型":{"$contains":"小说所述姊妹"}},{"语义类型":{"$contains":"小说所述岳父"}},{"语义类型":{"$contains":"小说所述养父"}},{"语义类型":{"$contains":"小说所述继母"}}]},"select":["$source","$target","语义类型"]},"limit":200},
+      "factions": {"query":{"from":"objects","type":"阵营","select":["$id","$type","名称","性质","叙事范围","领袖"]}},
+      "battles": {"query":{"from":"objects","type":"战役","select":["$id","$type","名称","起因","经过","结果","参与人物","参与阵营","地点","回目"]}},
+      "groups": {"query":{"from":"groups","select":["$id","$members"]}}
+    },
+    "views": [
+  {
+    "id": "starMap",
+    "element": "relations",
+    "module": "builtin:star-map",
+    "data": {
+      "people1": "people1",
+      "people2": "people2",
+      "people3": "people3",
+      "people4": "people4",
+      "factions": "factions",
+      "battles": "battles",
+      "ties1": "ties1",
+      "ties2": "ties2",
+      "ties3": "ties3",
+      "groups": "groups"
+    },
+    "options": {
+      "title": "三国演义 · 关系星图",
+      "nodeAliases": [
+        "people1",
+        "people2",
+        "people3",
+        "people4",
+        "factions",
+        "battles"
+      ],
+      "edgeAliases": [
+        "ties1",
+        "ties2",
+        "ties3"
+      ],
+      "groupAliases": [
+        "groups"
+      ],
+      "referenceFields": [
+        "阵营经历",
+        "参与人物",
+        "参与阵营",
+        "领袖"
+      ],
+      "clusterField": "阵营经历",
+      "includeEndpoints": true,
+      "scopeLabel": "实线与箭头：小说记述的联系 · 虚线：群体成员 · 空间位置仅为布局"
+    }
+  }
+]
+  }
+  </script>
+  <script type="module">
+    import { connect } from '/cepheus/client.js';
+    await connect();
+  </script>
+</body>
+</html>

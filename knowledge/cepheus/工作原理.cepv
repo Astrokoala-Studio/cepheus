@@ -1,0 +1,14 @@
+ViewModel Cepheus工作原理
+  presentation: flow
+  title: Cepheus 如何工作
+  nodes:
+    type: 数据节点
+    sort: 顺序
+  label: 名称
+  summary: 简介
+  details: [相关]
+  locale: zh-CN
+  options:
+    referenceFields: [流向]
+    direction: auto
+    minimap: false

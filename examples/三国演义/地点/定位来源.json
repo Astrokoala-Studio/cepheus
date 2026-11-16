@@ -1,0 +1,142 @@
+{
+  "retrieved": "2026-11-14",
+  "coordinateSystem": "WGS84",
+  "purpose": "Modern reference points, not reconstructed historical boundaries or exact ancient city sites.",
+  "places": [
+    {
+      "id": "汉中",
+      "wikidata": "Q515573",
+      "revision": 2533774381,
+      "sourceLabel": "Hanzhong",
+      "coordinate": {
+        "latitude": 33.07938,
+        "longitude": 107.02598,
+        "altitude": null,
+        "precision": null,
+        "globe": "http://www.wikidata.org/entity/Q2"
+      },
+      "note": "今汉中市的区域参照点；不代表古汉中郡的边界或治所精确位置。",
+      "source": "https://www.wikidata.org/w/index.php?title=Q515573&oldid=2533774381"
+    },
+    {
+      "id": "定军山",
+      "wikidata": "Q838550",
+      "revision": 2298143579,
+      "sourceLabel": "Mount Dingjun",
+      "coordinate": {
+        "latitude": 33.1125,
+        "longitude": 106.66194444444,
+        "altitude": null,
+        "precision": 0.00027777777777778,
+        "globe": "http://www.wikidata.org/entity/Q2"
+      },
+      "note": "采用今定军山的位置作示意；不表示古战场的范围。",
+      "source": "https://www.wikidata.org/w/index.php?title=Q838550&oldid=2298143579"
+    },
+    {
+      "id": "长安",
+      "wikidata": "Q5826",
+      "revision": 2567163402,
+      "sourceLabel": "Xi'an",
+      "coordinate": {
+        "latitude": 34.26111111111111,
+        "longitude": 108.94222222222223,
+        "altitude": null,
+        "precision": 0.0002777777777777778,
+        "globe": "http://www.wikidata.org/entity/Q2"
+      },
+      "note": "采用今西安市的位置作区域参照；不代表汉长安城遗址。",
+      "source": "https://www.wikidata.org/w/index.php?title=Q5826&oldid=2567163402"
+    },
+    {
+      "id": "成都",
+      "wikidata": "Q30002",
+      "revision": 2559906829,
+      "sourceLabel": "Chengdu",
+      "coordinate": {
+        "latitude": 30.66,
+        "longitude": 104.06333333333333,
+        "altitude": null,
+        "precision": 0.0002777777777777778,
+        "globe": "http://www.wikidata.org/entity/Q2"
+      },
+      "note": "采用今成都市的位置作区域参照；不表示古城边界。",
+      "source": "https://www.wikidata.org/w/index.php?title=Q30002&oldid=2559906829"
+    },
+    {
+      "id": "洛阳",
+      "wikidata": "Q187136",
+      "revision": 2540529799,
+      "sourceLabel": "Luoyang",
+      "coordinate": {
+        "latitude": 34.65867,
+        "longitude": 112.42447,
+        "altitude": null,
+        "precision": null,
+        "globe": "http://www.wikidata.org/entity/Q2"
+      },
+      "note": "采用今洛阳市的位置作区域参照；不代表汉魏洛阳城遗址。",
+      "source": "https://www.wikidata.org/w/index.php?title=Q187136&oldid=2540529799"
+    },
+    {
+      "id": "许昌",
+      "wikidata": "Q404529",
+      "revision": 2531428041,
+      "sourceLabel": "Xuchang",
+      "coordinate": {
+        "latitude": 34.02444,
+        "longitude": 113.82014,
+        "altitude": null,
+        "precision": null,
+        "globe": "http://www.wikidata.org/entity/Q2"
+      },
+      "note": "采用今许昌市的位置作区域参照；不代表汉许都城遗址。",
+      "source": "https://www.wikidata.org/w/index.php?title=Q404529&oldid=2531428041"
+    },
+    {
+      "id": "襄阳",
+      "wikidata": "Q71284",
+      "revision": 2526613666,
+      "sourceLabel": "Xiangyang",
+      "coordinate": {
+        "latitude": 32.06536,
+        "longitude": 112.15307,
+        "altitude": null,
+        "precision": null,
+        "globe": "http://www.wikidata.org/entity/Q2"
+      },
+      "note": "采用今襄阳市的位置作区域参照；不表示古城边界。",
+      "source": "https://www.wikidata.org/w/index.php?title=Q71284&oldid=2526613666"
+    },
+    {
+      "id": "涿郡",
+      "wikidata": "Q198244",
+      "revision": 2526608676,
+      "sourceLabel": "Zhuozhou",
+      "coordinate": {
+        "latitude": 39.48873,
+        "longitude": 115.99176,
+        "altitude": null,
+        "precision": null,
+        "globe": "http://www.wikidata.org/entity/Q2"
+      },
+      "note": "采用今涿州市的位置作区域参照；不代表古涿郡的范围。",
+      "source": "https://www.wikidata.org/w/index.php?title=Q198244&oldid=2526608676"
+    },
+    {
+      "id": "徐州",
+      "wikidata": "Q57719",
+      "revision": 2559902043,
+      "sourceLabel": "Xuzhou",
+      "coordinate": {
+        "latitude": 34.26104,
+        "longitude": 117.18587,
+        "altitude": null,
+        "precision": null,
+        "globe": "http://www.wikidata.org/entity/Q2"
+      },
+      "note": "采用今徐州市的位置作区域参照；不代表古徐州的范围。",
+      "source": "https://www.wikidata.org/w/index.php?title=Q57719&oldid=2559902043"
+    }
+  ]
+}

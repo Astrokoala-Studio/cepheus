@@ -1,0 +1,972 @@
+{
+  "work": "三国演义",
+  "source": "https://zh.wikisource.org/zh-hans/三國演義",
+  "edition": "毛纶毛宗岗评改一百二十回本",
+  "fetchedAt": "2026-11-14T08:30:10.775954+00:00",
+  "textRights": "Ancient novel text is public domain; site templates and modern appendix prose are excluded.",
+  "normalization": "Wikisource zh-hans rendering, OpenCC t2s, outer paragraph whitespace trimmed and whitespace-only lines cleared for Cepheus block strings; source HTML cached separately.",
+  "chapterCount": 120,
+  "totalCharacters": 599145,
+  "chapters": [
+    {
+      "number": 1,
+      "title": "第一回 宴桃园豪杰三结义　　斩黄巾英雄首立功",
+      "url": "https://zh.wikisource.org/zh-hans/三國演義/第001回",
+      "revision": 2583915,
+      "characters": 4751,
+      "sha256": "6dc5fcd56dfd1c485db4c8e42d330e9a9f07c7f8fceeaa67b1bdc4d8b5fd86cc"
+    },
+    {
+      "number": 2,
+      "title": "第二回 张翼德怒鞭督邮　　　何国舅谋诛宦竖",
+      "url": "https://zh.wikisource.org/zh-hans/三國演義/第002回",
+      "revision": 8185068,
+      "characters": 5784,
+      "sha256": "bcb7d7289e307671f9e973314eae3b2c26045ddcacde0e0740a247c0909144ef"
+    },
+    {
+      "number": 3,
+      "title": "第三回 议温明董卓叱丁原　　馈金珠李肃说吕布",
+      "url": "https://zh.wikisource.org/zh-hans/三國演義/第003回",
+      "revision": 2567965,
+      "characters": 4976,
+      "sha256": "7be429eed56dc101d7b0226492a45c820598afb5afb74de08cecd937ace7bfe0"
+    },
+    {
+      "number": 4,
+      "title": "第四回 废汉帝陈留践位　　　谋董贼孟德献刀",
+      "url": "https://zh.wikisource.org/zh-hans/三國演義/第004回",
+      "revision": 2567966,
+      "characters": 4159,
+      "sha256": "045de2bf623da9431719b5594b75e8e3c868122c1ea4f2a5458425e7b7f4d09e"
+    },
+    {
+      "number": 5,
+      "title": "第五回 发矫诏诸镇应曹公　　破关兵三英战吕布",
+      "url": "https://zh.wikisource.org/zh-hans/三國演義/第005回",
+      "revision": 7910939,
+      "characters": 5762,
+      "sha256": "9e4abeeab4f88f598cd1cc39c827f4128502dcece5d108b474bd8807dc8dba77"
+    },
+    {
+      "number": 6,
+      "title": "第六回 焚金阙董卓行凶　　　匿玉玺孙坚背约",
+      "url": "https://zh.wikisource.org/zh-hans/三國演義/第006回",
+      "revision": 2567969,
+      "characters": 4160,
+      "sha256": "5f61522187358d35f036f1b3d4e864474cc81f99514c15748d13941a8364efa8"
+    },
+    {
+      "number": 7,
+      "title": "第七回 袁绍磐河战公孙　　　孙坚跨江击刘表",
+      "url": "https://zh.wikisource.org/zh-hans/三國演義/第007回",
+      "revision": 2567970,
+      "characters": 4613,
+      "sha256": "0d74614337bd52f486efc813a0941d86f8202622a410d71bbd274d61dc27037d"
+    },
+    {
+      "number": 8,
+      "title": "第八回 王司徒巧使连环计　　董太师大闹凤仪亭",
+      "url": "https://zh.wikisource.org/zh-hans/三國演義/第008回",
+      "revision": 5314829,
+      "characters": 4243,
+      "sha256": "1a51947f663ad7231155a36536461ed1d124cc9a068a02c9714c0a19430f0a7e"
+    },
+    {
+      "number": 9,
+      "title": "第九回 除暴徒吕布助司徒　　犯长安李傕听贾诩",
+      "url": "https://zh.wikisource.org/zh-hans/三國演義/第009回",
+      "revision": 2567971,
+      "characters": 5345,
+      "sha256": "626624fa801306421c6f43aec9a70c4c4c0b7a5b511cbf21794a9778af25bbf0"
+    },
+    {
+      "number": 10,
+      "title": "第十回 勤王室马腾举义　　　报父仇曹操兴师",
+      "url": "https://zh.wikisource.org/zh-hans/三國演義/第010回",
+      "revision": 2567973,
+      "characters": 4214,
+      "sha256": "1cbb304136e843817b68f6ddeae8652161fe3e24d28b449413ced84cd276eeba"
+    },
+    {
+      "number": 11,
+      "title": "第十一回 刘皇叔北海救孔融　　吕温侯濮阳破曹操",
+      "url": "https://zh.wikisource.org/zh-hans/三國演義/第011回",
+      "revision": 2567975,
+      "characters": 5781,
+      "sha256": "d6b14baa9e402ff7afa79896b86ba53176c20ef3dac6516a0c5e3ba153cecf57"
+    },
+    {
+      "number": 12,
+      "title": "第十二回 陶恭祖三让徐州　　　曹孟德大战吕布",
+      "url": "https://zh.wikisource.org/zh-hans/三國演義/第012回",
+      "revision": 2567974,
+      "characters": 4568,
+      "sha256": "06fe44c07bf2d832e845466b03970406294879d6dd94c5e9b4471d3e46387dc6"
+    },
+    {
+      "number": 13,
+      "title": "第十三回 李傕郭汜大交兵　　　杨奉董承双救驾",
+      "url": "https://zh.wikisource.org/zh-hans/三國演義/第013回",
+      "revision": 8185567,
+      "characters": 5986,
+      "sha256": "a8ec995f4809c90ced2106775f7e34531ce064a024104e367c1e1e0463321198"
+    },
+    {
+      "number": 14,
+      "title": "第十四回 曹孟德移驾幸许都　　吕奉先乘夜袭徐郡",
+      "url": "https://zh.wikisource.org/zh-hans/三國演義/第014回",
+      "revision": 2613836,
+      "characters": 6345,
+      "sha256": "9a08975a26da47616fc12cf4304fb423dcc45658a419f9a58d506542b492b724"
+    },
+    {
+      "number": 15,
+      "title": "第十五回 太史慈酣斗小霸王　　孙伯符大战严白虎",
+      "url": "https://zh.wikisource.org/zh-hans/三國演義/第015回",
+      "revision": 8729938,
+      "characters": 7246,
+      "sha256": "27cd97db11b382b0b789fefbef175a8d20eeb35d8157f03b7930f4dd846392bd"
+    },
+    {
+      "number": 16,
+      "title": "第十六回 吕奉先射戟辕门　　　曹孟德败师淯水",
+      "url": "https://zh.wikisource.org/zh-hans/三國演義/第016回",
+      "revision": 2567978,
+      "characters": 6774,
+      "sha256": "7c0ea2ff6c83db262afe5df77c1689c9eba74ff455c928e1dbb38e7e89b3887f"
+    },
+    {
+      "number": 17,
+      "title": "第十七回 袁公路大起七军　　　曹孟德会合三将",
+      "url": "https://zh.wikisource.org/zh-hans/三國演義/第017回",
+      "revision": 2567979,
+      "characters": 4367,
+      "sha256": "5d1e2561e052315e77641c0fc9d6d26b1832521ffb52fb649c55c4af849acc0f"
+    },
+    {
+      "number": 18,
+      "title": "第十八回 贾文和料敌决胜　　　夏侯惇拔矢啖睛",
+      "url": "https://zh.wikisource.org/zh-hans/三國演義/第018回",
+      "revision": 2567980,
+      "characters": 3805,
+      "sha256": "29e2091aeeec8e9a20083e18990cc099ebb3ade7066ab5d1cbc0728e4b909ad9"
+    },
+    {
+      "number": 19,
+      "title": "第十九回 下邳城曹操鏖兵　　　白门楼吕布殒命",
+      "url": "https://zh.wikisource.org/zh-hans/三國演義/第019回",
+      "revision": 2567981,
+      "characters": 6521,
+      "sha256": "f13d0ec3428cda2664fa517a26d8bca164a008230043014a3101801225685bd6"
+    },
+    {
+      "number": 20,
+      "title": "第二十回 曹阿瞒许田打围　　　董国舅内阁受诏",
+      "url": "https://zh.wikisource.org/zh-hans/三國演義/第020回",
+      "revision": 8187289,
+      "characters": 4534,
+      "sha256": "e0feb2d7d74c36d116e2d4945c5415a9c560e0bf0c17217c37ccf4eb86db1f7e"
+    },
+    {
+      "number": 21,
+      "title": "第二十一回 曹操煮酒论英雄　　　关公赚城斩车胄",
+      "url": "https://zh.wikisource.org/zh-hans/三國演義/第021回",
+      "revision": 2567982,
+      "characters": 4794,
+      "sha256": "e5d6d9c605884baa98fda1d81af2f69b0babe2b2447df6298179e9a2335bd132"
+    },
+    {
+      "number": 22,
+      "title": "第二十二回 袁曹各起马步三军　　关张共擒王刘二将",
+      "url": "https://zh.wikisource.org/zh-hans/三國演義/第022回",
+      "revision": 2567985,
+      "characters": 5464,
+      "sha256": "562c1205b1e75633b9491365c52cacba9d30e7168cfe8d4f428750c66ea424ff"
+    },
+    {
+      "number": 23,
+      "title": "第二十三回 祢正平裸衣骂贼　　　吉太医下毒遭刑",
+      "url": "https://zh.wikisource.org/zh-hans/三國演義/第023回",
+      "revision": 2567986,
+      "characters": 5714,
+      "sha256": "26e859f8cf6bf0cff614b22fed8ce218398b487ec67a64f51297cf3c5f806fd5"
+    },
+    {
+      "number": 24,
+      "title": "第二十四回 国贼行凶杀贵妃　　　皇叔败走投袁绍",
+      "url": "https://zh.wikisource.org/zh-hans/三國演義/第024回",
+      "revision": 2567987,
+      "characters": 2813,
+      "sha256": "4dedb471e48df1cef5e97dae3b92090b438138019daa74a4bc5427fac62d19fc"
+    },
+    {
+      "number": 25,
+      "title": "第二十五回 屯土山关公约三事　　救白马曹操解重围",
+      "url": "https://zh.wikisource.org/zh-hans/三國演義/第025回",
+      "revision": 2567988,
+      "characters": 5030,
+      "sha256": "0c67bc2513b22e531ebb6abf6e728fb9ee76a918b1b7933de77bb1dcec70241b"
+    },
+    {
+      "number": 26,
+      "title": "第二十六回 袁本初败兵折将　　　关云长挂印封金",
+      "url": "https://zh.wikisource.org/zh-hans/三國演義/第026回",
+      "revision": 8185862,
+      "characters": 4139,
+      "sha256": "f0258f474ec73184cd0a5606995f3890f6b6b1cc481d89b8448b008f6c1adba6"
+    },
+    {
+      "number": 27,
+      "title": "第二十七回 美髯公千里走单骑　　汉寿侯五关斩六将",
+      "url": "https://zh.wikisource.org/zh-hans/三國演義/第027回",
+      "revision": 8186000,
+      "characters": 5130,
+      "sha256": "0dbd467f457a0ef411f5b4662237dacbb04592f9dfdd193db8205514884b1f3f"
+    },
+    {
+      "number": 28,
+      "title": "第二十八回 斩蔡阳兄弟释疑　　　会古城主臣聚义",
+      "url": "https://zh.wikisource.org/zh-hans/三國演義/第028回",
+      "revision": 2567993,
+      "characters": 6063,
+      "sha256": "fe0a0953fe9bdd9f9d2bf43ee6bda7222419f74a2f553395d7976388baf20f9a"
+    },
+    {
+      "number": 29,
+      "title": "第二十九回 小霸王怒斩于吉　　　碧眼儿坐领江东",
+      "url": "https://zh.wikisource.org/zh-hans/三國演義/第029回",
+      "revision": 2567991,
+      "characters": 5048,
+      "sha256": "b7af3957903843e137f5c1408a9f84caebe392667c20f3a2b586413776208669"
+    },
+    {
+      "number": 30,
+      "title": "第三十回 战官渡本初败绩　　　劫乌巢孟德烧粮",
+      "url": "https://zh.wikisource.org/zh-hans/三國演義/第030回",
+      "revision": 2567996,
+      "characters": 5830,
+      "sha256": "5b232d4af05390d77520be67a300e17492e9de087562dae906497aa7cc37961c"
+    },
+    {
+      "number": 31,
+      "title": "第三十一回 曹操仓亭破本初　　　玄德荆州依刘表",
+      "url": "https://zh.wikisource.org/zh-hans/三國演義/第031回",
+      "revision": 2567992,
+      "characters": 4805,
+      "sha256": "123a0fe451f857bd15c42b6f4cd590187663c6ff89a7cdd116c95a8eb6abf15d"
+    },
+    {
+      "number": 32,
+      "title": "第三十二回 夺冀州袁尚争锋　　　决漳河许攸献计",
+      "url": "https://zh.wikisource.org/zh-hans/三國演義/第032回",
+      "revision": 2567994,
+      "characters": 5596,
+      "sha256": "a614ed649b7f3c66e306fbce38b090fe6be43f7ca954414bde84dbb895fe8c49"
+    },
+    {
+      "number": 33,
+      "title": "第三十三回 曹丕乘乱纳甄氏　　　郭嘉遗计定辽东",
+      "url": "https://zh.wikisource.org/zh-hans/三國演義/第033回",
+      "revision": 2567995,
+      "characters": 5189,
+      "sha256": "fe6ffa0bc01cfe3324b4c1e857f3c70c6dcd194ca6ea051013b79df0bbaf76ed"
+    },
+    {
+      "number": 34,
+      "title": "第三十四回 蔡夫人隔屏听密语　　刘皇叔跃马过檀溪",
+      "url": "https://zh.wikisource.org/zh-hans/三國演義/第034回",
+      "revision": 2567997,
+      "characters": 4403,
+      "sha256": "e105c9930e39c34f25a7ff43221de0cd26150f8971ff005be9264a0cdef21690"
+    },
+    {
+      "number": 35,
+      "title": "第三十五回 玄德南漳逢隐沦　　　单福新野遇英主",
+      "url": "https://zh.wikisource.org/zh-hans/三國演義/第035回",
+      "revision": 2568001,
+      "characters": 3849,
+      "sha256": "80ae1510022d31f2a3e6d534f2cc7e05532f4421c267f6ae164d7054f0ef7ad1"
+    },
+    {
+      "number": 36,
+      "title": "第三十六回 玄德用计袭樊城　　　元直走马荐诸葛",
+      "url": "https://zh.wikisource.org/zh-hans/三國演義/第036回",
+      "revision": 2568002,
+      "characters": 4224,
+      "sha256": "1beb5f2aa15e70e979ca02ac1ccec6759a18732b9f047b8ed0508b547b51107d"
+    },
+    {
+      "number": 37,
+      "title": "第三十七回 司马徽再荐名士　　　刘玄德三顾草庐",
+      "url": "https://zh.wikisource.org/zh-hans/三國演義/第037回",
+      "revision": 2567998,
+      "characters": 4905,
+      "sha256": "4e83826c6fa1fdc434e81793aa415b799149a1bfb64bd97b1b21f8fb198d6c5f"
+    },
+    {
+      "number": 38,
+      "title": "第三十八回 定三分隆中决策　　　战长江孙氏报仇",
+      "url": "https://zh.wikisource.org/zh-hans/三國演義/第038回",
+      "revision": 4256828,
+      "characters": 5087,
+      "sha256": "4d69d1e25bde5d59e103a3ca098b29aed540d9fdbe5f4043131cd9710247ac5a"
+    },
+    {
+      "number": 39,
+      "title": "第三十九回 荆州城公子三求计　　博望坡军师初用兵",
+      "url": "https://zh.wikisource.org/zh-hans/三國演義/第039回",
+      "revision": 2567999,
+      "characters": 4815,
+      "sha256": "ea1428fc6bd2dd61a57aa38145e1680373909d901827bc0e5af8ef7719222f23"
+    },
+    {
+      "number": 40,
+      "title": "第四十回 蔡夫人议献荆州　　　诸葛亮火烧新野",
+      "url": "https://zh.wikisource.org/zh-hans/三國演義/第040回",
+      "revision": 2568003,
+      "characters": 4555,
+      "sha256": "854a8f917a4d40081fa36e78864090cfc3344358b3ba6aa65b5074f2a012bae7"
+    },
+    {
+      "number": 41,
+      "title": "第四十一回 刘玄德携民渡江　　　赵子龙单骑救主",
+      "url": "https://zh.wikisource.org/zh-hans/三國演義/第041回",
+      "revision": 2568004,
+      "characters": 6114,
+      "sha256": "3dd50fd0f8c1995365f0815a8753c02a688aa41c4edb5f4fe6a98357903a7696"
+    },
+    {
+      "number": 42,
+      "title": "第四十二回 张翼德大闹长阪桥　　刘豫州败走汉津口",
+      "url": "https://zh.wikisource.org/zh-hans/三國演義/第042回",
+      "revision": 2568005,
+      "characters": 3753,
+      "sha256": "e7e3528a8805bca2b922228da7587c0c4f9428dac2ed7904d72a2f536d1c968f"
+    },
+    {
+      "number": 43,
+      "title": "第四十三回 诸葛亮舌战群儒　　　鲁子敬力排众议",
+      "url": "https://zh.wikisource.org/zh-hans/三國演義/第043回",
+      "revision": 2568006,
+      "characters": 5418,
+      "sha256": "6805696afdf7add2044949213438aa172d1f6b2f37394374550ce149717654a6"
+    },
+    {
+      "number": 44,
+      "title": "第四十四回 孔明用智激周瑜　　　孙权决计破曹操",
+      "url": "https://zh.wikisource.org/zh-hans/三國演義/第044回",
+      "revision": 2568008,
+      "characters": 4747,
+      "sha256": "286ae3e12125ed65851af3e92ede2db8ddc5209adb9eef1b6e25ff0747306c6b"
+    },
+    {
+      "number": 45,
+      "title": "第四十五回 三江口曹操折兵　　　群英会蒋干中计",
+      "url": "https://zh.wikisource.org/zh-hans/三國演義/第045回",
+      "revision": 2568007,
+      "characters": 5559,
+      "sha256": "8665522809e754116746697db7b39f08b408efb83b35ce983abaacf7f7fef4d8"
+    },
+    {
+      "number": 46,
+      "title": "第四十六回 用奇谋孔明借箭　　　献密计黄盖受刑",
+      "url": "https://zh.wikisource.org/zh-hans/三國演義/第046回",
+      "revision": 2568009,
+      "characters": 4935,
+      "sha256": "0c4f612e3e9378f61e58eba47c625c4d8187594bd413a32c8053d3b7d169003c"
+    },
+    {
+      "number": 47,
+      "title": "第四十七回 阚泽密献诈降书　　　庞统巧授连环计",
+      "url": "https://zh.wikisource.org/zh-hans/三國演義/第047回",
+      "revision": 2568010,
+      "characters": 4057,
+      "sha256": "26c815d2c2b1c0ffea8a3b4a4f8033b9260a1c82a579e2865c604a5a852a365a"
+    },
+    {
+      "number": 48,
+      "title": "第四十八回 宴长江曹操赋诗　　　锁战船北军用武",
+      "url": "https://zh.wikisource.org/zh-hans/三國演義/第048回",
+      "revision": 2568011,
+      "characters": 3476,
+      "sha256": "337c34147f68942e5172a289571f1eba04ccdfa58c91c56ebbb47ebfb3e14fe5"
+    },
+    {
+      "number": 49,
+      "title": "第四十九回 七星坛诸葛祭风　　　三江口周瑜纵火",
+      "url": "https://zh.wikisource.org/zh-hans/三國演義/第049回",
+      "revision": 2568012,
+      "characters": 5324,
+      "sha256": "00422a77a07f3b64c5e617e435669fbfd9ff396b65b9aa03cb33e0663be9b33d"
+    },
+    {
+      "number": 50,
+      "title": "第五十回 诸葛亮智算华容　　　关云长义释曹操",
+      "url": "https://zh.wikisource.org/zh-hans/三國演義/第050回",
+      "revision": 2568013,
+      "characters": 3937,
+      "sha256": "320df09580e695004d099e933c0f8ef7e8f1e19d9b53ce38079e3a3ad0ab8faa"
+    },
+    {
+      "number": 51,
+      "title": "第五十一回 曹仁大战东吴兵　　　孔明一气周公瑾",
+      "url": "https://zh.wikisource.org/zh-hans/三國演義/第051回",
+      "revision": 2568014,
+      "characters": 4474,
+      "sha256": "58f5e09505b91d67c9da46be189c653b64729e00dbca644b97c953a38a40b2c8"
+    },
+    {
+      "number": 52,
+      "title": "第五十二回 诸葛亮智辞鲁肃　　　赵子龙计取桂阳",
+      "url": "https://zh.wikisource.org/zh-hans/三國演義/第052回",
+      "revision": 2568016,
+      "characters": 4608,
+      "sha256": "64062fbfebf968768fe6de831ca663b5d339fe324d57a5e37e8eac94a0339aae"
+    },
+    {
+      "number": 53,
+      "title": "第五十三回 关云长义释黄汉升　　孙仲谋大战张文远",
+      "url": "https://zh.wikisource.org/zh-hans/三國演義/第053回",
+      "revision": 2568015,
+      "characters": 4752,
+      "sha256": "b1742b13a0ed378bc44ed0c5dfcf00982c9095f331561ae43a2a48c7448ef14a"
+    },
+    {
+      "number": 54,
+      "title": "第五十四回 吴国太佛寺看新郎　　刘皇叔洞房续佳偶",
+      "url": "https://zh.wikisource.org/zh-hans/三國演義/第054回",
+      "revision": 2568017,
+      "characters": 5197,
+      "sha256": "691d52879e07bb0e81f482c36e1435092aa1dd27d9b0af08f3fc178ef1495ede"
+    },
+    {
+      "number": 55,
+      "title": "第五十五回 玄德智激孙夫人　　　孔明二气周公瑾",
+      "url": "https://zh.wikisource.org/zh-hans/三國演義/第055回",
+      "revision": 2568018,
+      "characters": 4343,
+      "sha256": "248b4e44b5a4b7f15cefc37a9e2237b7b469968e1712a7071050bf5233830e51"
+    },
+    {
+      "number": 56,
+      "title": "第五十六回 曹操大宴铜雀台　　　孔明三气周公瑾",
+      "url": "https://zh.wikisource.org/zh-hans/三國演義/第056回",
+      "revision": 2568019,
+      "characters": 4847,
+      "sha256": "2c1baf22dc7e2e6b88306e2bec84c0544cb7e828a174305cfaa2267ca64e544c"
+    },
+    {
+      "number": 57,
+      "title": "第五十七回 柴桑口卧龙吊丧　　　耒阳县凤雏理事",
+      "url": "https://zh.wikisource.org/zh-hans/三國演義/第057回",
+      "revision": 2568020,
+      "characters": 5677,
+      "sha256": "2e216ec088ce673c47a74ce9594826d692254d15432b0131be9f8ee87d2994f5"
+    },
+    {
+      "number": 58,
+      "title": "第五十八回 马孟起兴兵雪恨　　　曹阿瞒割须弃袍",
+      "url": "https://zh.wikisource.org/zh-hans/三國演義/第058回",
+      "revision": 7909160,
+      "characters": 5249,
+      "sha256": "a6270486d683ad27ee109c1b6090541565b0e0af96f42807d54111d20a4be70b"
+    },
+    {
+      "number": 59,
+      "title": "第五十九回 许褚裸衣斗马超　　　曹操抹书间韩遂",
+      "url": "https://zh.wikisource.org/zh-hans/三國演義/第059回",
+      "revision": 2568022,
+      "characters": 5378,
+      "sha256": "7563f7038b189ddaac24837b5870312ee9d252dbd131619d3bce2ace2cf60061"
+    },
+    {
+      "number": 60,
+      "title": "第六十回 张永年反难杨修　　　庞士元议取西蜀",
+      "url": "https://zh.wikisource.org/zh-hans/三國演義/第060回",
+      "revision": 2568025,
+      "characters": 7368,
+      "sha256": "dc4aee27c2a0072c106c57e2fe65b47675022388152f37e337f731ec4a6b4bfa"
+    },
+    {
+      "number": 61,
+      "title": "第六十一回 赵云截江夺阿斗　　　孙权遗书退老瞒",
+      "url": "https://zh.wikisource.org/zh-hans/三國演義/第061回",
+      "revision": 2568023,
+      "characters": 4853,
+      "sha256": "443af967c9756f0920daff09a9a9578ae4ce7c5b9f3f28bdb3ce599f89bc5b94"
+    },
+    {
+      "number": 62,
+      "title": "第六十二回 取涪关杨高授首　　　攻雒城黄魏争功",
+      "url": "https://zh.wikisource.org/zh-hans/三國演義/第062回",
+      "revision": 2568027,
+      "characters": 5486,
+      "sha256": "4276760d1e2a96c0baa50e8e2a20702f776c7bd2a00b006cd07fce83ff73124b"
+    },
+    {
+      "number": 63,
+      "title": "第六十三回 诸葛亮痛哭庞统　　　张翼德义释严颜",
+      "url": "https://zh.wikisource.org/zh-hans/三國演義/第063回",
+      "revision": 2568024,
+      "characters": 5451,
+      "sha256": "7126578b56a6a3fe6c3ef33eabcc45de540713844643e4fbaae3c6a4b13e9655"
+    },
+    {
+      "number": 64,
+      "title": "第六十四回 孔明定计捉张任　　　杨阜借兵破马超",
+      "url": "https://zh.wikisource.org/zh-hans/三國演義/第064回",
+      "revision": 2568026,
+      "characters": 5273,
+      "sha256": "b18909ebe381d6a7b1c1601fa099bd51526e1df89f25cf8edd9411e5e6cbfb4f"
+    },
+    {
+      "number": 65,
+      "title": "第六十五回 马超大战葭萌关　　　刘备自领益州牧",
+      "url": "https://zh.wikisource.org/zh-hans/三國演義/第065回",
+      "revision": 2568028,
+      "characters": 6084,
+      "sha256": "d1c4cb7ab963ef764235348177dc2537b2741c9fded8dcdcc8e9befe790c63ea"
+    },
+    {
+      "number": 66,
+      "title": "第六十六回 关云长单刀赴会　　　伏皇后为国捐生",
+      "url": "https://zh.wikisource.org/zh-hans/三國演義/第066回",
+      "revision": 2568029,
+      "characters": 5220,
+      "sha256": "8fe0f728261a540efbfca228804ca06b55cf3959f92da1309130eb69652426a0"
+    },
+    {
+      "number": 67,
+      "title": "第六十七回 曹操平定汉中地　　　张辽威震逍遥津",
+      "url": "https://zh.wikisource.org/zh-hans/三國演義/第067回",
+      "revision": 2568030,
+      "characters": 5413,
+      "sha256": "2ad5783cc24f2d6238bd8daa02dc0c8f26395bca5e7affc9b4242b94ff7ad37a"
+    },
+    {
+      "number": 68,
+      "title": "第六十八回 甘宁百骑劫魏营　　　左慈掷杯戏曹操",
+      "url": "https://zh.wikisource.org/zh-hans/三國演義/第068回",
+      "revision": 2568031,
+      "characters": 5073,
+      "sha256": "bb5126e9dadeeed6642c8dfc8687aebcc35060c9cdbdbfa7865fda277ef6d841"
+    },
+    {
+      "number": 69,
+      "title": "第六十九回 卜周易管辂知机　　　讨汉贼五臣死节",
+      "url": "https://zh.wikisource.org/zh-hans/三國演義/第069回",
+      "revision": 7907113,
+      "characters": 4971,
+      "sha256": "06322c8f66997262df49ecb1b021a8f268193be2e5aa8fec6b62cb972c83701a"
+    },
+    {
+      "number": 70,
+      "title": "第七十回 猛张飞智取瓦口隘　　老黄忠计夺天荡山",
+      "url": "https://zh.wikisource.org/zh-hans/三國演義/第070回",
+      "revision": 2568033,
+      "characters": 5187,
+      "sha256": "c5a59489698fd0950c6eb65c1c5966d0c051e89875c15997cdc03065c2429e8c"
+    },
+    {
+      "number": 71,
+      "title": "第七十一回 占对山黄忠逸待劳　　据汉水赵云寡胜众",
+      "url": "https://zh.wikisource.org/zh-hans/三國演義/第071回",
+      "revision": 2568034,
+      "characters": 5573,
+      "sha256": "a050ee9ffc6730159161c329a19b0b6e9b28d243fbdd6e0414c8da92366e4fa5"
+    },
+    {
+      "number": 72,
+      "title": "第七十二回 诸葛亮智取汉中　　　曹阿瞒兵退斜谷",
+      "url": "https://zh.wikisource.org/zh-hans/三國演義/第072回",
+      "revision": 2568036,
+      "characters": 4251,
+      "sha256": "f16d58cc642048cd95be91d681ad53f9c5b4e84fda8f5f01b49fb6ba274f1077"
+    },
+    {
+      "number": 73,
+      "title": "第七十三回 玄德进位汉中王　　　云长攻拔襄阳郡",
+      "url": "https://zh.wikisource.org/zh-hans/三國演義/第073回",
+      "revision": 2568035,
+      "characters": 4985,
+      "sha256": "6dcc6cd602075d894d143de7a70a4d37fe4e84c80d494cffd1bd8a5bc9c715d2"
+    },
+    {
+      "number": 74,
+      "title": "第七十四回 庞令明抬榇决死战　　关云长放水渰七军",
+      "url": "https://zh.wikisource.org/zh-hans/三國演義/第074回",
+      "revision": 2568037,
+      "characters": 4461,
+      "sha256": "f09eb4d15bbbad0864908f338352ac12fc8181911accc979387b9d8defb26c1e"
+    },
+    {
+      "number": 75,
+      "title": "第七十五回 关云长刮骨疗毒　　　吕子明白衣渡江",
+      "url": "https://zh.wikisource.org/zh-hans/三國演義/第075回",
+      "revision": 2568039,
+      "characters": 3990,
+      "sha256": "5917b641f0eb7c1ce900496934210fd453733c112c475f62491f6f9faa03d47e"
+    },
+    {
+      "number": 76,
+      "title": "第七十六回 徐公明大战沔水　　　关云长败走麦城",
+      "url": "https://zh.wikisource.org/zh-hans/三國演義/第076回",
+      "revision": 2568038,
+      "characters": 4733,
+      "sha256": "c40837c1442efb8e86691f89406568c9747e227ebf2b8648f4e446b29edb04d8"
+    },
+    {
+      "number": 77,
+      "title": "第七十七回 玉泉山关公显圣　　　洛阳城曹操感神",
+      "url": "https://zh.wikisource.org/zh-hans/三國演義/第077回",
+      "revision": 2568041,
+      "characters": 4466,
+      "sha256": "1a7c5a84a482ce6f6d5db5142f995a785a538f1fa528a561b75aa0278a312a33"
+    },
+    {
+      "number": 78,
+      "title": "第七十八回 治风疾神医身死　　　传遗命奸雄数终",
+      "url": "https://zh.wikisource.org/zh-hans/三國演義/第078回",
+      "revision": 2568040,
+      "characters": 4105,
+      "sha256": "9eaab9203d29ff8ef618c2b9d9b04eb82fcbb26b8920c1b716770d81ff11a760"
+    },
+    {
+      "number": 79,
+      "title": "第七十九回 兄逼弟曹植赋诗　　　侄陷叔刘封伏法",
+      "url": "https://zh.wikisource.org/zh-hans/三國演義/第079回",
+      "revision": 2568043,
+      "characters": 3919,
+      "sha256": "34fd0d8a4ea0a767249307cb4843fdcc4e37e50c9b02ba64a7cda42cf22879a4"
+    },
+    {
+      "number": 80,
+      "title": "第八十回 曹丕废帝篡炎刘　　　汉王正位继大统",
+      "url": "https://zh.wikisource.org/zh-hans/三國演義/第080回",
+      "revision": 7909161,
+      "characters": 4411,
+      "sha256": "23422b122292e71f1aec13af22030d5bdb6af1d7d2b685bdc553cc5ca4ec1a86"
+    },
+    {
+      "number": 81,
+      "title": "第八十一回 急兄仇张飞遇害　　　雪弟恨先主兴兵",
+      "url": "https://zh.wikisource.org/zh-hans/三國演義/第081回",
+      "revision": 8730381,
+      "characters": 4006,
+      "sha256": "f9d8377afc124727967bc0fb471ea369c1c1da048e46c8eed104b9d0380388b1"
+    },
+    {
+      "number": 82,
+      "title": "第八十二回 孙权降魏受九锡　　　先主征吴赏六军",
+      "url": "https://zh.wikisource.org/zh-hans/三國演義/第082回",
+      "revision": 2568044,
+      "characters": 4386,
+      "sha256": "03694d3f290230831c45c4defb583392bc8a9496e058ddb905c7f45ebec55b49"
+    },
+    {
+      "number": 83,
+      "title": "第八十三回 战猇亭先主得仇人　　守江口书生拜大将",
+      "url": "https://zh.wikisource.org/zh-hans/三國演義/第083回",
+      "revision": 8730382,
+      "characters": 5780,
+      "sha256": "c940b725bf6b48d2cec654a83ed3299597f9d0e793b87b418160dd5d8cfd3b2d"
+    },
+    {
+      "number": 84,
+      "title": "第八十四回 陆逊营烧七百里　　　孔明巧布八阵图",
+      "url": "https://zh.wikisource.org/zh-hans/三國演義/第084回",
+      "revision": 2568047,
+      "characters": 4966,
+      "sha256": "9baf6f04aa74c39ed702573c4115b94ca35ca60673be5b88089f8dd6453de467"
+    },
+    {
+      "number": 85,
+      "title": "第八十五回 刘先主遗诏托孤儿　　诸葛亮安居平五路",
+      "url": "https://zh.wikisource.org/zh-hans/三國演義/第085回",
+      "revision": 2568048,
+      "characters": 5402,
+      "sha256": "3fb848f58b1338b4695a5980a29095d3a6c67228793bce5b138887f8e4ac371c"
+    },
+    {
+      "number": 86,
+      "title": "第八十六回 难张温秦宓逞天辩　　破曹丕徐盛用火攻",
+      "url": "https://zh.wikisource.org/zh-hans/三國演義/第086回",
+      "revision": 2568049,
+      "characters": 5211,
+      "sha256": "f493b7dcb46518393450ed39b90e4253ad5263cea26960d8a0f24b27525dae99"
+    },
+    {
+      "number": 87,
+      "title": "第八十七回 征南寇丞相大兴师　　抗天兵蛮王初受执",
+      "url": "https://zh.wikisource.org/zh-hans/三國演義/第087回",
+      "revision": 2568051,
+      "characters": 5694,
+      "sha256": "be098204da3800e18965542f95b3e50fe3e9fe9597624a28feb78e919d8940b7"
+    },
+    {
+      "number": 88,
+      "title": "第八十八回 渡泸水再缚番王　　　识诈降三擒孟获",
+      "url": "https://zh.wikisource.org/zh-hans/三國演義/第088回",
+      "revision": 2568052,
+      "characters": 4919,
+      "sha256": "da6b4d8cd19ab94658cdca6926c69cc27bee19d7825745a38e5656a33b8d4bd7"
+    },
+    {
+      "number": 89,
+      "title": "第八十九回 武乡侯四番用计　　　南蛮王五次遭擒",
+      "url": "https://zh.wikisource.org/zh-hans/三國演義/第089回",
+      "revision": 2646272,
+      "characters": 5490,
+      "sha256": "69ae1652799c9cf0da481c0c6535592c848ddbe17f7531dfdab88c41205566fd"
+    },
+    {
+      "number": 90,
+      "title": "第九十回 驱巨兽六破蛮兵　　　烧藤甲七擒孟获",
+      "url": "https://zh.wikisource.org/zh-hans/三國演義/第090回",
+      "revision": 2568053,
+      "characters": 6826,
+      "sha256": "2c5d9dcff975c830163938d1de2fc4e9efc90d1ceab90af1fce5cf974ffabc6f"
+    },
+    {
+      "number": 91,
+      "title": "第九十一回 祭泸水汉相班师　　　伐中原武侯上表",
+      "url": "https://zh.wikisource.org/zh-hans/三國演義/第091回",
+      "revision": 7909162,
+      "characters": 5507,
+      "sha256": "a648ea7ff27ffae05b38374530e818bee265d5e5fb9ad96a018cee8625622d4a"
+    },
+    {
+      "number": 92,
+      "title": "第九十二回 赵子龙力斩五将　　　诸葛亮智取三城",
+      "url": "https://zh.wikisource.org/zh-hans/三國演義/第092回",
+      "revision": 2568054,
+      "characters": 4941,
+      "sha256": "a625e00e3e85bc1a577ad6c068fcf4e9f8aa5f95c5c384a9e576ebff117777f7"
+    },
+    {
+      "number": 93,
+      "title": "第九十三回 姜伯约归降孔明　　　武乡侯骂死王朗",
+      "url": "https://zh.wikisource.org/zh-hans/三國演義/第093回",
+      "revision": 2568056,
+      "characters": 5421,
+      "sha256": "91ae35317f2cf4de86a86fc1fc60d9f2f59b238990554d25e89c629b3ae2bc9f"
+    },
+    {
+      "number": 94,
+      "title": "第九十四回 诸葛亮乘雪破羌兵　　司马懿克日擒孟达",
+      "url": "https://zh.wikisource.org/zh-hans/三國演義/第094回",
+      "revision": 2568057,
+      "characters": 5446,
+      "sha256": "e7ec62bd0f69da6de71a924764f1968c3c12bc84440cb9eb802ae6186dd77fce"
+    },
+    {
+      "number": 95,
+      "title": "第九十五回 马谡拒谏失街亭　　　武侯弹琴退仲达",
+      "url": "https://zh.wikisource.org/zh-hans/三國演義/第095回",
+      "revision": 2568058,
+      "characters": 5971,
+      "sha256": "a12a2014555e0e78b80fa0a33a1fbf89162a8cc45b59ce94a579bc16577054b8"
+    },
+    {
+      "number": 96,
+      "title": "第九十六回 孔明挥泪斩马谡　　　周鲂断发赚曹休",
+      "url": "https://zh.wikisource.org/zh-hans/三國演義/第096回",
+      "revision": 2568062,
+      "characters": 4611,
+      "sha256": "8061585f7c8296fc96acd83ec9634cbd2b9040aa01df5c59b306a2fc6f184562"
+    },
+    {
+      "number": 97,
+      "title": "第九十七回 讨魏国武侯再上表　　破曹兵姜维诈献书",
+      "url": "https://zh.wikisource.org/zh-hans/三國演義/第097回",
+      "revision": 2568059,
+      "characters": 4757,
+      "sha256": "6639a6cccc8aaa605f7fa7f500afd9ba9510db7341f5f6bd9e2b299019196776"
+    },
+    {
+      "number": 98,
+      "title": "第九十八回 追汉军王双受诛　　　袭陈仓武侯取胜",
+      "url": "https://zh.wikisource.org/zh-hans/三國演義/第098回",
+      "revision": 2568061,
+      "characters": 5087,
+      "sha256": "e3947a177ab272410682dcf980ebf3e8d9bb9c27e8116fe2aa157313e318d784"
+    },
+    {
+      "number": 99,
+      "title": "第九十九回 诸葛亮大破魏兵　　　司马懿入寇西蜀",
+      "url": "https://zh.wikisource.org/zh-hans/三國演義/第099回",
+      "revision": 2568060,
+      "characters": 5632,
+      "sha256": "d2dc6ec373df7a7bb79960495ad7e3138088f6f3d66a7b087299c269d16a8507"
+    },
+    {
+      "number": 100,
+      "title": "第一百回 汉兵劫寨破曹真　　　武侯斗阵辱仲达",
+      "url": "https://zh.wikisource.org/zh-hans/三國演義/第100回",
+      "revision": 2568063,
+      "characters": 5267,
+      "sha256": "b6680b00f747054f95bc6a8fc405bfc573629f1d4b66968fc16340fa9e64a98e"
+    },
+    {
+      "number": 101,
+      "title": "第一百一回 出陇上诸葛妆神　　　奔剑阁张郃中计",
+      "url": "https://zh.wikisource.org/zh-hans/三國演義/第101回",
+      "revision": 2568067,
+      "characters": 5695,
+      "sha256": "a467c1eb06cdd372e0fc07d898f532ac4b84cc01b2fef972fa6f1264d7117e3f"
+    },
+    {
+      "number": 102,
+      "title": "第一百二回 司马懿占北原渭桥　　诸葛亮造木牛流马",
+      "url": "https://zh.wikisource.org/zh-hans/三國演義/第102回",
+      "revision": 2568065,
+      "characters": 6557,
+      "sha256": "9074836faf0c29b8375b688ddef0d13a8918cebc56e1447a14cc09dfb375b9bb"
+    },
+    {
+      "number": 103,
+      "title": "第一百三回 上方谷司马受困　　　五丈原诸葛禳星",
+      "url": "https://zh.wikisource.org/zh-hans/三國演義/第103回",
+      "revision": 2568064,
+      "characters": 5741,
+      "sha256": "34103b1797cd9610ab548b6c2d87ae8c37bb9a8d7b759bc6e30abde8ed4184db"
+    },
+    {
+      "number": 104,
+      "title": "第一百四回 陨大星汉丞相归天　　见木像魏都督丧胆",
+      "url": "https://zh.wikisource.org/zh-hans/三國演義/第104回",
+      "revision": 2568066,
+      "characters": 3874,
+      "sha256": "d444d3c7d5e12d283513ae4cba0845186368012b435a27ae71541fa892255444"
+    },
+    {
+      "number": 105,
+      "title": "第一百五回 武侯预伏锦囊计　　　魏主拆取承露盘",
+      "url": "https://zh.wikisource.org/zh-hans/三國演義/第105回",
+      "revision": 2602415,
+      "characters": 5422,
+      "sha256": "59c3456c48cc1370579928b0fa53fbde221772bba0b44f0722c1fde3ca92e412"
+    },
+    {
+      "number": 106,
+      "title": "第一百六回 公孙渊兵败死襄平　　司马懿诈病赚曹爽",
+      "url": "https://zh.wikisource.org/zh-hans/三國演義/第106回",
+      "revision": 7909163,
+      "characters": 5094,
+      "sha256": "91c4769d760faff3e7e25921b46488fc940d0b712e8322f7b2a2e4bca64ea60d"
+    },
+    {
+      "number": 107,
+      "title": "第一百七回 魏主政归司马氏　　　姜维兵败牛头山",
+      "url": "https://zh.wikisource.org/zh-hans/三國演義/第107回",
+      "revision": 2568071,
+      "characters": 5474,
+      "sha256": "a130c4ee8bac239be69349cde81d347205b1011447438d4a9a735d915cf94450"
+    },
+    {
+      "number": 108,
+      "title": "第一百八回 丁奉雪中奋短兵　　　孙峻席间施密计",
+      "url": "https://zh.wikisource.org/zh-hans/三國演義/第108回",
+      "revision": 2568069,
+      "characters": 3972,
+      "sha256": "e2142e54f824fb406ab9a30d0380ef14d920059ea5c1ea37b1faf988c22116f8"
+    },
+    {
+      "number": 109,
+      "title": "第一百九回 困司马汉将奇谋　　　废曹芳魏家果报",
+      "url": "https://zh.wikisource.org/zh-hans/三國演義/第109回",
+      "revision": 2568073,
+      "characters": 4384,
+      "sha256": "6790f61d238ca029abdc83446fb22fe36d2d8a7084f9082a0a3ade5c2d5b3cf0"
+    },
+    {
+      "number": 110,
+      "title": "第一百十回 文鸯单骑退雄兵　　　姜维背水破大敌",
+      "url": "https://zh.wikisource.org/zh-hans/三國演義/第110回",
+      "revision": 2568072,
+      "characters": 4549,
+      "sha256": "d61deb871a265b38ad076a09769c051068d4f8a07ca4cda72bfa97a41ae13da0"
+    },
+    {
+      "number": 111,
+      "title": "第一百十一回 邓士载智取姜伯约　　诸葛诞义讨司马昭",
+      "url": "https://zh.wikisource.org/zh-hans/三國演義/第111回",
+      "revision": 2568075,
+      "characters": 3881,
+      "sha256": "d60280e65be644b76c3b4a687c3b0f1844cc4777edc44b7426b8459f0cb18408"
+    },
+    {
+      "number": 112,
+      "title": "第一百十二回 救寿春于诠死节　　　取长城伯约鏖兵",
+      "url": "https://zh.wikisource.org/zh-hans/三國演義/第112回",
+      "revision": 2568074,
+      "characters": 3999,
+      "sha256": "f6785902533d232301d1b1274d2a0a0b95c978d52b1926adac2de85844f30731"
+    },
+    {
+      "number": 113,
+      "title": "第一百十三回 丁奉定计斩孙𬘭　　　姜维斗阵破邓艾",
+      "url": "https://zh.wikisource.org/zh-hans/三國演義/第113回",
+      "revision": 2568076,
+      "characters": 4520,
+      "sha256": "86dd7e681ffbcf351d62b17da9a74c895b38ca762fe36b8ede1b1802e1d402f0"
+    },
+    {
+      "number": 114,
+      "title": "第一百十四回 曹髦驱车死南阙　　　姜维弃粮胜魏兵",
+      "url": "https://zh.wikisource.org/zh-hans/三國演義/第114回",
+      "revision": 2568077,
+      "characters": 3908,
+      "sha256": "03fd9e4241d92837c77dddb04ba595c479b5deeaef107f4c6c31a1f32aaf2a4a"
+    },
+    {
+      "number": 115,
+      "title": "第一百十五回 诏班师后主信谗　　　托屯田姜维避祸",
+      "url": "https://zh.wikisource.org/zh-hans/三國演義/第115回",
+      "revision": 2568078,
+      "characters": 4111,
+      "sha256": "ca3ced667a548bb72293d472f8e1734cfdf5f2746b22a73155ce3888ad90205d"
+    },
+    {
+      "number": 116,
+      "title": "第一百十六回 锺会分兵汉中道　　　武侯显圣定军山",
+      "url": "https://zh.wikisource.org/zh-hans/三國演義/第116回",
+      "revision": 2568079,
+      "characters": 4316,
+      "sha256": "c728a590f70e98f7e18c58942ce5d0b58e2db75a6a44cc02e607b76eb6add8d1"
+    },
+    {
+      "number": 117,
+      "title": "第一百十七回 邓士载偷渡阴平　　　诸葛瞻战死绵竹",
+      "url": "https://zh.wikisource.org/zh-hans/三國演義/第117回",
+      "revision": 2568080,
+      "characters": 4602,
+      "sha256": "e3333bbfaae0b05c3bfb580a24fad3fe4bb6a9d246491ec1f047bbb46a7e1675"
+    },
+    {
+      "number": 118,
+      "title": "第一百十八回 哭祖庙一王死孝　　　入西川二士争功",
+      "url": "https://zh.wikisource.org/zh-hans/三國演義/第118回",
+      "revision": 2568082,
+      "characters": 3631,
+      "sha256": "9ced4b9a42d354101237146e48ce964a15c7f315c07ff1b956efa7f46df91049"
+    },
+    {
+      "number": 119,
+      "title": "第一百十九回 假投降巧计成虚话　　再受禅依样画葫芦",
+      "url": "https://zh.wikisource.org/zh-hans/三國演義/第119回",
+      "revision": 2568081,
+      "characters": 4946,
+      "sha256": "2d7b2e236c7f6a4eb904feef955df4936d08f9a105402582a8904352fc6ac67d"
+    },
+    {
+      "number": 120,
+      "title": "第一百二十回 荐杜预老将献新谋　　降孙皓三分归一统",
+      "url": "https://zh.wikisource.org/zh-hans/三國演義/第120回",
+      "revision": 2568085,
+      "characters": 6644,
+      "sha256": "b408f9fa13786e9cde9db93e1006ef89b43c10b0d10c3d902bd5698b579ff8d6"
+    }
+  ]
+}

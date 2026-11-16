@@ -1,0 +1,38 @@
+{
+  "format": "cepheus.viewmodel",
+  "version": 1,
+  "presentation": "timeline",
+  "title": "One step at a time",
+  "data": {
+    "items": {
+      "query": {
+        "from": "objects",
+        "type": "Step",
+        "select": [
+          "$id",
+          "label",
+          "summary",
+          "order",
+          "start",
+          "group",
+          "output"
+        ],
+        "sort": {
+          "order": 1
+        }
+      }
+    }
+  },
+  "options": {
+    "title": "The reading sequence",
+    "orderField": "order",
+    "groupField": "group",
+    "detailFields": [
+      {
+        "field": "output",
+        "label": "Output"
+      }
+    ],
+    "caption": "This sequence expresses order. Card spacing does not encode elapsed time."
+  }
+}

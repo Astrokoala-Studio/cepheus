@@ -1,0 +1,1 @@
+{"from":"relations","where":{"$source":"赤壁之战","语义类型":{"$contains":"参与人物"}},"select":["$source","$target","语义类型"]}

@@ -1,0 +1,120 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>Flow layout and motion checks</title>
+<style>body{margin:20px;font:14px system-ui;background:#f5f8f6}#mount{width:1100px;height:640px;border:1px solid #dce5e1}pre{white-space:pre-wrap}</style>
+<h1>Flow layout and motion checks</h1><p id="result" role="status">Running…</p><div id="mount"></div><pre id="report"></pre>
+<script type="module">
+import {mount} from '/cepheus/views/flow.js';
+const host=document.querySelector('#mount'),result=document.querySelector('#result'),report=document.querySelector('#report'),checks=[];
+const assert=(value,label)=>{if(!value)throw new Error(label);checks.push(label);result.textContent=`Running… ${checks.length} · ${label}`};
+const frame=()=>new Promise(requestAnimationFrame);
+const settle=()=>new Promise(resolve=>setTimeout(resolve,500));
+const listeners=new Set(),context={selection:null,select(value){this.selection=value;for(const fn of listeners)fn(value)},subscribe(fn){listeners.add(fn);return()=>listeners.delete(fn)}};
+const ids=['cep','ignore','model','cepv','query','scene','sdk','view'];
+const labels=['.cep 事实','.cepignore 范围','发现 → 编译 → 发布','.cepv 选择与绑定','查询相关数据','Scene 数据与配置','SDK 连接与更新','可复用呈现'];
+const next=[['model'],['model'],['query'],['query','scene'],['scene'],['sdk'],['view'],[]];
+const nodes={columns:[{meta:'id'},{property:['label']},{property:['summary']},{property:['next']},{property:['actors']}],rows:ids.map((id,n)=>[id,labels[n],`Explanation of ${id}`,next[n].map(id=>({$ref:id})),[{$ref:'ModelRuntime'}]])};
+const props=(options={})=>({scene:{presentation:{title:'Flow checks'}},context,data:{nodes},options:{compact:true,direction:'auto',minimap:false,referenceFields:['next'],detailFields:[{field:'actors',label:'Related'}],...options}});
+const overlap=(a,b)=>a.left<b.right-1&&b.left<a.right-1&&a.top<b.bottom-1&&b.top<a.bottom-1;
+const nativeMatchMedia=window.matchMedia.bind(window),motionListeners=new Set();
+let reduced=false,view;
+window.matchMedia=(query)=>query==='(prefers-reduced-motion: reduce)'?{get matches(){return reduced},media:query,
+  addEventListener(type,fn){motionListeners.add(fn)},removeEventListener(type,fn){motionListeners.delete(fn)}}:nativeMatchMedia(query);
+try{
+  view=mount(host,props());await settle();
+  const root=host.shadowRoot;
+  const geometry=()=>{
+    const cards=[...root.querySelectorAll('.node-card')].map(node=>node.getBoundingClientRect());
+    const labels=[...root.querySelectorAll('.svelte-flow__edge-label')].map(node=>node.getBoundingClientRect());
+    for(let i=0;i<cards.length;i++)for(let j=i+1;j<cards.length;j++)assert(!overlap(cards[i],cards[j]),'Cards have separate space');
+    assert(!labels.some(label=>cards.some(card=>overlap(label,card))),'Labels do not overlap cards');
+    assert(cards.every(card=>card.width>90),'Fit retains readable card scale');
+  };
+  geometry();
+  assert(root.querySelectorAll('.svelte-flow__edge.animated').length===8,'Native Svelte Flow animated edges are enabled');
+  assert(!root.querySelector('.svelte-flow__edge-label'),'Reference field names are not rendered as repetitive labels');
+  const path=root.querySelector('.svelte-flow__edge-path'),animation=path.getAnimations().find(animation=>animation.playState==='running');
+  assert(animation,'Flow animation is actually running');
+  const time=animation.currentTime;await frame();await frame();
+  assert(animation.currentTime>time,'Animation progresses across real browser frames');
+  const viewport=root.querySelector('.svelte-flow__viewport'),before=viewport.style.transform;
+  root.querySelector('.node-card').click();await settle();
+  assert(root.querySelector('.node-popup .summary').textContent==='Explanation of cep','Selection reveals a popup at the node');
+  assert(!root.querySelector('.selected-summary'),'No bottom explanation is rendered');
+  assert(root.querySelector('.node-popup [data-cepheus-ref]').dataset.cepheusRef==='ModelRuntime','Mapped popup details retain interactive typed references');
+  const popupBounds=()=>{
+    const popup=root.querySelector('.node-popup').getBoundingClientRect(),bounds=root.querySelector('.canvas').getBoundingClientRect();
+    assert(popup.left>=bounds.left&&popup.right<=bounds.right&&popup.top>=bounds.top&&popup.bottom<=bounds.bottom,'Popup stays within the embed');
+  };
+  popupBounds();
+  assert(viewport.style.transform===before,'Selection preserves viewport position and scale');
+  view.update(props());await settle();
+  assert(viewport.style.transform===before,'An unchanged scene refresh preserves the viewport');
+  host.style.width='390px';host.style.height='650px';await settle();geometry();
+  const first=root.querySelector('[data-id=cep]').getBoundingClientRect(),last=root.querySelector('[data-id=view]').getBoundingClientRect();
+  assert(last.top>first.bottom,'A narrow embed chooses a vertical reading');
+  popupBounds();
+  root.querySelector('[data-id=view] .node-card').click();await settle();popupBounds();
+  assert(root.querySelector('.node-popup').getBoundingClientRect().bottom<=root.querySelector('[data-id=view]').getBoundingClientRect().top,'Popup flips above a node at the bottom');
+  root.querySelector('.node-popup header button').click();await settle();
+  assert(!root.querySelector('.node-popup')&&host.shadowRoot.activeElement===root.querySelector('[data-id=view] .node-card'),'Close dismisses the popup and restores node focus');
+  root.querySelector('.node-card').click();await settle();
+  document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));await settle();
+  assert(!root.querySelector('.node-popup'),'Escape dismisses the popup');
+  root.querySelector('.node-card').click();await settle();
+  document.body.click();await settle();
+  assert(!root.querySelector('.node-popup'),'Clicking outside dismisses the popup');
+  root.querySelector('.node-card').click();await settle();root.querySelector('.node-card').click();await settle();
+  assert(!root.querySelector('.node-popup'),'Clicking the selected node again dismisses it');
+  const relation={columns:[{meta:'source'},{meta:'target'},{property:['label']},{property:['summary']},{property:['reviewer']}],rows:[['cep','model','Compiles facts','Combines declarations into a validated publication.',{$ref:'ModelRuntime'}]]};
+  const relationProps=props({edgeDetailFields:[{field:'reviewer',label:'Responsible'}]});relationProps.data={nodes,edges:relation};
+  view.update(relationProps);await settle();
+  const connection=()=>[...root.querySelectorAll('.svelte-flow__edge')].find(edge=>edge.dataset.id===JSON.stringify(['cep','model']));
+  connection().dispatchEvent(new PointerEvent('pointerenter',{clientX:100,clientY:100}));await settle();
+  assert(root.querySelector('.edge-tooltip').textContent.includes('Compiles facts')&&root.querySelector('.edge-tooltip').textContent.includes('.cep 事实'),'Edge hover shows meaningful relation and endpoint labels');
+  connection().dispatchEvent(new PointerEvent('pointerleave'));await settle();
+  assert(!root.querySelector('.edge-tooltip'),'Edge hover tooltip closes on leave');
+  const connectionViewport=root.querySelector('.svelte-flow__viewport').style.transform;
+  connection().querySelector('.svelte-flow__edge-interaction').dispatchEvent(new MouseEvent('click',{bubbles:true}));await settle();
+  assert(context.selection.kind==='edge'&&context.selection.source==='cep'&&context.selection.target==='model'&&connection().classList.contains('selected'),'Clicking a line selects its directed relation');
+  assert(root.querySelector('.node-popup .summary').textContent==='Combines declarations into a validated publication.'&&root.querySelector('.node-popup [data-cepheus-ref="ModelRuntime"]'),'Selected edge opens mapped explanations and interactive references');
+  assert(!root.querySelector('.node-card[aria-pressed=true]')&&root.querySelector('.svelte-flow__viewport').style.transform===connectionViewport,'Edge selection preserves viewport and does not select an endpoint');
+  root.querySelector('.edge-label').click();await settle();
+  assert(context.selection===null&&!root.querySelector('.node-popup'),'Clicking the selected edge label toggles its popup off');
+  connection().dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true}));await settle();
+  assert(context.selection?.kind==='edge'&&root.querySelector('.node-popup'),'Edges support keyboard selection');
+  document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));await settle();
+  assert(context.selection===null&&!root.querySelector('.node-popup'),'Escape dismisses edge details');
+  view.update(props());await settle();
+  let positions={model:{x:240,y:130},query:{x:260,y:280},sdk:{x:250,y:440}},writes=[];
+  context.updateLayout=async(change)=>{
+    writes.push(change);
+    if(change.clear)positions={};else for(const [id,point] of Object.entries(change.positions)){
+      if(point===null)delete positions[id];else positions[id]=point;
+    }
+    return {layout:{positions:{...positions}}};
+  };
+  view.update(props({layout:{positions:{...positions}}}));await settle();
+  assert(root.querySelector('[data-id=model]').style.transform==='translate(240px, 130px)','Saved positions override automatic layout');
+  const beforeSaveViewport=root.querySelector('.svelte-flow__viewport').style.transform;
+  root.querySelector('[data-id=model] .node-card').click();await settle();
+  assert(root.querySelector('.position-info code').textContent.includes('240'),'Selected node exposes custom canvas coordinates');
+  root.querySelector('.position-info button').click();await settle();
+  assert(writes.length===1&&writes[0].positions.model===null&&!root.querySelector('[data-id=model] .position-mark')&&root.querySelector('[data-id=query] .position-mark'),'Reset position clears only the selected override');
+  assert(root.querySelector('.svelte-flow__viewport').style.transform===beforeSaveViewport,'Saving a position reset preserves viewport');
+  context.select(null);await settle();
+  const positionMarker=root.querySelector('[data-id=query] button.position-mark');
+  assert(positionMarker?.getAttribute('aria-label')==='Clear custom position'&&root.getElementById(positionMarker.getAttribute('aria-describedby')).textContent==='Clear custom position','Custom position marker is an accessible reset button with a tooltip');
+  positionMarker.click();await settle();
+  assert(writes.length===2&&writes[1].positions.query===null&&!root.querySelector('[data-id=query] .position-mark')&&root.querySelector('[data-id=sdk] .position-mark')&&!root.querySelector('.node-popup')&&context.selection===null,'Marker resets only its own node without selecting or opening details');
+  root.querySelector('.layout-actions button').click();await settle();
+  assert(writes.at(-1).clear===true&&!root.querySelector('.position-mark'),'Auto-arrange clears every saved override');
+  view.update(props({animated:false}));await settle();
+  assert(!root.querySelector('.svelte-flow__edge.animated')&&path.getAnimations().length===0,'Animated false stops edge motion');
+  view.update(props());await settle();
+  reduced=true;for(const fn of motionListeners)fn();await settle();
+  assert(!root.querySelector('.svelte-flow__edge.animated')&&root.querySelector('.motionless'),'Reduced motion updates live');
+  view.dispose();view=null;await settle();
+  assert(listeners.size===0&&motionListeners.size===0&&!host.shadowRoot.children.length,'Disposal releases subscriptions and motion listeners');
+  result.textContent=`PASS · ${checks.length} checks`;result.dataset.result='pass';
+}catch(error){result.textContent=`FAIL · ${error.message}`;result.dataset.result='fail';console.error(error)}
+finally{view?.dispose();window.matchMedia=nativeMatchMedia;report.textContent=checks.join('\n')}
+</script></html>

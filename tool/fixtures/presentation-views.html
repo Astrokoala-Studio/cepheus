@@ -1,0 +1,69 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>Flow and timeline integration checks</title>
+<style>body{font:14px system-ui;margin:20px;background:#f4f3ed}#mounts{display:grid;grid-template-columns:390px 390px;gap:20px}#flow{width:390px;--cepheus-flow-height:540px}#timeline{width:390px}pre{white-space:pre-wrap}</style>
+<h1>Flow and timeline integration checks</h1><p id="result" role="status">Running…</p><div id="mounts"><div id="flow"></div><div id="timeline"></div></div><div id="other"></div><pre id="report"></pre>
+<script type="module">
+import {mount as flow} from '/cepheus/views/flow.js';
+import {mount as timeline} from '/cepheus/views/timeline.js';
+const checks=[],result=document.getElementById('result'),report=document.getElementById('report');
+const assert=(value,label)=>{if(!value)throw new Error(label);checks.push(label)};
+const settle=()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+const set=(keys,rows,truncated=false)=>({columns:keys.map(key=>key.startsWith('$')?{meta:key.slice(1)}:{property:[key]}),rows,truncated});
+const context=()=>{const listeners=new Set();return{selection:null,select(value){this.selection=value;for(const fn of listeners)fn(value)},subscribe(fn){listeners.add(fn);return()=>listeners.delete(fn)},get size(){return listeners.size}}};
+const shared=context(),independent=context(),first=document.getElementById('flow'),second=document.getElementById('timeline'),other=document.getElementById('other');
+const nodes=set(['$id','label','summary','members','next'],[['phase','Phase','A small flow',[{$ref:'b'}],{$ref:'end'}],['end','End','Done',[],null]]);
+const items=set(['$id','label','summary','order','start','group'],[['b','<img src=x onerror="throw 1">','Plain text',2,'Chapter 02',{$ref:'phase'}],['a','Alpha','Earlier',1,'Chapter 01',{$ref:'phase'}],['c','Other group','Elsewhere',3,'Chapter 03',{$ref:'other-phase'}]]);
+const props=(ctx,data,options)=>({scene:{presentation:{title:'Fixture'}},context:ctx,data,options});
+const nativeRaf=window.requestAnimationFrame.bind(window),nativeCancel=window.cancelAnimationFrame.bind(window),NativeObserver=window.ResizeObserver;
+const pending=new Set(),observations=new Map();
+window.requestAnimationFrame=(fn)=>{let id;id=nativeRaf(time=>{pending.delete(id);fn(time)});pending.add(id);return id};
+window.cancelAnimationFrame=(id)=>{pending.delete(id);nativeCancel(id)};
+window.ResizeObserver=class extends NativeObserver{constructor(fn){super(fn);observations.set(this,new Map())}observe(target,options){observations.get(this).set(target,target.getRootNode().host);super.observe(target,options)}unobserve(target){observations.get(this).delete(target);super.unobserve(target)}disconnect(){observations.get(this).clear();super.disconnect()}};
+let a,b,c;
+try{
+  window.fetch=()=>{throw new Error('A view tried to query a model')};
+  a=flow(first,props(shared,{nodes},{direction:'auto',selectionMembersField:'members',referenceFields:['next'],minimap:false}));
+  b=timeline(second,props(shared,{items},{orderField:'order',groupField:'group'}));
+  c=timeline(other,props(independent,{items},{orderField:'order'}));
+  await settle();
+  assert(first.shadowRoot.querySelectorAll('.svelte-flow__node').length===2,'Svelte Flow mounts real supplied nodes');
+  assert(new Set([...first.shadowRoot.querySelectorAll('.svelte-flow__node')].map(node=>node.style.transform)).size===2,'Automatic layout gives each node its own position');
+  assert(first.shadowRoot.querySelectorAll('.svelte-flow__edge').length===1,'Declared references produce one directed link');
+  assert(second.shadowRoot.querySelectorAll('img').length===0,'Untrusted labels render as text, never markup');
+  assert(second.shadowRoot.querySelector('.cepheus-event').dataset.id==='a','Timeline honors numeric order');
+  c.update(props(independent,{items},{orderField:'order',orientation:'horizontal'}));await settle();
+  const horizontalItems=[...other.shadowRoot.querySelectorAll('.cepheus-event')];
+  assert(horizontalItems[0].getBoundingClientRect().top===horizontalItems[1].getBoundingClientRect().top,'Horizontal timeline lays cards on one scrollable row');
+  second.shadowRoot.querySelector('[data-id=b] h3 button').click();await settle();
+  assert(shared.selection.id==='b'&&first.shadowRoot.querySelector('.node-card.chosen').textContent.includes('Phase'),'Event selection highlights its explicitly declared phase');
+  assert(other.shadowRoot.querySelector('[aria-pressed=true]')===null,'Independent mounts do not share selection');
+  first.shadowRoot.querySelector('.node-card').click();await settle();
+  assert(second.shadowRoot.querySelectorAll('[data-selected=true]').length===2,'Phase selection highlights its timeline members');
+  const search=second.shadowRoot.querySelector('input');search.value='no such item';search.dispatchEvent(new Event('input',{bubbles:true}));await settle();
+  assert(second.shadowRoot.querySelector('.empty').textContent.includes('No matching'),'Filtering has an explicit empty state');
+  search.value='';search.dispatchEvent(new Event('input',{bubbles:true}));await settle();
+  const groupFilter=second.shadowRoot.querySelector('select');groupFilter.value='@phase';groupFilter.dispatchEvent(new Event('change',{bubbles:true}));await settle();
+  assert(second.shadowRoot.querySelectorAll('.cepheus-event').length===2,'Group filtering narrows the reading sequence');
+  shared.select({id:'b'});await settle();
+  a.update(props(shared,{nodes},{direction:'auto',selectionMembersField:'members',referenceFields:['next'],minimap:false}));
+  b.update(props(shared,{items:set(['$id','label','summary','order'],[['b','Updated title','New runtime value',2]])},{orderField:'order'}));await settle();
+  assert(second.shadowRoot.querySelector('h3 button').textContent==='Updated title'&&shared.selection.id==='b','Runtime updates replace content and preserve a valid selection');
+  b.update(props(shared,{items:set(['$id'],[])},{}));await settle();
+  assert(shared.selection===null&&second.shadowRoot.querySelector('.empty'),'Deleting the selected record clears selection and shows empty data');
+  const controls=first.shadowRoot.querySelector('.toolbar'),layoutLabel=controls.querySelector('button').getAttribute('aria-label');controls.querySelector('button').click();await settle();
+  assert(controls.querySelector('button').getAttribute('aria-label')!==layoutLabel,'Flow changes layout orientation');
+  const manualLabel=controls.querySelector('button').getAttribute('aria-label');
+  a.update(props(shared,{nodes},{direction:'auto',selectionMembersField:'members',referenceFields:['next'],minimap:false}));await settle();
+  assert(controls.querySelector('button').getAttribute('aria-label')===manualLabel,'An unchanged runtime binding preserves manual layout direction');
+  a.update(props(shared,{nodes:set(['$id','label','next'],[['constructor','Prototype-named identity',{$ref:'end'}],['end','End',null]])},{referenceFields:['next'],minimap:false}));await settle();
+  assert(first.shadowRoot.querySelectorAll('.svelte-flow__node').length===2&&first.shadowRoot.querySelectorAll('.svelte-flow__edge').length===1,'Domain identities remain safe in the layout engine namespace');
+  a.dispose();a.dispose();b.dispose();c.dispose();await settle();
+  assert(shared.size===0&&independent.size===0,'Disposal releases every context subscription');
+  assert(!first.shadowRoot.children.length&&!second.shadowRoot.children.length,'Disposal releases owned DOM and styles');
+  assert([...observations.values()].every(targets=>[...targets.values()].every(owner=>![first,second,other].includes(owner))),'Disposal releases observers watching owned elements');
+  assert(pending.size===0,'Disposal leaves no scheduled animation frames');
+  a=flow(first,props(shared,{nodes},{minimap:false}));await settle();a.dispose();await settle();
+  assert(shared.size===0&&!first.shadowRoot.children.length,'A disposed host can be mounted again');
+  result.textContent=`PASS · ${checks.length} checks`;result.dataset.result='pass';
+}catch(error){result.textContent=`FAIL · ${error.message}`;result.dataset.result='fail';console.error(error)}
+finally{a?.dispose();b?.dispose();c?.dispose();window.ResizeObserver=NativeObserver;window.requestAnimationFrame=nativeRaf;window.cancelAnimationFrame=nativeCancel;report.textContent=checks.join('\n')}
+</script></html>

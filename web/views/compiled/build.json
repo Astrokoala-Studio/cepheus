@@ -1,0 +1,133 @@
+{
+  "hashFormat": "utf8-lf-sha256",
+  "packages": {
+    "@dagrejs/dagre": {
+      "version": "3.1.3",
+      "license": "MIT"
+    },
+    "@svelte-put/shortcut": {
+      "version": "4.2.0",
+      "license": "MIT"
+    },
+    "@xyflow/svelte": {
+      "version": "1.7.1",
+      "license": "MIT"
+    },
+    "@xyflow/system": {
+      "version": "0.0.84",
+      "license": "MIT"
+    },
+    "clsx": {
+      "version": "2.1.1",
+      "license": "MIT"
+    },
+    "d3-array": {
+      "version": "3.2.5",
+      "license": "ISC"
+    },
+    "d3-color": {
+      "version": "3.1.1",
+      "license": "ISC"
+    },
+    "d3-dispatch": {
+      "version": "3.0.2",
+      "license": "ISC"
+    },
+    "d3-drag": {
+      "version": "3.0.1",
+      "license": "ISC"
+    },
+    "d3-ease": {
+      "version": "3.0.2",
+      "license": "BSD-3-Clause"
+    },
+    "d3-geo": {
+      "version": "3.1.1",
+      "license": "ISC"
+    },
+    "d3-interpolate": {
+      "version": "3.0.2",
+      "license": "ISC"
+    },
+    "d3-selection": {
+      "version": "3.0.1",
+      "license": "ISC"
+    },
+    "d3-timer": {
+      "version": "3.0.2",
+      "license": "ISC"
+    },
+    "d3-transition": {
+      "version": "3.0.2",
+      "license": "ISC"
+    },
+    "d3-zoom": {
+      "version": "3.0.1",
+      "license": "ISC"
+    },
+    "esm-env": {
+      "version": "1.2.2",
+      "license": "MIT"
+    },
+    "flowbite-svelte": {
+      "version": "1.33.1",
+      "license": "MIT"
+    },
+    "maplibre-gl": {
+      "version": "6.18.0",
+      "license": "BSD-3-Clause"
+    },
+    "svelte": {
+      "version": "5.57.3",
+      "license": "MIT"
+    },
+    "tailwind-variants": {
+      "version": "3.3.1",
+      "license": "MIT"
+    },
+    "tailwindcss": {
+      "version": "4.3.5",
+      "license": "MIT"
+    }
+  },
+  "files": {
+    "THIRD-PARTY-NOTICES.txt": "c3e1d4f21c106faf7a8431a53e6a93cc90c3ee916f59db733beb1e4abca39757",
+    "flow.js": "c586ad97f4e5422c606a33bd9e5e7f3cf2d8b28850d5b1976fa693e444871512",
+    "flow.js.LEGAL.txt": "91f6ee757b9341731615824b6d29c695e8fd7c87333a81e6246d3c236ecddd74",
+    "map-worker.js": "323ebc3a338602f9848b9d88a92b5c57edfa16183123e6e8c86e71762cc336cb",
+    "map-worker.js.LEGAL.txt": "6903fc5b30994704529cc499e6e7632e1af9515f81fe7ec363b805a7d9005776",
+    "map.js": "30e29f2aea38f37c2bc6abd53c1bf49c226750633784aa42ba02eec7ef8d7af5",
+    "shared-7HOIU222.js": "d5f0889d926a5a046a33623771c2637ad6180c08a1e0e6053d0c65953f6c08a3",
+    "shared-EWYIDHPJ.js": "deab6952dcd3a1a63a2988f19d3709ee947fa8c8cb3d3a4332a6589aea7b1b78",
+    "shared-EWYIDHPJ.js.LEGAL.txt": "f9945435c8931928b42275590bcd10f244a65c4ec96b3d698fc9d86b59f1de09",
+    "shared-LHMYDA7Q.js": "d00967730df167c28e74a6db0dfd24325e9e8f631d6b15993b0d85a12a2e4293",
+    "timeline.js": "dfd7db7059c7f2bb5d5a7c08ff88a2c50fc0956b5bc98560110a4c8173e7c60f"
+  },
+  "sources": {
+    "src/base.css": "3f8e61b7cb2b2c2cc15d02bd4b6bf7fc258a1cfaf20889b9645d039a0833f591",
+    "src/data.js": "7b8928f9fdb42011588a42bd31f67d6b27b14693ed415f89ca62ba44aa51b502",
+    "src/flow-layout.js": "46764f7650804c279769aea733acd832e02ae431a59a16e316b54b14f67fe55f",
+    "src/Flow.svelte": "b59bae4301dbe583297bec1a77fb13bb3cde9a67af4249def11eec214ff53967",
+    "src/flow.svelte.js": "eb97629802aebab25b5468c19b77bc9d5ad3fb2ee4d3f6b44330a5870825ce73",
+    "src/FlowEdge.svelte": "afce682e911f905d9e9202f303998d5d386e30a3e6ccaa554d5154c3e79d3243",
+    "src/FlowEdgeTooltip.svelte": "097bc0fe003dd6e3b0ed3c163ce772b80827998783277c7ec23227fc16d0d5b9",
+    "src/FlowNode.svelte": "9b31156c4c21be7dd2491c84bda5537594199acc630b82ebbd4fbb6d1b1e3061",
+    "src/FlowPopup.svelte": "9041deb668580023fc59d5b0370d4edee31145c3cb2b44bb0d6c689bee0ceabc",
+    "src/FlowRoot.svelte": "c94682024d21d505f8fb4ff6a07c0ea95af306a952b7a2b231ce1d5e0d0a0f00",
+    "src/host.svelte.js": "6e7ead218200c38d11983d1c6095575ce51e080bff3d68ab52d6b32e0698bed0",
+    "src/map-basemap.json": "06692e6da61714f7f199a9dba39fe5ab33bba16ef3749adaf932288ce3fd315a",
+    "src/map-data.js": "eddf4ddd1022e3c73ea3fe010f13c2dd1f2304ee049dab007f55dd497794386e",
+    "src/map-offline.js": "cd98faed56ac54ca48eca989810886de96ce8e7cfb11873e4e49ca57349fac18",
+    "src/map-styles.js": "263a4e295025e0a30722936c2a9f9702dcf4833a7a8e0c14b9021537d05a6e4a",
+    "src/map.js": "f064614000677844f9846184b2676e4bc544a82e203e8cf8aabf5d2536927002",
+    "src/maplibre-base.js": "9b3f3ef3a95cf0b60ad4606517ef6428a75d4734ad97f5101e5420bbfce228db",
+    "src/timeline.css": "58d52a8f48cf513d5abb02ff2bf95aa937c9586e040c1188a934f4aa7a46a171",
+    "src/Timeline.svelte": "45417cf4e44984a31c6b27b6085c4153513339babc18fa24374ddd327fc83c9f",
+    "src/timeline.svelte.js": "9a891e8e07c319ad28753d16e4b1b1457dcfda3c8913bf7dcbae4dde14f082ca",
+    "src/Value.svelte": "e027bdb92344edfbcb6d26d6a630067fcbe3464b3e680d07aef029c1dd7ea887",
+    "build.mjs": "4bc70b491f60e570190ba134089646f135312bcd957f74c8d5328bb6514a5b51",
+    "package.json": "e6ee43105e12570b2b6b66e397341433974b917b568399b05b22d5ee7d86258a",
+    "package-lock.json": "4f6c2cde512837cb94bdc55018310c1b6e15e04dc1aacc88b1fbaeae47efbd0c",
+    "../web/client.js": "59146ed94435aab4a44bc1b1790fb9283eae212f2de2ced023a4bf9f3ee28fd2"
+  }
+}

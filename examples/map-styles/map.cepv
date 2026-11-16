@@ -1,0 +1,11 @@
+ViewModel 地图样式
+  presentation: map
+  places:
+    type: Landmark
+  label: name
+  note: note
+  sources: sources
+  locale: zh
+  options:
+    mapStyle: "3d"
+  caption: 拖动移动，滚轮缩放，Shift + 方向键旋转。

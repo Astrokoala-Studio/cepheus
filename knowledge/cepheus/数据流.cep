@@ -1,0 +1,55 @@
+# Arrows mean data supplied to the next stage, not a call sequence.
+数据节点 CEP输入
+  名称: .cep 事实
+  简介: Agent 使用少量文本记录事实、对象与引用；文件是持久来源。
+  顺序: 1
+  流向: @增量模型
+  相关: @CEP格式
+
+数据节点 忽略输入
+  名称: .cepignore 范围
+  简介: 选择目录后，从该根向下读取忽略规则，避免示例与其他知识混入模型。
+  顺序: 2
+  流向: @增量模型
+  相关: @忽略配置
+
+数据节点 增量模型
+  名称: 发现 → 编译 → 发布
+  简介: 文件监听触发刷新，定时与查询时补查；变更才解析，合并与引用验证通过后发布模型。
+  顺序: 3
+  流向: @运行时查询
+  相关: [@ModelRuntime, @ModelParser, @ModelStore]
+
+数据节点 CEPV输入
+  名称: .cepv 选择与绑定
+  简介: Agent 选择呈现、记录和字段；CEPV 同时保存用户布局，独立编译为查询与视图配置。
+  顺序: 4
+  流向: [@运行时查询, @场景组装]
+  相关: [@CEPV格式, @ViewModelCompiler]
+
+数据节点 运行时查询
+  名称: 查询相关数据
+  简介: CLI、MCP 和 presentation 共用 ModelQuery；ViewModel 的数据集在同一发布上求值。
+  顺序: 5
+  流向: @场景组装
+  相关: [@ModelQuery, @CLI, @MCP]
+
+数据节点 场景组装
+  名称: Scene 数据与配置
+  简介: 将有界 datasets、view 模块和字段映射组合为 Scene，通过服务交给浏览器。
+  顺序: 6
+  流向: @浏览器连接
+  相关: [@Scene协议, @PresentationService, @PresentationServer]
+
+数据节点 浏览器连接
+  名称: SDK 连接与更新
+  简介: 加载 Scene 并挂载 view；模型或 ViewModel 变化时更新，同时保持共享选择状态。
+  顺序: 7
+  流向: @呈现结果
+  相关: @BrowserSDK
+
+数据节点 呈现结果
+  名称: 可复用呈现
+  简介: 用紧凑的流程图、时间线、表格或地图沟通；展开细节，hover 引用即可查看信息卡。
+  顺序: 8
+  相关: [@ReusableViews, @类型默认卡片]

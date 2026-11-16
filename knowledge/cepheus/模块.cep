@@ -1,0 +1,87 @@
+模块 ProjectHost
+  名称: ProjectHost
+  简介: 选择授权根内的项目目录，为每个选中的项目复用一个 ModelRuntime。
+  代码: lib/src/project_host.dart
+  调用: @ModelRuntime
+
+模块 CepIgnore
+  名称: CepIgnore
+  简介: 读取项目内各级 .cepignore，供模型与默认卡片使用相同的发现规则。
+  代码: lib/src/core/ignore.dart
+
+模块 ModelRuntime
+  名称: ModelRuntime
+  简介: 常驻时监听 CEP 与忽略规则的变化，新增文件也自动编译；补查文件，只解析变更，校验成功再发布。
+  代码: [lib/src/core/runtime.dart, lib/src/core/update.dart]
+  调用: [@CepIgnore, @ModelStore, @ModelQuery]
+
+模块 ModelParser
+  名称: ModelParser
+  简介: 纯文本解析器，将 CEP 声明转为带来源位置的记录贡献；不访问文件系统。
+  代码: lib/src/core/parser.dart
+
+模块 ModelStore
+  名称: ModelStore
+  简介: 合并各文件的贡献，验证冲突与引用，增量更新记录、索引和模型版本。
+  代码: lib/src/core/store.dart
+  调用: @ModelParser
+
+模块 ModelQuery
+  名称: ModelQuery
+  简介: 在已发布的内存模型上查询对象、关系、群体、字段与来源；分页绑定 session 和 revision。
+  代码: lib/src/core/query.dart
+  读取: @ModelStore
+
+模块 ViewModelCompiler
+  名称: ViewModel compiler
+  简介: 单独解析 CEPV，编译选择器与字段映射，并推导查询需要的投影。
+  代码: lib/src/view_model_source.dart
+  调用: @ModelParser
+
+模块 PresentationService
+  名称: PresentationService
+  简介: 加载 ViewModel，刷新模型后在同一发布上执行数据集查询，组装有限大小的 Scene。
+  代码: lib/src/presentation.dart
+  调用: [@ViewModelCompiler, @ModelRuntime, @ModelQuery]
+
+模块 CLI
+  名称: CLI
+  简介: 独立命令行入口，支持查询、校验、更新属性、导出 Scene、启动 MCP 或 presentation 服务；默认输出 CEP，输入自动识别 CEP 或 JSON。
+  代码: lib/src/cli.dart
+  调用: [@ProjectHost, @PresentationService]
+
+模块 MCP
+  名称: MCP
+  简介: 通过 stdio JSON-RPC 提供八个工具，包括属性更新；输入自动识别 CEP 或 JSON，文本结果默认 CEP。
+  代码: lib/src/mcp_server.dart
+  调用: [@ProjectHost, @PresentationService]
+
+模块 PresentationServer
+  名称: Presentation web server
+  简介: 提供可嵌入的 present.html、Scene 与查询接口，以及内嵌 SDK、views 和项目资源。
+  代码: lib/src/presentation_server.dart
+  调用: [@PresentationService, @InfoCardService]
+
+模块 BrowserSDK
+  名称: Browser SDK
+  简介: 加载并刷新 Scene，挂载、更新和销毁 views，协调选择状态与引用 tooltip。
+  代码: [web/client.js, web/references.js]
+  调用: @ReusableViews
+
+模块 ReusableViews
+  名称: 可复用 Views
+  简介: 根据 datasets 与 options 呈现 flow、timeline、table、card、map、graph 和 star-map。
+  代码: [web/views, ui/src/Flow.svelte, ui/src/Timeline.svelte]
+  输入: Scene 中的有界数据，不在 view 内另行查询事实。
+
+模块 InfoCardService
+  名称: InfoCardService
+  简介: 按引用类型发现默认卡片，查询该对象需要的字段；未注册时生成有界通用卡片。
+  代码: lib/src/info_card.dart
+  调用: [@CepIgnore, @ModelQuery, @PlaceGeocoder]
+
+模块 PlaceGeocoder
+  名称: PlaceGeocoder
+  简介: 地点缺少坐标时，按需查询并缓存名称匹配，返回独立的派生位置数据集。
+  代码: lib/src/geocoding.dart
+  边界: 不把 API 匹配结果写回 CEP 事实。

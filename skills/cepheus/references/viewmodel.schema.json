@@ -1,0 +1,96 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Cepheus ViewModel v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "format",
+    "version",
+    "presentation",
+    "data"
+  ],
+  "properties": {
+    "format": {
+      "const": "cepheus.viewmodel"
+    },
+    "version": {
+      "const": 1
+    },
+    "presentation": {
+      "enum": [
+        "flow",
+        "timeline",
+        "table",
+        "card",
+        "graph",
+        "star-map"
+      ]
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1
+    },
+    "audience": {
+      "type": "string"
+    },
+    "purpose": {
+      "type": "string"
+    },
+    "data": {
+      "type": "object",
+      "maxProperties": 16,
+      "propertyNames": {
+        "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "required": [
+          "query"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "query": {
+            "type": "object"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200
+          }
+        }
+      }
+    },
+    "layout": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "positions": {
+          "type": "object",
+          "maxProperties": 4096,
+          "propertyNames": {"minLength": 1, "maxLength": 256},
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["x", "y"],
+            "properties": {
+              "x": {"type": "number", "minimum": -1000000, "maximum": 1000000},
+              "y": {"type": "number", "minimum": -1000000, "maximum": 1000000}
+            }
+          }
+        }
+      }
+    },
+    "options": {
+      "type": "object",
+      "properties": {
+        "compact": {
+          "type": "boolean"
+        },
+        "showTitle": {
+          "type": "boolean"
+        }
+      }
+    }
+  },
+  "description": "Bind the selected renderer's required aliases to runtime queries; see presentations.md and views.md."
+}

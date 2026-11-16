@@ -1,4 +1,9 @@
 .dart_tool/
 .packages
 build/
+dist/
+__pycache__/
 .DS_Store
+node_modules/
+ui/.generated/
+.cepheus-update.lock

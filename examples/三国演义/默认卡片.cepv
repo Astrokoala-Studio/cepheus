@@ -1,0 +1,19 @@
+InfoCard 人物
+  label: 名称
+  summary: 简介
+  details: [阵营经历, 相关回目, 阶段说明, 原文例句]
+  links: 参考链接
+  locale: zh
+
+InfoCard 地点
+  label: 名称
+  summary: 简介
+  details: [类别, 相关回目]
+  links: 参考链接
+  locale: zh
+  map:
+    country: CN
+    latitude: 纬度
+    longitude: 经度
+    note: 定位说明
+    sources: 坐标来源

@@ -1,43 +1,12 @@
 <!doctype html>
 <html lang="zh-CN">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Cepheus Presentation</title>
-  <link rel="stylesheet" href="/style.css">
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Cepheus · 关系星图</title><link rel="stylesheet" href="/style.css">
 </head>
 <body>
-  <header class="topbar">
-    <div class="brand"><span class="mark"></span><strong>Cepheus</strong><span class="brand-sub">presentation</span></div>
-    <div class="project" id="project">loading…</div>
-    <label class="search">
-      <span class="search-icon">⌕</span>
-      <input id="search" type="search" placeholder="搜索节点…" autocomplete="off" spellcheck="false">
-      <kbd>esc</kbd>
-    </label>
-    <div class="status" id="status"><span class="dot"></span><span>connecting</span></div>
-  </header>
-
-  <main>
-    <canvas id="scene" aria-label="Cepheus constellation view"></canvas>
-    <div class="hint" id="hint">拖拽旋转 · 滚轮缩放 · 点击节点聚焦</div>
-    <aside class="card" id="card" hidden></aside>
-    <div class="search-results" id="results" hidden></div>
-
-    <div class="corner left">
-      <button id="autorotate" class="tool" title="自动旋转" aria-pressed="false">◌</button>
-      <button id="reset" class="tool" title="回到全景">⟲</button>
-    </div>
-    <div class="corner right">
-      <button id="zoomin" class="tool" title="放大">＋</button>
-      <button id="zoomout" class="tool" title="缩小">−</button>
-      <button id="fit" class="tool" title="适应视图">⤢</button>
-    </div>
-    <div class="empty" id="empty" hidden>
-      <h2>还没有可视化的数据</h2>
-      <p>在项目目录放置 <code>.cep</code> 文件，然后刷新页面。</p>
-    </div>
-  </main>
-  <script src="/app.js"></script>
+  <main id="scene" aria-label="Cepheus 关系星图"></main>
+  <footer><span>当前项目的对象与关系 · <a href="/browser.html">模型浏览器</a></span><span data-cepheus-status role="status">读取模型…</span></footer>
+  <script type="module" src="/app.js"></script>
 </body>
 </html>

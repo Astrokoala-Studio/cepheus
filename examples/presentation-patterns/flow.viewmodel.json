@@ -1,0 +1,37 @@
+{
+  "format": "cepheus.viewmodel",
+  "version": 1,
+  "presentation": "flow",
+  "title": "A workflow, explained",
+  "data": {
+    "nodes": {
+      "query": {
+        "from": "objects",
+        "type": "Step",
+        "select": [
+          "$id",
+          "label",
+          "summary",
+          "order",
+          "group",
+          "output"
+        ],
+        "sort": {
+          "order": 1
+        }
+      }
+    },
+    "edges": {
+      "query": {
+        "from": "relations",
+        "select": ["$source", "$target", "label", "summary"]
+      }
+    }
+  },
+  "options": {
+    "title": "From question to publication",
+    "groupField": "group",
+    "direction": "auto",
+    "caption": "Review branches to publication or revision."
+  }
+}

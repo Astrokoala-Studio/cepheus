@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:convert';
 import 'dart:io';
 import 'dart:isolate';
 import 'package:crypto/crypto.dart';
@@ -7,23 +6,155 @@ import 'package:path/path.dart' as p;
 import 'parser.dart';
 import 'query.dart';
 import 'store.dart';
+import 'ignore.dart';
+import 'update.dart';
 
 /// One explicitly selected project. Source files are the only persistent state.
-/// Full discovery/hash reconciliation runs on demand; only changed files parse.
+/// On-demand reconciliation plus scoped native watchers for resident hosts.
 class ModelRuntime {
   ModelRuntime(this.root, {this.sourcePrefix = '', ModelStore? store})
-    : store = store ?? ModelStore();
+      : store = store ?? ModelStore();
   final String root, sourcePrefix;
   final ModelStore store;
+  final _watchers = <String, StreamSubscription<FileSystemEvent>>{};
+  final _watchRules = <String, List<CepIgnoreRule>>{};
+  final _watchRetry = <String, DateTime>{};
+  Timer? _debounce, _reconcile;
+  bool _watching = false;
+  int _watchGeneration = 0, _events = 0, _backgroundRefreshes = 0;
+  int? _lastBackgroundRevision;
+  String? _watchError, _lastTrigger;
+  static const watchDebounce = Duration(milliseconds: 150);
+  static const reconcileInterval = Duration(seconds: 5);
+
+  Json get watchStatus => {
+        'enabled': _watching,
+        'directories': _watchers.length,
+        'events': _events,
+        'backgroundRefreshes': _backgroundRefreshes,
+        'pending': _debounce != null,
+        if (_lastBackgroundRevision != null)
+          'lastRevision': _lastBackgroundRevision,
+        if (_lastTrigger != null) 'lastTrigger': _lastTrigger,
+        if (_watchError != null) 'error': _watchError,
+      };
+
+  Future<void> startWatching() async {
+    if (_watching) return;
+    _watching = true;
+    final generation = ++_watchGeneration;
+    _backgroundRefresh('startup');
+    _reconcile = Timer.periodic(
+        reconcileInterval, (_) => _backgroundRefresh('reconcile'));
+    // Native subscriptions may be registered asynchronously. Reconcile once
+    // more after yielding so creation during startup cannot fall into a gap.
+    await Future<void>.delayed(Duration.zero);
+    if (_watching && generation == _watchGeneration)
+      _backgroundRefresh('startup');
+  }
+
+  Future<void> stopWatching() async {
+    _watching = false;
+    _watchGeneration++;
+    _debounce?.cancel();
+    _debounce = null;
+    _reconcile?.cancel();
+    _reconcile = null;
+    final subscriptions = _watchers.values.toList();
+    _watchers.clear();
+    _watchRules.clear();
+    _watchRetry.clear();
+    await Future.wait(
+        subscriptions.map((subscription) => subscription.cancel()));
+  }
+
+  void _scheduleRefresh() {
+    if (!_watching) return;
+    _debounce?.cancel();
+    _debounce = Timer(watchDebounce, () {
+      _debounce = null;
+      _backgroundRefresh('fileEvent');
+    });
+  }
+
+  void _backgroundRefresh(String trigger) {
+    if (!_watching) return;
+    _lastTrigger = trigger;
+    _backgroundRefreshes++;
+    refresh();
+    _lastBackgroundRevision = store.status()['revision'] as int?;
+  }
+
+  void _watchDirectory(Directory directory) {
+    if (!_watching || _watchers.containsKey(directory.path)) return;
+    if (_watchRetry[directory.path]?.isAfter(DateTime.now()) == true) return;
+    if (_watchers.length >= 4096) {
+      _watchError =
+          'Native watch directory limit reached; using reconciliation for remaining directories.';
+      return;
+    }
+    if (!FileSystemEntity.isWatchSupported) {
+      _watchError = 'Native watch unavailable; using reconciliation.';
+      return;
+    }
+    late StreamSubscription<FileSystemEvent> subscription;
+    void stopped([Object? error]) {
+      if (!identical(_watchers[directory.path], subscription)) return;
+      _watchers.remove(directory.path);
+      if (error != null) {
+        _watchError = 'Native watch interrupted; retrying on reconciliation.';
+        _watchRetry[directory.path] = DateTime.now().add(reconcileInterval);
+      }
+      unawaited(subscription.cancel());
+      _scheduleRefresh();
+    }
+
+    try {
+      subscription = directory.watch().listen((event) {
+        bool relevant(String path) {
+          final absolute = p.absolute(path), project = p.absolute(root);
+          if (!p.equals(project, absolute) && !p.isWithin(project, absolute))
+            return false;
+          if (p.basename(path) == '.cepignore') return true;
+          final isDirectory = event.isDirectory ||
+              _watchers.containsKey(path) ||
+              FileSystemEntity.typeSync(path, followLinks: false) ==
+                  FileSystemEntityType.directory;
+          if (CepIgnore(root).excludes(
+              isDirectory ? Directory(path) : File(path),
+              _watchRules[directory.path] ?? const [],
+              directory: isDirectory)) return false;
+          return isDirectory || path.endsWith('.cep');
+        }
+
+        if (relevant(event.path) ||
+            event is FileSystemMoveEvent &&
+                event.destination != null &&
+                relevant(event.destination!)) {
+          _events++;
+          _scheduleRefresh();
+        }
+      }, onError: (Object error) => stopped(error), onDone: stopped);
+      _watchers[directory.path] = subscription;
+    } on FileSystemException {
+      _watchError =
+          'Cannot watch a project directory; retrying on reconciliation.';
+      _watchRetry[directory.path] = DateTime.now().add(reconcileInterval);
+    }
+  }
+
   Json refresh() {
     final changes = <String, String?>{}, errors = <Json>[];
-    final seen = <String>{}, queue = <Directory>[Directory(root)];
+    final seen = <String>{},
+        queue = <(Directory, List<CepIgnoreRule>)>[(Directory(root), const [])];
+    final ignore = CepIgnore(root);
+    final directories = <String>{};
     final watch = Stopwatch()..start();
     var entries = 0, files = 0, bytes = 0, complete = true;
-    final physicalRoot = Directory(root).resolveSymbolicLinksSync();
     try {
+      final physicalRoot = Directory(root).resolveSymbolicLinksSync();
       while (queue.isNotEmpty) {
-        final directory = queue.removeLast();
+        final (directory, inheritedRules) = queue.removeLast();
         // Resolve again before listing: nested links are never followed.
         if (!p.equals(directory.path, root) &&
             FileSystemEntity.typeSync(directory.path, followLinks: false) ==
@@ -37,6 +168,10 @@ class ModelRuntime {
         if (!p.equals(physicalRoot, resolvedDirectory) &&
             !p.isWithin(physicalRoot, resolvedDirectory))
           throw ModelError('SOURCE_SCOPE', 'Directory escaped project root.');
+        directories.add(directory.path);
+        _watchDirectory(directory);
+        final rules = ignore.load(directory, inheritedRules);
+        if (_watching) _watchRules[directory.path] = rules;
         for (final entry in directory.listSync(followLinks: false)) {
           if (++entries > 100000 || watch.elapsedMilliseconds > 10000)
             throw ModelError(
@@ -44,22 +179,16 @@ class ModelRuntime {
               'Project discovery budget exceeded.',
             );
           if (entry is Directory) {
-            if (!{
-              '.git',
-              '.dart_tool',
-              'node_modules',
-            }.contains(p.basename(entry.path)))
-              queue.add(entry);
+            if (!ignore.excludes(entry, rules, directory: true))
+              queue.add((entry, rules));
             continue;
           }
           if (entry is! File || !entry.path.endsWith('.cep')) continue;
-          final relative = p
-              .relative(entry.path, from: root)
-              .split(p.separator)
-              .join('/');
-          final name = sourcePrefix.isEmpty
-              ? relative
-              : '$sourcePrefix/$relative';
+          if (ignore.excludes(entry, rules, directory: false)) continue;
+          final relative =
+              p.relative(entry.path, from: root).split(p.separator).join('/');
+          final name =
+              sourcePrefix.isEmpty ? relative : '$sourcePrefix/$relative';
           seen.add(name);
           if (++files > 4096)
             throw ModelError(
@@ -100,7 +229,7 @@ class ModelRuntime {
               );
             final hash = sha256.convert(data).toString();
             if (store.knownHash(name) != hash)
-              changes[name] = utf8.decode(data);
+              changes[name] = decodeModelSource(data);
           } on ModelError catch (e) {
             errors.add(e.toJson());
           } on FileSystemException {
@@ -137,10 +266,27 @@ class ModelRuntime {
       for (final name in store.knownSources().keys) {
         if (!seen.contains(name)) changes[name] = null;
       }
+    if (_watching) {
+      for (final path in _watchers.keys
+          .where((path) =>
+              complete && !directories.contains(path) ||
+              FileSystemEntity.typeSync(path, followLinks: false) !=
+                  FileSystemEntityType.directory)
+          .toList()) {
+        unawaited(_watchers.remove(path)!.cancel());
+        _watchRules.remove(path);
+        _watchRetry.remove(path);
+      }
+      if (complete && _watchers.length == directories.length)
+        _watchError = null;
+    }
     return store.apply(changes, readErrors: errors);
   }
 
   Json run(String method, Json input) {
+    if (method == 'model_update')
+      return ModelEditor(root, store, refresh, sourcePrefix: sourcePrefix)
+          .update(input);
     try {
       refresh();
     } on FileSystemException {
@@ -154,7 +300,9 @@ class ModelRuntime {
         ],
       );
     }
-    return ModelQuery(store).run(method, input);
+    final result = ModelQuery(store).run(method, input);
+    if (method == 'model_status') result['watcher'] = watchStatus;
+    return result;
   }
 }
 
@@ -182,9 +330,8 @@ class ModelWorker {
         final ready = ReceivePort();
         try {
           _isolate = await Isolate.spawn(_serve, ready.sendPort);
-          _port =
-              await ready.first.timeout(const Duration(seconds: 10))
-                  as SendPort;
+          _port = await ready.first.timeout(const Duration(seconds: 10))
+              as SendPort;
         } catch (_) {
           _evict();
           rethrow;
@@ -219,10 +366,10 @@ class ModelWorker {
     _queue = result
         .then<void>((_) {}, onError: (Object _, StackTrace __) {})
         .whenComplete(() {
-          _pending--;
-          if (_pending == 0 && !_closed)
-            _idle = Timer(const Duration(minutes: 1), _evict);
-        });
+      _pending--;
+      if (_pending == 0 && !_closed)
+        _idle = Timer(const Duration(minutes: 1), _evict);
+    });
     return result;
   }
 
@@ -247,8 +394,12 @@ class ModelWorker {
       final request = raw as List, reply = request[0] as SendPort;
       try {
         final root = request[1] as String, project = request[2] as String;
-        if (runtime?.root != root || runtime?.sourcePrefix != project)
+        if (runtime?.root != root || runtime?.sourcePrefix != project) {
+          final previous = runtime;
           runtime = ModelRuntime(root, sourcePrefix: project);
+          if (previous != null) unawaited(previous.stopWatching());
+          unawaited(runtime!.startWatching());
+        }
         reply.send({
           'result': runtime!.run(request[3] as String, request[4] as Json),
         });

@@ -1,0 +1,12 @@
+ViewModel 三国地点
+  presentation: map
+  places:
+    type: 地点
+    limit: 160
+  label: 名称
+  latitude: 纬度
+  longitude: 经度
+  note: 定位说明
+  sources: 坐标来源
+  locale: zh
+  caption: 选择地点查看详情。

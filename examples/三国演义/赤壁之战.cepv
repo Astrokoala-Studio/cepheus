@@ -1,0 +1,13 @@
+ViewModel 赤壁之战
+  presentation: timeline
+  title: 赤壁之战：孙刘如何击退曹操？
+  locale: zh
+  items:
+    ids: [舌战群儒, 孙权决计抗曹, 蒋干盗书, 草船借箭, 黄盖受刑诈降, 庞统献连环计, 七星坛借东风, 赤壁之战, 华容道释曹]
+    sort: 叙事顺序
+  label: 名称
+  summary: 经过
+  date: 回目
+  details: [起因, 结果, 影响]
+  links: 参考链接
+  caption: 《三国演义》第43—50回。

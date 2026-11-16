@@ -1,0 +1,3 @@
+# The repository's model describes Cepheus itself. Load examples explicitly:
+# cepheus status --root examples/三国演义
+/examples/

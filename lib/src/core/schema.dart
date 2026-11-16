@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'parser.dart';
 import 'store.dart';
 
@@ -37,6 +39,49 @@ class ModelSchema {
   }
 
   Json field(String key) => fields[key]!.toJson(totalRecords);
+
+  Json column(List<String> path) {
+    final observed = fields[canonical(path)];
+    final count = observed == null
+        ? 0
+        : observed.present - observed.nulls - observed.empty;
+    return {
+      'property': path,
+      'presentCount': observed?.present ?? 0,
+      'valueCount': count,
+      'coverageRate': totalRecords == 0 ? 0.0 : count / totalRecords
+    };
+  }
+
+  /// Compact columns ranked by non-null, nonempty coverage over the whole scope.
+  /// Mapping containers give way to their observable leaf properties.
+  List<Json> coveredFields({int limit = 4}) {
+    int filled(_FieldProfile field) =>
+        field.present - field.nulls - field.empty;
+    final candidates = fields.values
+        .where((field) =>
+            filled(field) > 0 &&
+            !field.kinds.keys.every((kind) => kind == 'map' || kind == 'null'))
+        .toList()
+      ..sort((a, b) {
+        tick();
+        final coverage = filled(b).compareTo(filled(a));
+        if (coverage != 0) return coverage;
+        final depth = a.path.length.compareTo(b.path.length);
+        return depth != 0
+            ? depth
+            : canonical(a.path).compareTo(canonical(b.path));
+      });
+    return [
+      for (final field in candidates.take(limit))
+        {
+          'property': field.path,
+          'presentCount': field.present,
+          'valueCount': filled(field),
+          'coverageRate': filled(field) / totalRecords,
+        }
+    ];
+  }
 }
 
 class _FieldProfile {
@@ -55,6 +100,8 @@ class _FieldProfile {
   final targets = <String, Json>{};
   final examples = <String>{};
   bool targetsTruncated = false, examplesTruncated = false;
+  final numbers = _Numbers(), lengths = _Numbers();
+  final typical = _TypicalValues();
 
   void increment(Map<String, int> counts, String key) =>
       counts.update(key, (v) => v + 1, ifAbsent: () => 1);
@@ -95,6 +142,20 @@ class _FieldProfile {
         (kind == 'map' && (value[r'$map'] as Map).isEmpty)) {
       empty++;
       increment(emptyKinds, kind);
+    }
+    if (value is num && value.isFinite) numbers.add(value);
+    if (value is List) {
+      lengths.add(value.length);
+      // An element contributes once per containing record, even if repeated.
+      final seen = <String>{};
+      for (final item in value) {
+        tick();
+        typical.add(item, seen: seen);
+      }
+      typical.listCount++;
+    } else {
+      typical.add(value);
+      typical.scalarCount++;
     }
     if (kind == 'reference') {
       singleReferences++;
@@ -144,8 +205,8 @@ class _FieldProfile {
       'shape': observed.isEmpty
           ? 'unknown'
           : observed.length == 1
-          ? observed.single
-          : 'mixed',
+              ? observed.single
+              : 'mixed',
       'valueKinds': kinds,
       'presentCount': present,
       'missingCount': total - present,
@@ -155,6 +216,8 @@ class _FieldProfile {
       'valueCount': filled,
       'presenceRate': present / total,
       'coverageRate': filled / total,
+      if (numbers.values.isNotEmpty) 'numeric': numbers.toJson(),
+      'typicalValues': typical.toJson(present - nulls),
       if (lists > 0)
         'list': {
           'count': lists,
@@ -163,6 +226,7 @@ class _FieldProfile {
           'mixedReferenceListCount': mixedReferenceLists,
           'itemCount': items,
           'itemKinds': itemKinds,
+          'length': lengths.toJson(),
         },
       if (references > 0)
         'references': {
@@ -174,6 +238,86 @@ class _FieldProfile {
           'examples': examples.toList()..sort(),
           'examplesTruncated': examplesTruncated,
         },
+    };
+  }
+}
+
+class _Numbers {
+  final values = <num>[];
+  void add(num value) => values.add(value);
+  Json toJson() {
+    final sorted = values.toList()..sort();
+    final count = sorted.length, middle = count ~/ 2;
+    // Normalize and compensate the sum, so finite inputs cannot overflow while
+    // averaging and small rounding errors do not accumulate across many rows.
+    final scale = sorted.first.abs() > sorted.last.abs()
+        ? sorted.first.abs().toDouble()
+        : sorted.last.abs().toDouble();
+    var mean = 0.0, correction = 0.0;
+    for (final value in sorted) {
+      final scaled = (scale == 0 ? 0.0 : value / scale / count) - correction;
+      final next = mean + scaled;
+      correction = (next - mean) - scaled;
+      mean = next;
+    }
+    return {
+      'count': count,
+      'mean': mean.clamp(-1.0, 1.0) * scale,
+      'median': count.isOdd
+          ? sorted[middle]
+          : sorted[middle - 1] / 2 + sorted[middle] / 2,
+      'min': sorted.first,
+      'max': sorted.last,
+    };
+  }
+}
+
+/// Bounded exact frequencies. If cardinality/size exceeds the bound, return
+/// examples explicitly rather than claiming to have found the most common values.
+class _TypicalValues {
+  final entries = <String, Json>{};
+  int listCount = 0, scalarCount = 0;
+  bool complete = true;
+  void add(dynamic value, {Set<String>? seen}) {
+    if (value == null ||
+        value is String && value.trim().isEmpty ||
+        value is Map &&
+            value[r'$map'] is Map &&
+            (value[r'$map'] as Map).isEmpty) return;
+    final key = canonical(value);
+    if (seen != null && !seen.add(key)) return;
+    if (entries.containsKey(key)) {
+      entries[key]!['count'] = (entries[key]!['count'] as int) + 1;
+    } else if (entries.length < 256 && utf8.encode(key).length <= 512) {
+      entries[key] = {'value': value, 'count': 1};
+    } else {
+      complete = false;
+    }
+  }
+
+  Json toJson(int denominator) {
+    final sorted = entries.entries.toList()
+      ..sort((a, b) {
+        final byCount =
+            (b.value['count'] as int).compareTo(a.value['count'] as int);
+        return byCount != 0 ? byCount : a.key.compareTo(b.key);
+      });
+    return {
+      'basis': listCount == 0
+          ? 'values'
+          : scalarCount == 0
+              ? 'listItems'
+              : 'mixed',
+      'mode': complete && sorted.isNotEmpty && sorted.first.value['count'] > 1
+          ? 'frequent'
+          : 'examples',
+      'complete': complete,
+      if (complete) 'distinctCount': entries.length,
+      'denominator': denominator,
+      'values': [
+        for (final entry in sorted.take(3))
+          {...entry.value, 'rate': entry.value['count'] / denominator},
+      ],
     };
   }
 }

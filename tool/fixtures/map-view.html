@@ -1,0 +1,60 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Map view checks</title>
+<style>body{font:14px system-ui;margin:20px}#map,#card{width:316px;border:1px solid #ddd;padding:8px}#result{white-space:pre-wrap}button{margin:6px}</style>
+<h1>Map view checks</h1><pre id="result">Running…</pre>
+<div id="map"></div><div id="card"></div>
+<script type="module">
+import {mount} from '/cepheus/views/map.js';
+import {mount as mountCard} from '/cepheus/views/card.js';
+const output=document.querySelector('#result'), checks=[];
+function check(value,label){if(!value)throw new Error(label);checks.push(label)}
+const wait=()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+const set=(keys,rows,truncated=false)=>({columns:keys.map(key=>key.startsWith('$')?{meta:key.slice(1)}:{property:[key]}),rows,truncated});
+const context=()=>{const listeners=new Set();return {selection:null,listeners,select(value){this.selection=value;for(const fn of listeners)fn(value)},subscribe(fn){listeners.add(fn);return ()=>listeners.delete(fn)}}};
+const fields=['$id','label','latitude','longitude','note','sources'];
+const a=['A','<img src=x onerror=alert(1)>',33.08,107.03,'Approximate point',['https://example.org/location','javascript:alert(1)']];
+const b=['B','Nearby place',34.26,108.94,'Modern reference',[]];
+const missing=['unknown','Unknown',null,null,'Not established',[]];
+const model={places:set(fields,[a,b,missing])}, ctx=context();
+let live, card;
+try {
+ const element=document.querySelector('#map');
+ live=mount(element,{data:model,options:{mapStyle:'offline',noteField:'note',sourceField:'sources'},context:ctx});
+ await wait();let root=element.shadowRoot;
+ check(root.querySelector('[data-cepheus-map]'),'Map renders in a compact container');
+ check(root.querySelector('.land').getAttribute('d').length>10 && root.querySelector('.river').getAttribute('d').length>10,'Bundled physical land and rivers render');
+ check(!root.innerHTML.includes('NaN')&&!root.innerHTML.includes('Infinity'),'Map paths have finite coordinates');
+ check(root.querySelector('[data-map-coverage]').textContent.includes('1 places'),'Unlocated records are counted');
+ check(!root.querySelector('img'),'Labels are text, not injected HTML');
+ root.querySelector('.keys button').click();await wait();
+ check(ctx.selection.id==='A'&&root.querySelector('.active'),'Selection coordinates points and names');
+ check(root.querySelector('.note').textContent.includes('Approximate point'),'Selected positioning uncertainty is visible');
+ check([...root.querySelectorAll('a')].every(link=>!link.href.startsWith('javascript:')),'Only safe source links are rendered');
+ check(root.querySelector('.keys button').dataset.cepheusRef==='A','Location references retain identity for the common inspector');
+ live.update({data:{places:set(fields,[['east','East',0,179.5],['west','West',0,-179.5]])},options:{},context:ctx});await wait();
+ check(!root.innerHTML.includes('NaN')&&root.querySelectorAll('.pin').length===2,'Antimeridian points both remain visible');
+ live.update({data:{places:set(fields,[a])},options:{},context:ctx});await wait();
+ check(!root.innerHTML.includes('NaN')&&!root.innerHTML.includes('Infinity'),'Single-point fit is finite');
+ live.update({data:{places:set(fields,[],true)},options:{},context:ctx});await wait();
+ check(root.querySelector('[data-map-empty]'),'Empty locations have an explicit state');
+ check(root.querySelector('[data-map-empty]').textContent.includes('Partial query results'),'Empty partial results retain their truncation warning');
+ const nextContext=context();live.update({data:model,options:{},context:nextContext});
+ check(ctx.listeners.size===0&&nextContext.listeners.size===1,'Changing contexts releases the old selection subscription');
+ live.dispose();live.dispose();await wait();
+ check(nextContext.listeners.size===0&&root.childElementCount===0,'Disposal releases subscriptions, observers and DOM');
+ const props={scene:{info:{id:'A'}},context:ctx,data:{records:set(fields,[a]),places:set(fields,[b],true)},options:{info:true,labelField:'label',map:{mapStyle:'offline',latitudeField:'latitude',longitudeField:'longitude',noteField:'note',sourceField:'sources'}}};
+ card=await mountCard(document.querySelector('#card'),props);await wait();
+ const mapElement=document.querySelector('#card [data-info-map]');root=mapElement.shadowRoot;
+ check(root.querySelector('.active').dataset.cepheusRef==='A','Requested point survives a truncated peer query');
+ check(root.querySelectorAll('.pin').length===2,'Peer dataset reaches the embedded map');
+ check(root.querySelector('svg').getBoundingClientRect().height===180,'Embedded map uses only 180 px height');
+ ctx.select({id:'unrelated-event'});await wait();
+ check(mapElement.isConnected===false&&document.querySelector('#card [data-info-map]').shadowRoot.querySelector('.active').dataset.cepheusRef==='A','Parent selection never changes card identity');
+ await card.update({...props,data:{records:set(fields,[missing]),places:set(fields,[b])},scene:{info:{id:'unknown'}}});await wait();
+ check(document.querySelector('#card [data-info-map]').shadowRoot.querySelector('[data-map-empty]'),'An unlocated card never substitutes a peer location');
+ card.dispose();await wait();
+ check(ctx.listeners.size===0&&document.querySelector('#card').childElementCount===0,'Embedded card disposes its map and both subscriptions');
+ output.textContent=`PASS ${checks.length} checks\n`+checks.join('\n');output.dataset.complete='true';
+}catch(error){live?.dispose();card?.dispose();output.textContent='FAIL '+error.stack;output.dataset.failed='true';throw error}
+</script>

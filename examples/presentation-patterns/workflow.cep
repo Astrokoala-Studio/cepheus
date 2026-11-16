@@ -1,0 +1,59 @@
+# Illustrative workflow records used to demonstrate generic view bindings.
+Step brief
+  label: Define the question
+  summary: Decide what the reader should understand or be able to do.
+  order: 1
+  start: Step 01
+  group: Prepare
+  output: A clear question and an intended audience.
+  关系
+    @evidence
+      label: Needs evidence
+      summary: The question determines which records and sources to gather.
+
+Step evidence
+  label: Gather evidence
+  summary: Retrieve the records and sources relevant to the question.
+  order: 2
+  start: Step 02
+  group: Prepare
+  output: A bounded selection with its sources.
+  关系
+    @compose
+      label: Supports explanation
+      summary: Selected evidence supports the explanation and its claims.
+
+Step compose
+  label: Compose an explanation
+  summary: Organize a useful overview, focused details and supporting evidence.
+  order: 3
+  start: Step 03
+  group: Present
+  output: An individual presentation assembled from views.
+  关系
+    @review
+      label: Needs review
+      summary: A reader checks whether the explanation answers the original question.
+
+Step review
+  label: Review with a reader
+  summary: Check that the explanation answers the original question.
+  order: 4
+  start: Step 04
+  group: Review
+  output: Publish when ready, or revise the explanation.
+  关系
+    @publish
+      label: Ready to publish
+      summary: Make the presentation available once the reader and agent are aligned.
+    @compose
+      label: Needs revision
+      summary: Return to composition when feedback shows the explanation is unclear or incomplete.
+
+Step publish
+  label: Make it available
+  summary: Share the presentation and keep its model data up to date.
+  order: 5
+  start: Step 05
+  group: Review
+  output: A presentation backed by the runtime model.

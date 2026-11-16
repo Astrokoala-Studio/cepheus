@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cepheus</title>
+<style>
+  :root{color-scheme:light}*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;font:13px/1.5 system-ui,-apple-system,"Microsoft YaHei",sans-serif;background:#fff;color:#263d35}
+  body{display:flex;flex-direction:column}h1{margin:0;padding:5px 10px;font-size:13px;font-weight:600;border-bottom:1px solid #e3e8e4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  main{flex:1;min-height:0;min-width:0;overflow:auto;height:100%}main[data-mode=flow],main[data-mode=star-map]{overflow:hidden}
+  [data-cepheus-status]{margin:0;padding:4px 10px;color:#93652c;background:#fff8e8;font-size:11px}[data-error=true]{color:#a24732}[hidden]{display:none!important}
+</style>
+<h1 hidden></h1><main id="cepheus-view" aria-label="Presentation"></main><p data-cepheus-status role="status" hidden></p>
+<script type="module" src="/cepheus/present.js"></script>
+</html>

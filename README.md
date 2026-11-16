@@ -1,130 +1,315 @@
 # Cepheus
 
-Cepheus 是一个“知识即程序”的 Dart runtime：`.cep` 源文件是唯一事实来源，runtime 在内存中编译对象、关系与群体，并对外提供查询、CLI、MCP 和 presentation web 服务。
+Cepheus 是一个“知识即程序”的独立 Dart runtime。`.cep` 文件记录事实、对象、属性、
+有向关系和群体；runtime 在内存中增量编译，为 CLI、MCP 和 presentation web server
+提供同一个查询模型。Cepheus 用于快速跟用户沟通、交换信息和对齐，呈现经常嵌入
+其他产品或对话。Agent 读相关的极简 CEP、查询 runtime、选择已有 presentation，
+只写一个 ViewModel 就能连接数据和视图；runtime 提供紧凑布局与交互。
 
-这个仓库从 Crux2 的 `backend/lib/declarative` 独立出来，目标是让 Cepheus 不再依赖 Crux 应用壳。当前版本是可运行的 v0.1 脚手架，核心 parser / store / query / runtime 已迁入。
+项目最初从 Crux2 的 declarative runtime 独立出来；运行和构建都不需要 Crux。
 
-## 快速开始
+完整内容示例见 [三国演义全书模型](examples/三国演义/README.md)：120 回全文、人物、
+阵营、地点、战役、事件、物品与有来源的语义关系。`examples/三国` 继续作为小型语法与
+HTML presentation 示例；它们分别选择项目文件夹运行。
 
-```bash
-dart pub get
-dart run bin/cepheus.dart status --root examples --project 三国
+Cepheus 自身的模型在 [knowledge/cepheus](knowledge/cepheus/README.md)，可以直接查询
+模块职责、文件格式和数据流，或用现有 flow 查看 [工作原理](knowledge/cepheus/工作原理.cepv)。
+仓库根目录的 [`.cepignore`](.cepignore) 排除 `examples/`，因此 `--root .` 只加载自身模型。
+
+```sh
+cepheus status --root .
+cepheus serve --root . --viewmodel knowledge/cepheus/工作原理.cepv
 ```
 
-示例项目包含 5 个 `.cep` 文件、10 条记录和 4 条有向关系。
+## 安装与运行
+
+开发环境需要 Dart SDK >= 3.6：
+
+```sh
+dart pub get
+dart pub global activate --source path . --overwrite
+cepheus status --root examples/三国
+```
+
+将 Dart 提示的 Pub Cache `bin` 加入 PATH 后可直接使用 `cepheus`。也可使用
+`dart run bin/cepheus.dart` 代替 `cepheus`。默认将 `--root` 本身视为项目；
+多项目服务可以使用 `--root examples --project 三国`。项目只能位于授权 root 内。
+
+使用 `.cepignore` 控制递归发现，格式与 `.gitignore` 一样，支持目录、通配符、`**`、
+`!` 反选与子目录规则。规则也作用于默认 info card 的自动发现；常驻服务自动监听规则变化。
+显式选择的项目从自己的目录开始读取规则，因此 `--root examples/三国演义` 仍可完整加载
+示例。用法见 [发现与忽略规则](skills/cepheus/references/model.md#discovery-and-cepignore)。
+
+构建不依赖 Dart 安装的单个原生可执行文件：
+
+```sh
+dart run tool/build.dart
+# Windows: dist/cepheus.exe; macOS/Linux: dist/cepheus
+```
+
+原生文件内嵌 web shell、browser SDK、内置 views 和 agent skill，换一个工作目录也能
+运行。目标平台的文件需要在该平台构建；本仓库不宣称已验证其他平台。
+开发时修改 `web/` 或 `skills/cepheus/` 后运行 `dart run tool/bundle.dart`；build 已包含
+这一步。`CEPHEUS_WEB_DIR` 可以覆盖内置 web 资源以便开发。
 
 ## CLI
 
-```bash
-# 编译状态、revision、诊断
-dart run bin/cepheus.dart status --root examples --project 三国
-
-# NoSQL 风格查询
-dart run bin/cepheus.dart query --root examples --project 三国 \
-  --query '{"from":"objects","type":"人物","select":["$id","语言"]}'
-
-# 观察数据 schema（presenceRate / coverageRate）
-dart run bin/cepheus.dart describe --root examples --project 三国 \
-  --section schema --type 人物
-
-# 邻域探索
-dart run bin/cepheus.dart neighbors --root examples --project 三国 \
-  --ids 刘备 --depth 1
+```sh
+cepheus status --root examples/三国
+cepheus query --root examples/三国 --query @query.json
+cepheus describe --root examples/三国 --section schema --type 人物
+cepheus get --root examples/三国 --targets @targets.json --sources
+cepheus neighbors --root examples/三国 --ids 刘备 --depth 1
+cepheus validate --root examples/三国 --presentation overview.presentation.html
+cepheus scene --root examples/三国 --presentation overview.presentation.html
 ```
 
-`--query` 也接受 `@path/to/query.json`。所有命令输出 JSON，`--json` 使用紧凑格式。
+查询文件示例：
+
+```json
+{"from":"objects","type":"人物","select":["$id","语言"]}
+```
+
+JSON 参数支持内联 JSON、`@文件` 或 `@-` 从 stdin 读取；使用文件可以避免 shell 对 `$`
+和中文的转义差异，也支持 CEP 文本并自动识别。数据命令默认输出 CEP；`--format json`
+输出 JSON，`--json` 输出紧凑 JSON。退出码：成功 0、模型/IO
+错误 1、命令参数错误 64。`status` 和 `validate` 在源文件有错误时返回非零退出码。
+
+例如 `query --query @query.txt` 可以直接读取：
+
+```cep
+Query Modules
+  from: objects
+  type: 模块
+  select: ["$id", 简介]
+```
+
+修改已有定义的属性可以用 `update --input @change.txt --dry-run` 先定位、校验并获得
+`sourceHash`，再在请求中填写 `expectedSourceHash` 并执行写入：
+
+```cep
+Update ModelRuntime
+  preview: true
+  set:
+    简介: 监听源文件变化并增量发布模型。
+  unset: [旧字段]
+```
+
+`set` 同时支持新增字段，`unset` 与设为 null 不同。runtime 按来源写回 `.cep`，保留
+未修改文本、注释、缩进、BOM 与换行；先验证再写入，hash 过期或模型无效时拒绝修改。
+多来源定义需指定 `source`。详细约定见 [模型更新](skills/cepheus/references/model.md#update-a-definition)。
+
+`call --method model_query --input @request.json` 提供完整 model 请求接口，包括分页、
+来源、revision 和图过滤条件。交互式 cursor 绑定常驻进程的 session/revision，不能在
+不同的单次 CLI 进程间复用；大量连续读取应使用 MCP。详见 [查询说明](skills/cepheus/references/queries.md)。
+
+## 文件监听与增量编译
+
+`serve`、`mcp` 与常驻 ModelWorker 自动监听项目内的 `.cep` 新增、修改、删除和重命名，
+包括新建子目录中的文件；`.cepignore` 修改也会重新发现来源。监听遵守相同的忽略规则，
+忽略目录中的文件变化不会触发编译。连续保存合并为一次刷新，默认等待 150 毫秒。
+
+只有变化的来源重新解析，合并与引用验证成功才发布新 revision；无效编辑保留上一次
+有效模型并报告 `stale: true` 和诊断。无需发起查询就会编译。每 5 秒补查一次，查询时
+也会核对文件，覆盖遗漏的文件事件。单次 CLI 命令只按需加载，不保留监听进程。
+`status` 的 `watcher` 字段提供启用状态、目录数、事件数与最近后台编译版本。
+
+库调用可用 `await runtime.startWatching()` / `await runtime.stopWatching()` 管理监听。
+Presentation SDK 仍每 2.5 秒检查更新；这是浏览器接收变化的节奏，与后台编译分开。
+
+## 快速呈现与嵌入
+
+默认只写一个 `*.cepv`：复用 CEP 语法选择 presentation、选择记录并映射字段；
+runtime 自动推导查询投影。`.cep` 保存事实，`.cepv` 保存 ViewModel。
+不需要为每次沟通写 HTML、CSS 或 JavaScript，也没有目录页和导航。
+
+```sh
+cepheus serve --root examples/三国演义 --viewmodel 赤壁之战.cepv
+cepheus serve --root examples/三国演义 --viewmodel 曹操平定河北.cepv
+cepheus serve --root examples/presentation-patterns --viewmodel flow.cepv
+cepheus serve --root examples/presentation-patterns --viewmodel timeline.cepv
+```
+
+[赤壁例子](examples/三国演义/赤壁之战.cepv) 呈现九个事件，
+[河北例子](examples/三国演义/曹操平定河北.cepv) 用紧凑时间线呈现七个关键事件，
+点击展开结果、影响与原文依据。[通用示例](examples/presentation-patterns/README.md)
+使用英文字段的工作流，复用相同 presentation。Flow 使用 Svelte Flow 自动布局，
+Timeline 使用 Flowbite Svelte Timeline；库与样式已经内嵌，呈现不依赖图片或 npm。
+
+Flow 连线可 hover 高亮并预览端点，点击线或标签可选择关系、展开解释与引用。
+标签来自模型中的关系含义；仅用 `referenceFields` 连线时默认不显示字段名，避免重复的
+`next` 等结构性标签。通用工作流示例在 `.cep` 中声明「需要证据」「需要修改」「可以发布」
+等转移含义，由 `.cepv` 的 `edges` 查询连接到视图。
+
+`/present.html?project=.&viewmodel=FILE` 是可直接放入 iframe 的运行时呈现地址。
+默认填满宿主容器，不占用空间显示站点标题或工具栏；查询出错、数据过期或截断时显示提示。
+SDK 每 2.5 秒检查模型和 ViewModel 变化。
+
+Flow 中可以直接拖动节点，释放时将坐标保存到 `.cepv` 的 `layout.positions`，刷新后恢复。
+自定义位置有可点击的小标记，hover 立即提示「清除自定义位置」，点击即可重置该节点。
+也可选中节点后在 popup 查看坐标，并用「重置位置」恢复单个节点。
+「自动排列」清除全部位置覆盖并重新布局。Agent 修改查询与映射时应保留这些用户调整；
+坐标属于呈现状态，不进入 `.cep` 知识模型。格式见 [保存布局](skills/cepheus/references/presentations.md#saved-layout)。
+
+引用自动支持 hover / Tab 聚焦查看 info card，保留当前时间线选择。
+点击固定 tooltip 后才显示关闭按钮，移开仍保留；点击卡片外部、关闭或 Escape 收起。
+出现与收起有轻量 CSS 过渡，并尊重系统的减少动态效果设置。
+项目只需在 `.cepv` 中注册一次类型默认卡片：
+
+```cep
+InfoCard 人物
+  label: 名称
+  summary: 简介
+  details: [阵营经历, 相关回目]
+  links: 参考链接
+```
+
+其他 presentation 自动沿用；runtime 按需查询当前对象的字段。
+完整小说的配置在 [默认卡片.cepv](examples/三国演义/默认卡片.cepv)。
+其中人物与地点各自注册字段映射；地点显示名称、简介、类别、相关回目与原文链接。
+
+```text
+.cep                   模型事实
+.cepv        选择 presentation，查询 runtime，配置字段映射
+presentation / view    可复用布局与交互，由 runtime 提供
+scene JSON             同一 model publication 上求值的 datasets + views
+```
+
+- [默认流程与 ViewModel 格式](skills/cepheus/references/presentations.md)
+- [兼容 JSON 格式的 Schema](skills/cepheus/references/viewmodel.schema.json)
+- [View 字段映射与开发接口](skills/cepheus/references/views.md)
+- [高级 HTML 组合](skills/cepheus/references/html-presentations.md)
+
+需要多视图组合或新交互时仍可编写分散的 HTML 文件，并通过 `--presentation FILE.html`
+打开。例如 [关系星图](examples/三国演义/关系星图.html) 和
+[旧组合示例](examples/三国/overview.presentation.html)。不指定文件时，`/` 保留星图 explorer。
+HTML 与 view JavaScript 是可信项目内容；compiler 不执行它们。组件开发构建见
+[ui/README.md](ui/README.md)。
 
 ## MCP
 
-MCP server 使用 stdio + newline-delimited JSON-RPC，stdout 只输出协议消息，日志走 stderr。
-
-```bash
-dart run bin/cepheus.dart mcp --root examples --project 三国
+```sh
+cepheus mcp --root /absolute/path/to/knowledge
 ```
 
-客户端配置示例：
+服务使用 stdio newline-delimited JSON-RPC，stdout 仅输出协议消息，日志写入 stderr。
+可用于支持 stdio MCP 的 agentic harness，例如配置：
 
 ```json
 {
   "mcpServers": {
     "cepheus": {
-      "command": "dart",
-      "args": [
-        "run",
-        "/absolute/path/to/cepheus/bin/cepheus.dart",
-        "mcp",
-        "--root",
-        "/absolute/path/to/cepheus/examples",
-        "--project",
-        "三国"
-      ]
+      "command": "cepheus",
+      "args": ["mcp", "--root", "/absolute/path/to/knowledge"]
     }
   }
 }
 ```
 
-暴露的工具：
+也可将 command 换为编译后的绝对路径；不在 PATH 的 launcher 需要提供绝对路径。
+外层注册格式取决于 harness。
 
 | Tool | 作用 |
 | --- | --- |
-| `cepheus_status` | revision、记录数、诊断 |
-| `cepheus_describe` | types / properties / schema |
+| `cepheus_status` | revision、记录数、编译状态与诊断 |
+| `cepheus_describe` | types / properties / observed schema |
 | `cepheus_query` | objects / relations / groups 查询 |
-| `cepheus_get` | 按 ID 读取对象或关系 |
+| `cepheus_get` | 按 ID 或 source/target 读取，支持来源 |
 | `cepheus_neighbors` | 有向关系与群体成员邻域 |
+| `cepheus_scene` | 求值 presentation spec，不执行网页代码 |
+| `cepheus_guide` | 给 Agent 的模型、查询、信息呈现与 view authoring context |
+| `cepheus_update` | 预览或写回定义属性，检查来源 hash 并发布增量模型 |
 
-所有工具都可以传 `project`，但只能访问 `--root` 以内的目录。
+MCP 工具的文本结果同样默认 CEP，可传 `format:"json"` 选择 JSON。参数可使用结构化
+JSON，或用一个 `input` 字符串传入完整 CEP/JSON 请求，runtime 自动识别格式。MCP 外层
+仍使用 JSON-RPC。
 
-## Presentation web 服务
+## Agent skill
 
-```bash
-dart run bin/cepheus.dart serve --root examples --project 三国 --port 8787
-# http://127.0.0.1:8787/
+[skills/cepheus/SKILL.md](skills/cepheus/SKILL.md) 是与特定 harness 无关的 skill 包。
+它以快速沟通、交换信息和对齐为目标，默认指导 Agent 理解极简 CEP、查询 runtime、
+选择已有 presentation，只写一个 ViewModel。也包含模型编辑、查询与错误恢复说明。
+
+```sh
+cepheus skill --output /path/to/harness/skills/cepheus
+cepheus guide --topic presentations
 ```
 
-首版 `web/` 是一个零依赖的 3D 投影星图壳：节点光晕、直线关系、拖拽旋转、滚轮缩放、hover 卡片、点击聚焦直接邻居、顶部搜索、自动旋转开关。它直接消费 runtime 的 graph API，不把模型数据复制进前端。
+将完整 skill 文件夹放到 harness 的 skill 目录即可。没有 skill discovery 的 harness
+可以将 `SKILL.md` 作为指令，或通过 CLI/MCP guide 取得相同 context。导出不会静默覆盖
+修改过的文件；显式 `--force` 才会覆盖。属性编辑可直接调用 CLI/MCP update；新增定义
+与批量源文件编写继续使用 harness 的文件工具。
 
-HTTP API：
+## HTTP API
 
-| Route | 说明 |
+地点卡片可注册 `map` 字段映射，自动显示紧凑地图；也可用 `presentation: map`
+和 `places` selector 单独呈现。地图支持 OpenFreeMap 标准、浅色、彩色、深色和
+3D 建筑视角，无需 API key；在线地图失败时回退到内置离线简图。
+坐标、定位说明和来源保留在模型中。参见 [地图配置](skills/cepheus/references/views.md#map)
+与 [三国地点示例](examples/三国演义/地点.cepv)。
+地点卡片缺少坐标时，会在显示文字后异步搜索城市名称并缓存结果；同名歧义会提示补充地区。
+默认使用 Photon，设置 `CEPHEUS_GEOCODER_URL=off` 可关闭，或配置自己的兼容服务。
+`examples/map-styles/map.cepv` 使用帝国大厦演示视图切换和现代 3D 建筑；
+地点卡片用 `map.style` 设置默认样式，独立地图用 `options.mapStyle`。
+
+| Route | 作用 |
 | --- | --- |
+| `GET /browser.html?project=.` | 条目、来源和字段结构，支持系统/浅色/深色与中英文 |
+| `GET /api/browser?mode=items` | 分页条目；`mode=schema` 为字段统计，`mode=record&id=刘备` 为条目详情 |
 | `GET /api/health` | 服务健康状态 |
-| `GET /api/status` | 编译状态与 revision |
-| `GET /api/schema?section=schema&type=人物` | 字段覆盖率 |
-| `GET /api/graph` | 节点 + 有向边 + revision |
-| `POST /api/query` | 直接执行 model_query，body 为 query object |
+| `GET /api/status` | 编译状态 |
+| `GET /api/schema?section=schema&type=人物` | observed schema |
+| `GET /api/graph` | 有向边、对象、独立群体、revision 和截断状态 |
+| `POST /api/query` | body 为 query object |
+| `POST /api/layout` | 按文件 revision 保存或清除 `.cepv` 节点位置 |
+| `GET /api/scene?presentation=overview.presentation.html` | 一致 revision 的 scene |
+| `GET /api/info?id=黄忠` | 按类型默认 view 读取引用对象的 info card scene |
+| `GET /api/location?id=新野` | 缺坐标时按名称查找，返回带来源的派生位置 scene |
 
-未来 presentation 仍沿用 Crux2 已确认的分层：
+以上项目接口支持 `project` query parameter。Project HTML/JS/CSS/媒体通过 `/p/` 下的
+项目 URL 提供；SDK 位于 `/cepheus/client.js`。默认只监听 `127.0.0.1`，可使用
+`--address` 和 `--port` 配置；本地服务没有远程认证层。
 
-```text
-Spec (ViewModel)  ->  Scene (VM 求值结果)  ->  Renderer (View)
-```
-
-View 不查数据；VM 只写差异；Scene 与 Spec 共用同一 revision。`web/` 可以被替换为正式 Three.js / Svelte renderer，而不改 runtime、CLI 或 MCP。
-
-## 目录
-
-```text
-bin/cepheus.dart           CLI 入口
-lib/src/core/              Cepheus parser / store / query / runtime
-lib/src/project_host.dart  项目根目录授权与 runtime 缓存
-lib/src/cli.dart           status / query / describe / neighbors / serve / mcp
-lib/src/mcp_server.dart    MCP stdio server
-lib/src/presentation_server.dart  HTTP API + 静态网页
-web/                       内置 presentation shell
-examples/三国/             可编译示例
-tool/smoke.dart            无测试框架的端到端冒烟检查
-```
+模型浏览器的条目与结构切换位于列表标题旁，类型、来源和搜索控制查询范围。
+表格滚动时分批加载；选择类型后，自动显示非空覆盖率最高的 4 个字段及逐条值，
+列名旁显示覆盖率。长值仅做预览，点击条目查看完整内容。
+在“结构”中勾选字段，拖动或用上下箭头调整列顺序；点击条目表的列名切换升序、
+降序和默认顺序。字段、列顺序与数据排序按项目和类型保存在浏览器 `localStorage`，
+多个标签页同步，可用“恢复默认”清除当前类型的设置。
+视图设置使用独立的版本化存储键，旧标签页不会覆盖新关联规则；旧字段选择会自动迁移。
+选择类型后，在“结构”中点“＋ 关联字段”，可按其他类型的引用字段反查当前对象。
+例如“阵营”关联“人物”的“阵营经历”。规则只保存在 `localStorage`；runtime 计算
+人物列表或人数，支持按人数排序、点击人数查看匹配条目，不修改 `.cep`。
+字段详情显示数值的平均值、中位数和范围，或常见值及频次；全部唯一时显示示例值。
+统计由 runtime 从完整筛选范围计算，复用 CLI/MCP 的 `describe --section schema`。
+保存 `.cep` 后，浏览器会随 runtime 发布自动刷新；主题和语言偏好保存在当前浏览器。
 
 ## 验证
 
-```bash
+```sh
 dart analyze
 dart run tool/smoke.dart
+dart run tool/verify.dart
+dart run tool/verify_browser.dart
+dart run tool/verify_browser_relations.dart
+dart run tool/verify_wire.dart
+dart run tool/verify_update.dart
+dart run tool/verify_watch.dart
+dart run tool/verify_layout.dart
+dart run tool/verify_star_map.dart
+dart run tool/verify_presentations.dart
+dart run tool/build.dart
+dart run tool/verify.dart dist/cepheus.exe
 ```
 
-## 当前边界
+verify 使用隔离临时项目检查项目范围、HTML spec、跨 dataset revision 一致性、
+失败保留与修复、CLI 退出码、常驻 MCP 分页、HTTP、内嵌资源和 skill 导出。
+在 Windows Edge 上检查旧标签页与新关联设置的兼容、迁移和恢复：
 
-- 这是独立项目的首个可运行版本，尚未把 Crux2 的正式 `ConstellationView` Svelte renderer 迁入。
-- web shell 的布局是确定性的轻量 3D 投影，不是大规模图布局算法；正式 view 迁移后再替换。
-- 核心代码目前直接复制自 Crux2，后续可以把 `lib/src/core` 发布成 package，让 Crux2 反过来依赖 Cepheus。
+```sh
+npm install --prefix .dart_tool/browser-check --no-package-lock playwright
+node tool/verify_browser_storage.mjs
+```
+
+自定义 view 还需要浏览器检查。内置 views 是轻量实现，不是大规模图布局引擎；scene
+每 dataset 最大 200 条，整体最大 1 MiB，不是持久化历史快照。Exporter 当前只预留接口。
