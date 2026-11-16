@@ -196,11 +196,19 @@ html,body{margin:0;min-width:280px}
 #cepheus-browser-design .mb-save-notice{color:var(--mb-muted);font-size:10px;overflow-wrap:anywhere}
 #cepheus-browser-design .mb-edit-field{margin-left:auto;opacity:.7}
 #cepheus-browser-design .mb-edit-field:hover{opacity:1;text-decoration:underline}
-#cepheus-browser-design .mb-field-dialog{width:min(440px,calc(100vw - 32px));animation:mb-field-enter .15s ease-out}
-#cepheus-browser-design .mb-field-dialog h3{margin-bottom:4px}
-#cepheus-browser-design .mb-field-dialog textarea{width:100%;resize:vertical;min-height:64px;border:1px solid var(--mb-line);border-radius:5px;background:var(--mb-code);color:var(--mb-ink);padding:9px;font:12px/1.65 'Segoe UI','Microsoft YaHei',system-ui,sans-serif;tab-size:2}
-#cepheus-browser-design .mb-field-dialog input[readonly]{color:var(--mb-muted);background:var(--mb-code)}
+#cepheus-browser-design .mb-field-form{display:flex;flex-direction:column;gap:7px;margin-top:5px;animation:mb-field-enter .12s ease-out}
+#cepheus-browser-design .mb-field-form input,#cepheus-browser-design .mb-field-form textarea,#cepheus-browser-design .mb-field-form select{width:100%;min-width:0;border:1px solid var(--mb-line);border-radius:4px;background:var(--mb-code);color:var(--mb-ink);padding:6px 7px;font:12px/1.6 'Segoe UI','Microsoft YaHei',system-ui,sans-serif}
+#cepheus-browser-design .mb-field-form textarea{resize:vertical;tab-size:2}
+#cepheus-browser-design .mb-field-form [name="source"]{font-size:10px}
+#cepheus-browser-design .mb-field-controls{display:flex;align-items:center;gap:12px}
+#cepheus-browser-design .mb-field-controls select{width:auto;max-width:112px;margin-right:auto;font-size:10px;padding:3px 5px}
+#cepheus-browser-design .mb-field-controls button{font-size:11px}
+#cepheus-browser-design .mb-field-controls button[type="submit"]{font-weight:600}
+#cepheus-browser-design .mb-field-form .mb-stat-note{font-size:10px;margin:0}
+#cepheus-browser-design .mb-new-field{padding:0 0 12px;border-bottom:1px solid var(--mb-line)}
+#cepheus-browser-design .mb-editable-value{cursor:text;border-radius:3px}
+#cepheus-browser-design .mb-editable-value:hover{background:var(--mb-code)}
 #cepheus-browser-design .mb-edit-error{font-size:12px;overflow-wrap:anywhere}
 @keyframes mb-field-enter{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
-@media(pointer:coarse){#cepheus-browser-design .mb-field-dialog textarea{font-size:16px}}
+@media(pointer:coarse){#cepheus-browser-design .mb-field-form input,#cepheus-browser-design .mb-field-form textarea,#cepheus-browser-design .mb-field-form select{font-size:16px}}
 @media(pointer:coarse){#cepheus-browser-design .mb-relation-dialog input,#cepheus-browser-design .mb-relation-dialog select{font-size:16px}}

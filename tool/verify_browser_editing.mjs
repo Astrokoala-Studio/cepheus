@@ -20,21 +20,31 @@ try {
  const page=await context.newPage();page.setDefaultTimeout(15000);
  const errors=[];page.on('pageerror',error=>errors.push(error.message));
  const idle=()=>page.waitForSelector('.model-browser[aria-busy="false"] .mb-table');
- const dialog=page.locator('.mb-field-dialog');
+ const editor=page.locator('[data-field-form]');
  const field=()=>page.getByLabel('字段名称',{exact:true});
  const value=()=>page.getByLabel('值',{exact:true});
  const type=()=>page.getByLabel('值类型',{exact:true});
- async function edit(name){await page.getByRole('button',{name:'修改字段：'+name,exact:true}).click();await dialog.waitFor();}
- async function save(){await dialog.getByRole('button',{name:'保存',exact:true}).click();await page.waitForFunction(()=>!document.querySelector('.mb-field-dialog')||!!document.querySelector('.mb-field-dialog [role="alert"]'));assert.equal(await dialog.getByRole('alert').count(),0,await dialog.getByRole('alert').allTextContents());await idle();}
+ async function edit(name){await page.getByRole('button',{name:'修改字段：'+name,exact:true}).click();await editor.waitFor();assert.equal(await page.getByRole('dialog').count(),0,'Editing happens inside the property row without a popup');assert.equal(await page.locator('.mb-property [data-field-form]').count(),1);}
+ async function save(){await editor.getByRole('button',{name:'保存',exact:true}).click();await page.waitForFunction(()=>!document.querySelector('[data-field-form]')||!!document.querySelector('[data-field-form] [role="alert"]'));assert.equal(await editor.getByRole('alert').count(),0,await editor.getByRole('alert').allTextContents());await idle();}
  async function record(id='A'){return (await (await fetch(base+'api/browser?'+new URLSearchParams({mode:'record',id}))).json()).result.record;}
  async function add(name,kind,text){await page.getByRole('button',{name:'＋ 字段',exact:true}).click();await field().fill(name);await type().selectOption(kind);if(kind!=='null')await value().fill(text);await page.getByLabel('写入来源',{exact:true}).selectOption({label:'extra.cep:1'});await save();}
  await page.goto(base+'browser.html?type=Item');await idle();
- await edit('name');await value().fill('新的名称\n第二行');await save();
+ await page.locator('[data-field-row="name"] .mb-property-value').click();await editor.waitFor();
+ assert.equal(await value().evaluate(node=>node.tagName),'INPUT','Short values become inputs in place');
+ assert.equal(await page.getByRole('dialog').count(),0);
+ await value().fill('新的名称');await value().press('End');await value().press('Shift+Enter');
+ assert.equal(await value().evaluate(node=>node.tagName),'TEXTAREA','Shift+Enter expands text for multiline editing');
+ await value().fill('新的名称\n第二行');await value().press('Control+Enter');await editor.waitFor({state:'hidden'});await idle();
  assert.equal((await record()).props.name,'新的名称\n第二行');
- await edit('score');await type().selectOption('number');await value().fill('42.5');await save();
+ await edit('score');await type().selectOption('number');await value().fill('42.5');await value().press('Enter');await editor.waitFor({state:'hidden'});await idle();
  assert.equal((await record()).props.score,42.5);
+ await edit('score');await value().fill('123');await value().press('Escape');
+ assert.equal(await editor.count(),0);assert.equal((await record()).props.score,42.5,'Escape cancels without writing');
+ await edit('score');await value().fill('123');await page.locator('tr[data-key="entity:B"] button.mb-row-title').click();await idle();
+ assert.equal(await editor.count(),0);assert.equal((await record()).props.score,42.5,'Selecting another record discards the draft');
+ await page.locator('tr[data-key="entity:A"] button.mb-row-title').click();await idle();
  await edit('active');await value().selectOption('false');await save();assert.equal((await record()).props.active,false);
- await edit('friend');await value().fill('@Missing');await dialog.getByRole('button',{name:'保存',exact:true}).click();await dialog.getByRole('alert').waitFor();
+ await edit('friend');await value().fill('@Missing');await editor.getByRole('button',{name:'保存',exact:true}).click();await editor.getByRole('alert').waitFor();
  assert.deepEqual((await record()).props.friend,{$ref:'B'},'Invalid references leave the model unchanged');
  assert.equal(await value().inputValue(),'@Missing','Failed edits retain the draft');
  await value().fill('@A');await save();assert.deepEqual((await record()).props.friend,{$ref:'A'});
@@ -52,10 +62,10 @@ try {
  assert.equal(await page.getByRole('button',{name:'修改字段：literal',exact:true}).count(),1,'Saved fields survive reload');
  await edit('score');await value().fill('99');
  await writeFile(facts,(await readFile(facts,'utf8')).replace('42.5','43.5'));
- await dialog.getByRole('button',{name:'保存',exact:true}).click();await dialog.getByRole('alert').waitFor();
- assert.match(await dialog.getByRole('alert').innerText(),/源文件已变化/);
+ await editor.getByRole('button',{name:'保存',exact:true}).click();await editor.getByRole('alert').waitFor();
+ assert.match(await editor.getByRole('alert').innerText(),/源文件已变化/);
  assert.equal((await record()).props.score,43.5,'Stale source hashes never overwrite a newer edit');
- await dialog.getByRole('button',{name:'取消',exact:true}).click();await page.reload();await idle();
+ await editor.getByRole('button',{name:'取消',exact:true}).click();await page.reload();await idle();
  await edit('score');await value().fill('44.5');await save();
  const bytes=await readFile(facts);assert.equal(bytes.subarray(0,3).toString('hex'),'efbbbf');assert.match(bytes.toString('utf8'),/^\ufeff# Keep this comment\r\n/);
  assert.ok(!/(?<!\r)\n/.test(bytes.toString('utf8')),'Editing preserves uniform CRLF');
@@ -74,7 +84,7 @@ try {
  const oversized=await fetch(base+'api/update',{method:'POST',headers:{'Content-Type':'text/cep'},body:'x'.repeat(65537)});assert.equal(oversized.status,413);
  assert.equal(await readFile(facts,'utf8'),baseline,'Rejected HTTP writes do not touch facts');
  assert.deepEqual(errors,[]);
- console.log('Browser editing: OK (new fields, all value types, source ownership, nested/literal maps, schema refresh, persistence, stale writes, BOM/CRLF, edges, groups, origin and project scope)');
+ console.log('Browser editing: OK (inline input, direct value click, multiline, keyboard save/cancel, record switching, new fields, typed values, sources, persistence, stale writes, BOM/CRLF, edges, groups and HTTP scope)');
 } finally {
  await browser?.close();server.kill();
  await new Promise(resolve=>server.exitCode!=null?resolve():server.once('exit',resolve));
