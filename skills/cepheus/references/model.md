@@ -11,6 +11,12 @@ Presentation ViewModels use the same syntax in `.cepv` files, beginning with
 
 ## Discovery and .cepignore
 
+When the selected project contains a `cepheus/` directory, automatic discovery
+is limited to that subtree. Keep facts and default InfoCard registrations there.
+Root `.cepignore` rules still apply. Projects without it retain recursive
+project-wide discovery. Explicit ViewModel paths remain relative to the project
+root, for example `--viewmodel cepheus/answer.cepv`.
+
 Place UTF-8 `.cepignore` files in the selected project root or its subdirectories.
 Patterns use gitignore syntax: comments (`#`), `*`, `?`, character classes,
 `**`, trailing `/` for directories, leading `/` to anchor at that ignore file,

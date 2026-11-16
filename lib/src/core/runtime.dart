@@ -4,6 +4,7 @@ import 'dart:isolate';
 import 'package:crypto/crypto.dart';
 import 'package:path/path.dart' as p;
 import 'parser.dart';
+import 'discovery.dart';
 import 'query.dart';
 import 'store.dart';
 import 'ignore.dart';
@@ -115,6 +116,11 @@ class ModelRuntime {
           final absolute = p.absolute(path), project = p.absolute(root);
           if (!p.equals(project, absolute) && !p.isWithin(project, absolute))
             return false;
+          if (p.equals(absolute, p.join(project, '.cepignore'))) return true;
+          final knowledge = p.join(project, 'cepheus');
+          if (Directory(knowledge).existsSync() &&
+              !p.equals(absolute, knowledge) &&
+              !p.isWithin(knowledge, absolute)) return false;
           if (p.basename(path) == '.cepignore') return true;
           final isDirectory = event.isDirectory ||
               _watchers.containsKey(path) ||
@@ -145,14 +151,25 @@ class ModelRuntime {
 
   Json refresh() {
     final changes = <String, String?>{}, errors = <Json>[];
-    final seen = <String>{},
-        queue = <(Directory, List<CepIgnoreRule>)>[(Directory(root), const [])];
+    final seen = <String>{}, queue = <(Directory, List<CepIgnoreRule>)>[];
     final ignore = CepIgnore(root);
     final directories = <String>{};
     final watch = Stopwatch()..start();
     var entries = 0, files = 0, bytes = 0, complete = true;
     try {
       final physicalRoot = Directory(root).resolveSymbolicLinksSync();
+      final project = Directory(root), source = knowledgeDirectory(project);
+      if (p.equals(source.path, root)) {
+        queue.add((project, const []));
+      } else {
+        final rules = ignore.load(project);
+        directories.add(root);
+        _watchDirectory(project);
+        if (_watching) _watchRules[root] = rules;
+        if (!ignore.excludes(source, rules, directory: true)) {
+          queue.add((source, rules));
+        }
+      }
       while (queue.isNotEmpty) {
         final (directory, inheritedRules) = queue.removeLast();
         // Resolve again before listing: nested links are never followed.

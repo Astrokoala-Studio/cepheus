@@ -5,6 +5,11 @@ relevant minimal `.cep`, query the runtime, choose an existing presentation, and
 write one `.cepv` ViewModel. The runtime supplies compact embedded HTML.
 There is no catalog, registration, navigation or per-task frontend code.
 
+The ViewModel is executable: it selects runtime data, maps fields to a reusable
+renderer and carries presentation settings and saved layout. `validate
+--viewmodel FILE.cepv` evaluates the same queries and bindings as `scene` and
+`serve`. Type defaults use separate `.cepv` files containing `InfoCard TYPE`.
+
 ## Choose a presentation
 
 | Reader's task | Presentation | Dataset |

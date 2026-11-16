@@ -32,6 +32,7 @@ Future<void> main() async {
     }
   }
   for (final arguments in [
+    ['run', 'tool/sync_version.dart', '--check'],
     ['run', 'tool/bundle.dart'],
     [
       'compile',

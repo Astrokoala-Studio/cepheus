@@ -5,6 +5,7 @@ import 'package:crypto/crypto.dart';
 import 'package:path/path.dart' as p;
 
 import 'core/parser.dart';
+import 'core/discovery.dart';
 import 'core/query.dart';
 import 'core/unicode.dart';
 import 'core/ignore.dart';
@@ -246,8 +247,16 @@ class InfoCardService {
 
   Map<String, Json> _registrations(Directory project) {
     final result = <String, Json>{},
-        queue = <(Directory, List<CepIgnoreRule>)>[(project, const [])];
+        queue = <(Directory, List<CepIgnoreRule>)>[];
     final ignore = CepIgnore(project.path);
+    final source = knowledgeDirectory(project);
+    if (p.equals(source.path, project.path)) {
+      queue.add((project, const []));
+    } else {
+      final rules = ignore.load(project);
+      if (!ignore.excludes(source, rules, directory: true))
+        queue.add((source, rules));
+    }
     final watch = Stopwatch()..start();
     var entries = 0, bytes = 0;
     while (queue.isNotEmpty) {

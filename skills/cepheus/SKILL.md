@@ -34,7 +34,9 @@ presentation only when a real information structure is missing.
 
 Keep facts in `.cep`; `.cepv` holds query selection, field mappings, presentation
 configuration and saved presentation state. Reusable presentations implement
-layout/interaction. Flow dragging saves `layout.positions` by stable node ID;
+layout/interaction. A `.cepv` is an executable ViewModel connecting runtime data
+to the chosen renderer. Validation uses the same query and binding evaluation
+as presentation rendering. Flow dragging saves `layout.positions` by stable node ID;
 preserve this section when changing queries or bindings. Reset one position or
 use Auto-arrange to clear overrides only when rearrangement is intended.
 See [saved layout](references/presentations.md#saved-layout).
@@ -75,6 +77,12 @@ Prefer connected `cepheus_*` MCP tools. Otherwise use `cepheus`, or
 `dart run /path/to/cepheus/bin/cepheus.dart` in a source checkout. Pass
 `--root /path/to/project`; `--project` selects a subdirectory of an authorized
 root. Do not assume the current directory contains the executable or model.
+Use `cepheus init --root /path/to/project` to create starter facts and this
+complete skill. `cepheus upgrade --root /path/to/project` refreshes the project
+skill and references, preserving facts, ViewModels and saved positions.
+If `cepheus/` exists, facts and automatic type defaults are discovered only
+there; ViewModel paths remain relative to the project root. Other layouts
+continue to use project-wide discovery.
 For a broad root, use `.cepignore` with gitignore patterns to exclude examples,
 archives or unrelated models from discovery. Rules also apply to default info
 cards. An explicitly selected project starts its own ignore scope; ancestor

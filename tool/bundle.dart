@@ -26,7 +26,10 @@ Future<void> main() async {
           .join('/');
       // JSON string escaping is also Dart escaping, except for interpolation.
       String quote(String value) => jsonEncode(value).replaceAll(r'$', r'\$');
-      output.writeln('  ${quote(name)}: ${quote(await file.readAsString())},');
+      // Git may convert checkout newlines on Windows. Ship identical text on
+      // every platform, as the component asset manifest does.
+      final text = (await file.readAsString()).replaceAll('\r\n', '\n');
+      output.writeln('  ${quote(name)}: ${quote(text)},');
     }
     output.writeln('};');
   }

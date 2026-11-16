@@ -54,6 +54,22 @@ dart run tool/build.dart
 
 ## CLI
 
+初始化项目、更新项目里的 Agent 说明：
+
+```sh
+cepheus init --root /path/to/project
+cepheus upgrade --root /path/to/project
+```
+
+`init` 创建 `.cepignore`、`cepheus/示例.cep` 和完整 skill 包，已有文件默认保留，
+`--force` 可重写。skill 跟随项目约定放在 `.agents/skills/cepheus/` 或
+`agents/skills/cepheus/`。`upgrade` 更新该目录中的 skill 与全部参考文档，保留
+`.cep`、`.cepv`、节点位置和 `.cepignore`。
+
+存在 `cepheus/` 目录时，事实与默认卡片仅从这个目录发现；其余项目文件不参与扫描。
+项目根 `.cepignore` 和知识目录内的规则仍然生效；没有该目录时按原布局递归发现。
+显式 ViewModel 路径相对项目根，例如 `--viewmodel cepheus/回答.cepv`。
+
 ```sh
 cepheus status --root examples/三国
 cepheus query --root examples/三国 --query @query.json
@@ -118,6 +134,11 @@ Update ModelRuntime
 Presentation SDK 仍每 2.5 秒检查更新；这是浏览器接收变化的节奏，与后台编译分开。
 
 ## 快速呈现与嵌入
+
+`.cepv` 是可执行的 ViewModel：选择已有 presentation、查询 runtime、映射展示字段，
+并保存节点位置等呈现状态。它连接模型与通用 renderer；事实保存在 `.cep`。
+类型默认卡片使用独立 `.cepv` 中的 `InfoCard TYPE` 注册。校验与 scene 求值复用
+同一份实现；`validate --viewmodel 文件.cepv` 会执行查询和绑定。
 
 默认只写一个 `*.cepv`：复用 CEP 语法选择 presentation、选择记录并映射字段；
 runtime 自动推导查询投影。`.cep` 保存事实，`.cepv` 保存 ViewModel。
@@ -286,9 +307,13 @@ cepheus guide --topic presentations
 
 ## 验证
 
+版本号以 `pubspec.yaml` 为准。修改后运行 `dart run tool/sync_version.dart`；
+构建和 smoke 会检查版本及内嵌资源是否同步。
+
 ```sh
 dart analyze
 dart run tool/smoke.dart
+dart run tool/verify_init.dart
 dart run tool/verify.dart
 dart run tool/verify_browser.dart
 dart run tool/verify_browser_relations.dart

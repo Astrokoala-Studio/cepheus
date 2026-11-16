@@ -6,6 +6,7 @@ import 'package:path/path.dart' as p;
 
 import 'bundled_assets.dart';
 import 'core/parser.dart';
+import 'init.dart';
 import 'mcp_server.dart';
 import 'presentation.dart';
 import 'presentation_server.dart';
@@ -19,6 +20,8 @@ const _usage = '''
 Cepheus — a programming language for knowledge
 
 Usage: cepheus COMMAND [OPTIONS]
+  init            Create knowledge directory and portable project skill
+  upgrade         Update the complete project skill; preserve facts and ViewModels
   status          Compilation status and diagnostics
   validate        Check model, optionally --viewmodel FILE
   query           --query CEP|JSON|@FILE [--limit N] [--cursor TOKEN]
@@ -139,6 +142,8 @@ Future<void> runCli(List<String> args) async {
   }
   final command = args.first, flags = parseFlags(args.skip(1).toList());
   const commandFlags = <String, List<String>>{
+    'init': ['force'],
+    'upgrade': [],
     'status': ['limit', 'cursor'],
     'validate': ['presentation', 'viewmodel'],
     'query': [
@@ -201,6 +206,15 @@ Future<void> runCli(List<String> args) async {
     return;
   }
   final root = Directory(flags['root'] ?? Directory.current.path);
+  if (command == 'init' || command == 'upgrade') {
+    printJson(
+        command == 'init'
+            ? runInit(root,
+                project: flags['project'], force: flags['force'] == 'true')
+            : runUpgrade(root, project: flags['project']),
+        compact: compact);
+    return;
+  }
   if (!root.existsSync()) throw CliFailure('Root does not exist: ${root.path}');
   final host = ProjectHost(root, defaultProject: flags['project']);
   final project = flags['project'];
