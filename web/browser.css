@@ -202,6 +202,7 @@ html,body{margin:0;min-width:280px}
 #cepheus-browser-design .mb-field-form [name="source"]{font-size:10px}
 #cepheus-browser-design .mb-field-controls{display:flex;align-items:center;gap:12px}
 #cepheus-browser-design .mb-field-controls select{width:auto;max-width:112px;margin-right:auto;font-size:10px;padding:3px 5px}
+#cepheus-browser-design .mb-field-type{margin-right:auto;font-size:10px;color:var(--mb-muted)}
 #cepheus-browser-design .mb-field-controls button{font-size:11px}
 #cepheus-browser-design .mb-field-controls button[type="submit"]{font-weight:600}
 #cepheus-browser-design .mb-field-form .mb-stat-note{font-size:10px;margin:0}

@@ -40,6 +40,8 @@ export function fieldUpdate(record, source, field, type, value) {
   else if (type === 'null') encoded = 'null';
   else {
     const text = value.trim();
+    if (type === 'list' && text && !text.startsWith('[') && !/^-(?:\s|$)/.test(text)) throw new Error('INVALID_LIST');
+    if (type === 'map' && (text.startsWith('[') || /^-(?:\s|$)/.test(text))) throw new Error('INVALID_MAP');
     if (type === 'list' && text.startsWith('[') || type === 'map' && text === '{}') encoded = text;
     else encoded = '\n'+text.split('\n').map(line => '      '+line).join('\n');
     if (!text) throw new Error('EMPTY_VALUE');

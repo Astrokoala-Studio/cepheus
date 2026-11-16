@@ -24,7 +24,7 @@ try {
  const field=()=>page.getByLabel('字段名称',{exact:true});
  const value=()=>page.getByLabel('值',{exact:true});
  const type=()=>page.getByLabel('值类型',{exact:true});
- async function edit(name){await page.getByRole('button',{name:'修改字段：'+name,exact:true}).click();await editor.waitFor();assert.equal(await page.getByRole('dialog').count(),0,'Editing happens inside the property row without a popup');assert.equal(await page.locator('.mb-property [data-field-form]').count(),1);}
+ async function edit(name){await page.getByRole('button',{name:'修改字段：'+name,exact:true}).click();await editor.waitFor();assert.equal(await page.getByRole('dialog').count(),0,'Editing happens inside the property row without a popup');assert.equal(await page.locator('.mb-property [data-field-form]').count(),1);assert.equal(await type().count(),0,'Existing fields have no type switch');}
  async function save(){await editor.getByRole('button',{name:'保存',exact:true}).click();await page.waitForFunction(()=>!document.querySelector('[data-field-form]')||!!document.querySelector('[data-field-form] [role="alert"]'));assert.equal(await editor.getByRole('alert').count(),0,await editor.getByRole('alert').allTextContents());await idle();}
  async function record(id='A'){return (await (await fetch(base+'api/browser?'+new URLSearchParams({mode:'record',id}))).json()).result.record;}
  async function add(name,kind,text){await page.getByRole('button',{name:'＋ 字段',exact:true}).click();await field().fill(name);await type().selectOption(kind);if(kind!=='null')await value().fill(text);await page.getByLabel('写入来源',{exact:true}).selectOption({label:'extra.cep:1'});await save();}
@@ -36,7 +36,9 @@ try {
  assert.equal(await value().evaluate(node=>node.tagName),'TEXTAREA','Shift+Enter expands text for multiline editing');
  await value().fill('新的名称\n第二行');await value().press('Control+Enter');await editor.waitFor({state:'hidden'});await idle();
  assert.equal((await record()).props.name,'新的名称\n第二行');
- await edit('score');await type().selectOption('number');await value().fill('42.5');await value().press('Enter');await editor.waitFor({state:'hidden'});await idle();
+ await edit('score');await value().fill('not a number');await editor.getByRole('button',{name:'保存',exact:true}).click();await editor.getByRole('alert').waitFor();
+ assert.equal((await record()).props.score,1,'Invalid numeric input cannot change the field into text');
+ await value().fill('42.5');await value().press('Enter');await editor.waitFor({state:'hidden'});await idle();
  assert.equal((await record()).props.score,42.5);
  await edit('score');await value().fill('123');await value().press('Escape');
  assert.equal(await editor.count(),0);assert.equal((await record()).props.score,42.5,'Escape cancels without writing');
@@ -48,15 +50,21 @@ try {
  assert.deepEqual((await record()).props.friend,{$ref:'B'},'Invalid references leave the model unchanged');
  assert.equal(await value().inputValue(),'@Missing','Failed edits retain the draft');
  await value().fill('@A');await save();assert.deepEqual((await record()).props.friend,{$ref:'A'});
- await edit('tags');await value().fill('[changed, @B, false, 0]');await save();
+ await edit('tags');await value().fill('other: map');await editor.getByRole('button',{name:'保存',exact:true}).click();await editor.getByRole('alert').waitFor();
+ assert.deepEqual((await record()).props.tags,['old',{$ref:'B'}],'A list edit cannot become a mapping');
+ await value().fill('[changed, @B, false, 0]');await save();
  assert.deepEqual((await record()).props.tags,['changed',{$ref:'B'},false,0]);
- const beforeMap=await readFile(facts,'utf8');await edit('settings');await save();
+ const beforeMap=await readFile(facts,'utf8');await edit('settings');const mapText=await value().inputValue();
+ await value().fill('- list item');await editor.getByRole('button',{name:'保存',exact:true}).click();await editor.getByRole('alert').waitFor();
+ assert.equal(await readFile(facts,'utf8'),beforeMap,'A mapping edit cannot become a list');
+ await value().fill(mapText);await save();
  assert.equal(await readFile(facts,'utf8'),beforeMap,'Opening and saving a nested map without edits preserves the exact source');
  await add('literal','map','"$ref": ordinary\nnested:\n  peers: [@B, 0]');
  assert.deepEqual((await record()).props.literal,{$map:{$ref:'ordinary',nested:{$map:{peers:[{$ref:'B'},0]}}}});
  assert.match(await readFile(extra,'utf8'),/literal:/,'New fields are written to the selected definition');
  await add('empty','null','');assert.equal((await record()).props.empty,null);
  await add('备注','text','保留中文、标点和 @普通文本');assert.equal((await record()).props['备注'],'保留中文、标点和 @普通文本');
+ await edit('备注');await value().fill('42');await save();assert.equal((await record()).props['备注'],'42','Numeric-looking text retains its text type');
  await page.locator('[data-mode="schema"]').click();await idle();assert.equal(await page.getByLabel('在表格中显示：literal',{exact:true}).count(),1);
  await page.locator('[data-mode="items"]').click();await idle();await page.reload();await idle();
  assert.equal(await page.getByRole('button',{name:'修改字段：literal',exact:true}).count(),1,'Saved fields survive reload');

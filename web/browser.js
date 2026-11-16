@@ -184,7 +184,8 @@ function fieldForm() {
   const control = draft.type === 'boolean' ? `<select ${attributes}><option value="true" ${draft.value === 'true' ? 'selected' : ''}>${l('True','是')}</option><option value="false" ${draft.value !== 'true' ? 'selected' : ''}>${l('False','否')}</option></select>` : draft.type === 'null' ? '<span class="mb-shape">null</span>' : multiline ? `<textarea ${attributes} rows="${Math.max(3,Math.min(8,draft.value.split('\n').length+1))}">${esc(draft.value)}</textarea>` : `<input ${attributes} ${draft.type === 'number' ? 'inputmode="decimal"' : ''} value="${esc(draft.value)}">`;
   const hint = draft.type === 'reference' ? l('Enter an existing name, e.g. @Alice','输入已有条目的名称，例如 @刘备') : draft.type === 'list' ? l('CEP list: [one, @Alice] or one “- value” per line','CEP 列表：[文本, @刘备]，或每行写一个「- 值」') : draft.type === 'map' ? l('CEP mapping: one “field: value” per line','CEP 映射：每行写一个「字段: 值」') : '';
   const source = draft.sources[draft.source];
-  return `<form data-field-form class="mb-field-form" aria-label="${draft.editing ? l('Edit field: ','修改字段：')+esc(draft.field) : l('Add field','添加字段')}">${draft.editing ? '' : `<input name="field" data-field-input="field" aria-label="${l('Field name','字段名称')}" placeholder="${l('Field name','字段名称')}" value="${esc(draft.field)}" required maxlength="160" ${disabled}>`}${control}<div class="mb-field-controls"><select name="type" data-field-input="type" aria-label="${l('Value type','值类型')}" ${disabled}>${types.map(([type,title]) => `<option value="${type}" ${draft.type === type ? 'selected' : ''}>${title}</option>`).join('')}</select><button type="submit" class="mb-inline-button" ${draft.saving || !source ? 'disabled' : ''}>${draft.saving ? l('Saving…','保存中…') : l('Save','保存')}</button><button type="button" class="mb-inline-button" data-action="cancel-field" ${disabled}>${l('Cancel','取消')}</button></div>${draft.sources.length > 1 ? `<select name="source" data-field-input="source" aria-label="${l('Save to','写入来源')}" required ${disabled}><option value="">${l('Choose a definition','选择写入来源')}</option>${draft.sources.map((item,index) => `<option value="${index}" ${draft.source === index ? 'selected' : ''}>${esc(item.path)}:${item.line}</option>`).join('')}</select>` : !source ? `<p role="alert">${l('No editable definition found','未找到可编辑的定义')}</p>` : ''}${hint ? `<p class="mb-stat-note">${hint}</p>` : ''}${draft.error ? `<p role="alert" class="mb-edit-error">${esc(draft.error)}</p>` : ''}</form>`;
+  const typeControl = draft.editing ? `<span class="mb-field-type">${esc(types.find(([type]) => type === draft.type)?.[1] ?? '')}</span>` : `<select name="type" data-field-input="type" aria-label="${l('Value type','值类型')}" ${disabled}>${types.map(([type,title]) => `<option value="${type}" ${draft.type === type ? 'selected' : ''}>${title}</option>`).join('')}</select>`;
+  return `<form data-field-form class="mb-field-form" aria-label="${draft.editing ? l('Edit field: ','修改字段：')+esc(draft.field) : l('Add field','添加字段')}">${draft.editing ? '' : `<input name="field" data-field-input="field" aria-label="${l('Field name','字段名称')}" placeholder="${l('Field name','字段名称')}" value="${esc(draft.field)}" required maxlength="160" ${disabled}>`}${control}<div class="mb-field-controls">${typeControl}<button type="submit" class="mb-inline-button" ${draft.saving || !source ? 'disabled' : ''}>${draft.saving ? l('Saving…','保存中…') : l('Save','保存')}</button><button type="button" class="mb-inline-button" data-action="cancel-field" ${disabled}>${l('Cancel','取消')}</button></div>${draft.sources.length > 1 ? `<select name="source" data-field-input="source" aria-label="${l('Save to','写入来源')}" required ${disabled}><option value="">${l('Choose a definition','选择写入来源')}</option>${draft.sources.map((item,index) => `<option value="${index}" ${draft.source === index ? 'selected' : ''}>${esc(item.path)}:${item.line}</option>`).join('')}</select>` : !source ? `<p role="alert">${l('No editable definition found','未找到可编辑的定义')}</p>` : ''}${hint ? `<p class="mb-stat-note">${hint}</p>` : ''}${draft.error ? `<p role="alert" class="mb-edit-error">${esc(draft.error)}</p>` : ''}</form>`;
 }
 async function saveField() {
   const draft = fieldEditor; if (!draft || draft.saving || !draft.sources[draft.source]) return;
@@ -192,7 +193,9 @@ async function saveField() {
     const field = draft.editing ? draft.field : draft.field.trim();
     if (!field) throw new Error(l('Enter a field name','请输入字段名称'));
     if (!draft.editing && (Object.hasOwn(draft.record.props,field) || field === '成员' && draft.record.members)) throw new Error(l('This field already exists; edit its value instead','字段已存在，请修改现有字段'));
-    const input = fieldUpdate(draft.record,draft.sources[draft.source],field,draft.type,draft.value);
+    const originalValue = field === '成员' && draft.record.members ? draft.record.members.map(id => ({$ref:id})) : draft.record.props[field];
+    const type = draft.editing ? valueType(originalValue) : draft.type;
+    const input = fieldUpdate(draft.record,draft.sources[draft.source],field,type,draft.value);
     draft.saving = true; draft.error = ''; render();
     const response = await fetch(`/api/update?${new URLSearchParams({project})}`,{method:'POST',headers:{'Content-Type':'text/cep'},body:input});
     const body = await response.json();
@@ -208,7 +211,7 @@ async function saveField() {
   } catch (reason) {
     if (fieldEditor !== draft) return;
     draft.saving = false;
-    draft.error = reason.message === 'INVALID_NUMBER' ? l('Enter a finite number','请输入有效数字') : reason.message === 'EMPTY_VALUE' ? l('Enter a value','请输入值') : reason.message;
+    draft.error = reason.message === 'INVALID_NUMBER' ? l('Enter a finite number','请输入有效数字') : reason.message === 'INVALID_LIST' ? l('Enter a CEP list','请输入 CEP 列表') : reason.message === 'INVALID_MAP' ? l('Enter a CEP mapping','请输入 CEP 映射') : reason.message === 'EMPTY_VALUE' ? l('Enter a value','请输入值') : reason.message;
     pendingFieldFocus = true; render();
   }
 }
@@ -498,6 +501,7 @@ app.addEventListener('click', event => {
 app.addEventListener('change', event => {
   if (event.target.matches('[data-field-input]') && fieldEditor) {
     const key = event.target.dataset.fieldInput;
+    if (key === 'type' && fieldEditor.editing) return;
     if (key === 'source') fieldEditor.source = event.target.value === '' ? -1 : Number(event.target.value);
     else fieldEditor[key] = event.target.value;
     if (key === 'type') {
@@ -550,7 +554,7 @@ app.addEventListener('drop',event => {
 });
 app.addEventListener('dragend',() => { draggedColumn = null; app.querySelectorAll('.mb-column-drop').forEach(node => node.classList.remove('mb-column-drop')); });
 app.addEventListener('input', event => {
-  if (event.target.matches('[data-field-input]') && fieldEditor) { fieldEditor[event.target.dataset.fieldInput] = event.target.value; return; }
+  if (event.target.matches('[data-field-input]') && fieldEditor) { const key = event.target.dataset.fieldInput; if (key !== 'type' || !fieldEditor.editing) fieldEditor[key] = event.target.value; return; }
   if (event.target.matches('[data-relation-input="name"]') && relationEditor) {relationEditor.name = event.target.value;app.querySelector('[data-relation-form] button[type=submit]').disabled = !validRule(relationEditor) || relationEditor.loading;return;}
   if (!event.target.matches('input[type=search]')) return;
   state.q = event.target.value; state.page = 0; clearTimeout(debounce); debounce = setTimeout(() => { debounce = null; load(); },150);
