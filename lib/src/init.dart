@@ -69,7 +69,7 @@ Directory _projectDirectory(Directory root, String? project) {
 
 Map<String, String> _scaffold(Directory directory) => {
       '.cepignore': _ignoreTemplate,
-      '示例.cep': _starterTemplate,
+      'cepheus/示例.cep': _starterTemplate,
       _skillPath(directory): _skillTemplate,
     };
 
@@ -100,6 +100,7 @@ archive/
 ''';
 
 const _starterTemplate = r'''# Cepheus 示例：改这个文件，或直接删掉。
+# 知识源都放在 cepheus/ 下；项目根目录里的 .cep 不参与编译。
 # 校验：cepheus status --root <项目根> --project <项目名>
 
 人物 张三
@@ -130,9 +131,11 @@ description: 在这个 Cepheus 知识项目里编写、校验和查询 .cep 文�
 
 ## 目录约定
 
-    .cepignore                        编译发现规则
-    *.cep                             知识源文件，任意子目录递归编译
+    .cepignore                        编译发现规则（项目根这一份）
+    cepheus/*.cep                     知识源文件，任意子目录递归编译
     .agents 或 agents 下的 skills/    本技能说明，不属于知识数据
+
+存在 `cepheus/` 目录时 runtime 只编译该目录，发现不会越出这里；放在项目根的 `.cep` 不会被编译，要生效就移进 `cepheus/`。
 
 ## 语法
 

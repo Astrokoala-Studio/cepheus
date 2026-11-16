@@ -1,6 +1,6 @@
 name: cepheus
 description: A programming language for knowledge — Dart runtime, CLI, MCP server, and presentation web service.
-version: 0.2.0
+version: 0.3.0
 publish_to: none
 
 environment:

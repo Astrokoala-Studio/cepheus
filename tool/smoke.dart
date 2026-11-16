@@ -87,6 +87,14 @@ void checkInitScaffold() {
       File(p.join(project.path, '.cepignore')).existsSync(),
       '.cepignore should sit at the project root',
     );
+    check(
+      File(p.join(project.path, 'cepheus', '示例.cep')).existsSync(),
+      'starter source belongs in the cepheus/ knowledge directory',
+    );
+    check(
+      !File(p.join(project.path, '示例.cep')).existsSync(),
+      'init must not drop sources at the project root',
+    );
 
     final host = ProjectHost(project, defaultProject: '');
     final status = host.status(project: '');
@@ -96,8 +104,20 @@ void checkInitScaffold() {
     );
     check((status['sourceCount'] as int) == 1, 'starter should be one source');
 
+    // Sources outside cepheus/ are out of scope: discovery stays inside the
+    // knowledge directory.
+    File(
+      p.join(project.path, '漏网.cep'),
+    ).writeAsStringSync('人物 漏网\n');
+    final scoped = host.status(project: '');
+    check(
+      (scoped['sourceCount'] as int) == 1,
+      'a root-level .cep outside cepheus/ must not be compiled',
+    );
+
     // A broken file inside an ignored directory must not reach the compiler.
-    final drafts = Directory(p.join(project.path, 'drafts'))..createSync();
+    final drafts = Directory(p.join(project.path, 'cepheus', 'drafts'))
+      ..createSync(recursive: true);
     File(
       p.join(drafts.path, '坏.cep'),
     ).writeAsStringSync('这不是合法声明\n  缩进也错\n');

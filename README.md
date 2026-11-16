@@ -2,7 +2,7 @@
 
 Cepheus 是一个“知识即程序”的 Dart runtime：`.cep` 源文件是唯一事实来源，runtime 在内存中编译对象、关系与群体，并对外提供查询、CLI、MCP 和 presentation web 服务。
 
-这个仓库从 Crux2 的 `backend/lib/declarative` 独立出来，目标是让 Cepheus 不再依赖 Crux 应用壳。当前版本 0.2：核心 parser / store / query / runtime 已迁入，0.2 补齐了 `init` 脚手架、`.cepignore` 与版本单一来源。
+这个仓库从 Crux2 的 `backend/lib/declarative` 独立出来，目标是让 Cepheus 不再依赖 Crux 应用壳。当前版本 0.3：核心 parser / store / query / runtime 已迁入；0.2 加入 `init` 脚手架、`.cepignore` 与版本单一来源，0.3 起知识源收进项目内的 `cepheus/` 目录。
 
 ## 安装 CLI
 
@@ -81,8 +81,10 @@ cepheus status --root ~/knowledge/三国 --project .
 | 路径 | 作用 |
 | --- | --- |
 | `.cepignore` | 编译发现规则，项目根一份 |
-| `示例.cep` | 能通过编译的最小示例，可直接删 |
+| `cepheus/示例.cep` | 知识目录里的最小示例，可直接删 |
 | `agents/skills/cepheus/SKILL.md` | 给 agent 的技能说明（语法、硬规则、校验流程） |
+
+约定：项目里一旦存在 `cepheus/` 目录，runtime 只编译该目录，刷新（每次 status / query 的按需 refresh）不会越出这里；`.cep` 放项目根不会被编译。没有 `cepheus/` 时退回扫描项目根，由 `.cepignore` 裁剪。目前没有常驻文件监听，编译状态是在每次查询时即时重算的。
 
 技能目录跟随仓库既有约定：项目里已有 `.agents/`（如 Ashsong）就写 `.agents/skills/cepheus/SKILL.md`，否则写 `agents/skills/cepheus/SKILL.md`；两者都不会落到项目根。
 
@@ -92,6 +94,7 @@ cepheus status --root ~/knowledge/三国 --project .
 
 gitignore 风格的发现规则，只在项目根放一份：
 
+- 路径都相对项目根书写（所以知识目录里的东西写作 `cepheus/drafts/`，或直接写 `drafts/` 也能匹配任意层级）
 - 空行和 `#` 注释忽略
 - 结尾带 `/` 只匹配目录，整棵子树都不编译、也不计入 `sourceCount`
 - 含 `/` 的规则相对项目根锚定；不含 `/` 的规则匹配任意层级的名字

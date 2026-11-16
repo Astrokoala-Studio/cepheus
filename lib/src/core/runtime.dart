@@ -29,18 +29,27 @@ class ModelRuntime {
     }
   }
 
+  /// Knowledge sources live in `<root>/cepheus` when that directory exists and
+  /// otherwise in the project root. Discovery never leaves this subtree, so
+  /// status and queries only ever touch the knowledge directory.
+  Directory _sourceDirectory() {
+    final knowledge = Directory(p.join(root, 'cepheus'));
+    return knowledge.existsSync() ? knowledge : Directory(root);
+  }
+
   Json refresh() {
     final changes = <String, String?>{}, errors = <Json>[];
-    final seen = <String>{}, queue = <Directory>[Directory(root)];
+    final source = _sourceDirectory();
+    final seen = <String>{}, queue = <Directory>[source];
     final watch = Stopwatch()..start();
     var entries = 0, files = 0, bytes = 0, complete = true;
     final ignore = _loadIgnore();
-    final physicalRoot = Directory(root).resolveSymbolicLinksSync();
+    final physicalRoot = source.resolveSymbolicLinksSync();
     try {
       while (queue.isNotEmpty) {
         final directory = queue.removeLast();
         // Resolve again before listing: nested links are never followed.
-        if (!p.equals(directory.path, root) &&
+        if (!p.equals(directory.path, source.path) &&
             FileSystemEntity.typeSync(directory.path, followLinks: false) ==
                 FileSystemEntityType.link) {
           throw ModelError(
