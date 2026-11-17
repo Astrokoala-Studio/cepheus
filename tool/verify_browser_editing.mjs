@@ -26,8 +26,10 @@ try {
  const type=()=>page.getByLabel('值类型',{exact:true});
  async function edit(name){await page.getByRole('button',{name:'修改字段：'+name,exact:true}).click();await editor.waitFor();assert.equal(await page.getByRole('dialog').count(),0,'Editing happens inside the property row without a popup');assert.equal(await page.locator('.mb-property [data-field-form]').count(),1);assert.equal(await type().count(),0,'Existing fields have no type switch');}
  async function save(){await editor.getByRole('button',{name:'保存',exact:true}).click();await page.waitForFunction(()=>!document.querySelector('[data-field-form]')||!!document.querySelector('[data-field-form] [role="alert"]'));assert.equal(await editor.getByRole('alert').count(),0,await editor.getByRole('alert').allTextContents());await idle();}
+ async function remove(name){await edit(name);await editor.getByRole('button',{name:'删除字段：'+name,exact:true}).click();await page.waitForFunction(()=>!document.querySelector('[data-field-form]')||!!document.querySelector('[data-field-form] [role="alert"]'));assert.equal(await editor.getByRole('alert').count(),0,await editor.getByRole('alert').allTextContents());await idle();assert.equal(Object.hasOwn((await record()).props,name),false);}
+ async function undo(){await page.getByRole('button',{name:'撤销',exact:true}).click();await editor.waitFor({state:'hidden'});await idle();}
  async function record(id='A'){return (await (await fetch(base+'api/browser?'+new URLSearchParams({mode:'record',id}))).json()).result.record;}
- async function add(name,kind,text){await page.getByRole('button',{name:'＋ 字段',exact:true}).click();await field().fill(name);await type().selectOption(kind);if(kind!=='null')await value().fill(text);assert.equal(await page.getByLabel('写入来源',{exact:true}).count(),0,'New fields choose their definition automatically');assert.equal(await editor.getByRole('button',{name:'保存',exact:true}).isEnabled(),true);await save();}
+ async function add(name,kind,text){await page.getByRole('button',{name:'＋ 字段',exact:true}).click();await field().fill(name);assert.equal(await type().count(),0,'New fields infer their type without a dropdown');assert.match(await page.locator('#mb-new-field-hint').innerText(),/@名字/);await value().fill(kind==='text'?JSON.stringify(text):kind==='null'?'null':text);assert.equal(await page.getByLabel('写入来源',{exact:true}).count(),0,'New fields choose their definition automatically');assert.equal(await editor.getByRole('button',{name:'保存',exact:true}).isEnabled(),true);await save();}
  await page.goto(base+'browser.html?type=Item');await idle();
  await page.locator('[data-field-row="name"] .mb-property-value').click();await editor.waitFor();
  assert.equal(await value().evaluate(node=>node.tagName),'INPUT','Short values become inputs in place');
@@ -76,6 +78,20 @@ try {
  await add('empty','null','');assert.equal((await record()).props.empty,null);
  await add('备注','text','保留中文、标点和 @普通文本');assert.equal((await record()).props['备注'],'保留中文、标点和 @普通文本');
  await edit('备注');await value().fill('42');await save();assert.equal((await record()).props['备注'],'42','Numeric-looking text retains its text type');
+ await add('autoNumber','number','7');assert.equal((await record()).props.autoNumber,7);
+ await add('autoBoolean','boolean','false');assert.equal((await record()).props.autoBoolean,false);
+ await add('autoReference','reference','@B');assert.deepEqual((await record()).props.autoReference,{$ref:'B'});
+ await add('autoList','list','[word, @B, 0]');assert.deepEqual((await record()).props.autoList,['word',{$ref:'B'},0]);
+ await add('autoBlockList','list','- @B\n- words');assert.deepEqual((await record()).props.autoBlockList,[{$ref:'B'},'words']);
+ await add('autoQuoted','auto','"42"');assert.equal((await record()).props.autoQuoted,'42');
+ await add('autoText','auto','普通文字');assert.equal((await record()).props.autoText,'普通文字');
+ await add('autoUrl','auto','https://example.com/x:y');assert.equal((await record()).props.autoUrl,'https://example.com/x:y');
+ await remove('autoNumber');await undo();assert.equal((await record()).props.autoNumber,7,'Undo restores the deleted numeric value');
+ await remove('autoQuoted');await undo();assert.equal((await record()).props.autoQuoted,'42','Undo preserves numeric-looking text as text');
+ const literal=(await record()).props.literal;await remove('literal');await undo();assert.deepEqual((await record()).props.literal,literal,'Undo restores nested literal maps and references');
+ await remove('autoBoolean');await page.reload();await idle();assert.equal(Object.hasOwn((await record()).props,'autoBoolean'),false,'Deletion persists after reload and differs from null');
+ await page.locator('[data-mode="schema"]').click();await idle();assert.equal(await page.getByLabel('在表格中显示：autoBoolean',{exact:true}).count(),0,'A deleted last occurrence leaves the observed schema');
+ await page.locator('[data-mode="items"]').click();await idle();
  await page.locator('[data-mode="schema"]').click();await idle();assert.equal(await page.getByLabel('在表格中显示：literal',{exact:true}).count(),1);
  await page.locator('[data-mode="items"]').click();await idle();await page.reload();await idle();
  assert.equal(await page.getByRole('button',{name:'修改字段：literal',exact:true}).count(),1,'Saved fields survive reload');
@@ -86,11 +102,15 @@ try {
  assert.equal((await record()).props.score,43.5,'Stale source hashes never overwrite a newer edit');
  await editor.getByRole('button',{name:'取消',exact:true}).click();await page.reload();await idle();
  await edit('score');await value().fill('44.5');await save();
+ await remove('autoNumber');await writeFile(facts,(await readFile(facts,'utf8'))+'\r\n# Concurrent edit\r\n');
+ await page.getByRole('button',{name:'撤销',exact:true}).click();await editor.getByRole('alert').waitFor();
+ assert.match(await editor.getByRole('alert').innerText(),/源文件已变化/);assert.equal(Object.hasOwn((await record()).props,'autoNumber'),false,'Undo does not overwrite concurrent source changes');
+ await editor.getByRole('button',{name:'取消',exact:true}).click();await page.reload();await idle();
  const bytes=await readFile(facts);assert.equal(bytes.subarray(0,3).toString('hex'),'efbbbf');assert.match(bytes.toString('utf8'),/^\ufeff# Keep this comment\r\n/);
  assert.ok(!/(?<!\r)\n/.test(bytes.toString('utf8')),'Editing preserves uniform CRLF');
  await page.locator('button[data-kind="edge"]').click();await idle();await edit('weight');await value().fill('3');await save();
  const edge=(await (await fetch(base+'api/browser?kind=edge')).json()).result.record;assert.equal(edge.props.weight,3,'Edge properties use their source/target identity');
- await page.locator('button[data-kind="group"]').click();await idle();await edit('成员');await value().fill('[@B, @A]');await save();
+ await page.locator('button[data-kind="group"]').click();await idle();await edit('成员');assert.equal(await editor.getByRole('button',{name:'删除字段：成员',exact:true}).count(),0,'Required group membership is not deletable');await value().fill('[@B, @A]');await save();
  assert.deepEqual((await record('Team')).members,['A','B'],'Group member values retain reference semantics');
  const b=await record('B'), owner=b.definitions[0];
  const jsonUpdate=await fetch(base+'api/update',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({target:'B',source:owner.path,declarationLine:owner.line,expectedSourceHash:owner.sourceHash,set:{rating:0}})});
@@ -103,7 +123,7 @@ try {
  const oversized=await fetch(base+'api/update',{method:'POST',headers:{'Content-Type':'text/cep'},body:'x'.repeat(65537)});assert.equal(oversized.status,413);
  assert.equal(await readFile(facts,'utf8'),baseline,'Rejected HTTP writes do not touch facts');
  assert.deepEqual(errors,[]);
- console.log('Browser editing: OK (inline input, direct value click, multiline, keyboard save/cancel, record switching, new fields, typed values, sources, persistence, stale writes, BOM/CRLF, edges, groups and HTTP scope)');
+ console.log('Browser editing: OK (inline editing, inferred new values, deletion/undo, typed restoration, schema refresh, source selection, stale-write protection, BOM/CRLF, edges, groups and HTTP scope)');
 } finally {
  await browser?.close();server.kill();
  await new Promise(resolve=>server.exitCode!=null?resolve():server.once('exit',resolve));

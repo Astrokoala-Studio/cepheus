@@ -31,7 +31,14 @@ export function editValue(value) {
 }
 export function fieldUpdate(record, source, field, type, value) {
   let encoded;
-  if (type === 'text') encoded = JSON.stringify(value);
+  if (type === 'auto') {
+    const text = value.trim();
+    if (/^-(?:\s|$)/.test(text) || /^(?:"(?:[^"\\]|\\.)*"|[^\s:"]+)\s*:(?:\s|$)/.test(text)) encoded = '\n'+text.split('\n').map(line => '      '+line).join('\n');
+    else if (/^(?:"|@|\[)/.test(text) || ['true','false','null','{}'].includes(text) ||
+        /^-?(?:0|[1-9]\d*)(?:\.\d+)?(?:[eE][+-]?\d+)?$/.test(text)) encoded = text;
+    else encoded = JSON.stringify(value);
+  }
+  else if (type === 'text') encoded = JSON.stringify(value);
   else if (type === 'reference') encoded = '@'+value.trim().replace(/^@/, '');
   else if (type === 'number') {
     if (!value.trim() || !Number.isFinite(Number(value))) throw new Error('INVALID_NUMBER');
@@ -46,10 +53,16 @@ export function fieldUpdate(record, source, field, type, value) {
     else encoded = '\n'+text.split('\n').map(line => '      '+line).join('\n');
     if (!text) throw new Error('EMPTY_VALUE');
   }
+  return updateHeader(record,source)+`  set:\n    ${JSON.stringify(field)}: ${encoded}\n`;
+}
+function updateHeader(record, source) {
   const target = record.kind === 'edge'
     ? `\n    source: ${JSON.stringify(record.source)}\n    target: ${JSON.stringify(record.target)}`
     : ' '+JSON.stringify(record.id);
-  return `Request Change\n  target:${target}\n  source: ${JSON.stringify(source.path)}\n  declarationLine: ${source.line}\n  expectedSourceHash: ${JSON.stringify(source.sourceHash)}\n  set:\n    ${JSON.stringify(field)}: ${encoded}\n`;
+  return `Request Change\n  target:${target}\n  source: ${JSON.stringify(source.path)}\n  declarationLine: ${source.line}\n  expectedSourceHash: ${JSON.stringify(source.sourceHash)}\n`;
+}
+export function fieldRemoval(record, source, field) {
+  return updateHeader(record,source)+`  unset: [${JSON.stringify(field)}]\n`;
 }
 export function fieldSources(record, field) {
   const definitions = record.definitions ?? record.sources;
