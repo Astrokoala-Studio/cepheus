@@ -365,16 +365,37 @@ class ModelQuery {
     }
     if (['lt', 'lte', 'gt', 'gte'].contains(op) && expected is! num)
       invalid('Range comparison requires a number.');
-    bool eq(dynamic actual, dynamic wanted) {
-      if (wanted is Map &&
-          wanted[r'$ref'] is String &&
-          actual is Map &&
-          actual[r'$ref'] is String)
-        return normalizeNfc(wanted[r'$ref'] as String) == actual[r'$ref'];
-      if (f.containsKey('meta') && actual is String && wanted is String)
-        return actual == normalizeNfc(wanted);
-      return canonical(actual) == canonical(wanted);
+    final String? meta = f['meta'] as String?;
+    final identity =
+        meta != null && const {'id', 'type', 'source', 'target'}.contains(meta);
+    // The constant side never changes, so normalize or canonicalize it once
+    // instead of once per record. NFC normalization allocates per call and the
+    // same identities would otherwise be re-normalized for every candidate.
+    bool Function(dynamic) matcher(dynamic wanted) {
+      if (wanted is Map && wanted[r'$ref'] is String) {
+        final reference = normalizeNfc(wanted[r'$ref'] as String);
+        return (actual) => actual is Map && actual[r'$ref'] == reference;
+      }
+      if (identity && wanted is String) {
+        final text = normalizeNfc(wanted);
+        return (actual) => actual is String && actual == text;
+      }
+      final text = canonical(wanted);
+      return (actual) => canonical(actual) == text;
     }
+
+    // Identity metadata is normalized text, so `$in` over identities becomes a
+    // set lookup instead of comparing every value for every record.
+    final Set<String>? identities = op == 'in' &&
+            identity &&
+            (expected as List).every((v) => v is String)
+        ? {for (final v in expected) normalizeNfc(v as String)}
+        : null;
+    final equality = op == 'in' ? null : matcher(expected);
+    final contained = op == 'contains' ? matcher(expected) : null;
+    final alternatives = op == 'in' && identities == null
+        ? [for (final v in expected) matcher(v)]
+        : const <bool Function(dynamic)>[];
 
     return (record) {
       tick();
@@ -382,10 +403,13 @@ class ModelQuery {
       if (op == 'exists') return !identical(value, missing) == expected;
       if (identical(value, missing)) return false;
       return switch (op) {
-        'eq' => eq(value, expected),
-        'ne' => !eq(value, expected),
-        'in' => (expected as List).any((v) => eq(value, v)),
-        'contains' => value is List && value.any((v) => eq(v, expected)),
+        'eq' => equality!(value),
+        'ne' => !equality!(value),
+        'in' => identities != null
+            ? value is String && identities.contains(value)
+            : alternatives.any((alternative) => alternative(value)),
+        'contains' => value is List &&
+            value.any((element) => contained!(element)),
         'lt' => value is num && value < (expected as num),
         'lte' => value is num && value <= (expected as num),
         'gt' => value is num && value > (expected as num),
