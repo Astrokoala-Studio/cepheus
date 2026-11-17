@@ -339,6 +339,11 @@ function render({scrollTop, prependHeight, resetInspector = false, resetList = f
   const focusedKey = focus?.matches('button[data-action="record"]') ? focus.dataset.key : null;
   if (data?.fields?.length && !data.fields.some(field => pathKey(fieldPath(field)) === state.field)) state.field = pathKey(fieldPath(data.fields[0]));
   app.innerHTML = header() + (error ? `<div class="mb-message" role="alert">${esc(error)}<button class="mb-inline-button" data-action="retry">${l('Retry','重试')}</button></div>` : '') + (data ? `<div class="mb-body">${sidebar()}<main class="mb-center">${toolbar()}<section>${state.mode === 'schema' ? schemaTable() : itemTable()}</section></main>${state.mode === 'schema' ? fieldInspector() : itemInspector()}</div><footer class="mb-footer"><span>${num(data.overview.total)} ${l('items','条目')}</span><span>${num(data.overview.types.length)} ${l('types','类型')}</span><span>${num(data.overview.sources.length)} ${l('source files','来源文件')}</span><span>${l('Observed schema','从条目观测结构')}</span></footer>` : !error ? `<div class="mb-empty" role="status">${l('Loading model…','正在读取模型…')}</div>` : '');
+  if (data && state.mode === 'items' && state.q.trim() && sortSettings()) {
+    const button = document.createElement('button');button.type = 'button';button.className = 'mb-inline-button';
+    button.dataset.action = 'relevance-sort';button.textContent = l('Sort by relevance','按相关度');
+    app.querySelector('.mb-search-row')?.append(button);
+  }
   if (searchFocused) { const input = app.querySelector('input[type=search]'); input?.focus({preventScroll:true}); try { input?.setSelectionRange(...searchSelection); } catch {} }
   else if (preference) app.querySelector(`[data-preference="${preference}"]`)?.focus({preventScroll:true});
   else if (focusedKey) app.querySelector(`button[data-action="record"][data-key="${CSS.escape(focusedKey)}"]`)?.focus({preventScroll:true});
@@ -474,6 +479,10 @@ app.addEventListener('click', event => {
   if (action === 'cancel-field') { closeFieldEditor(); return; }
   if (action === 'delete-field') { saveField('delete'); return; }
   if (action === 'undo-field-deletion') { undoFieldDeletion(); return; }
+  if (action === 'relevance-sort') {
+    const next = {...viewSettings()};delete next.sort;views[viewKey()] = next;
+    fieldEditor = null;pendingFieldFocus = false;state.page = 0;state.key = '';remember(viewKey());load();return;
+  }
   if (fieldEditor && ['record','navigate','reference','detail','mode','type','source','reset','related-records','show-schema','show-field','column-field','instances'].includes(action)) {fieldEditor = null;pendingFieldFocus = false;}
   if (action === 'add-relation' || action === 'edit-relation') { openRelationEditor(target.dataset.relation); return; }
   if (action === 'cancel-relation') { closeRelationEditor(); return; }
@@ -581,6 +590,7 @@ function beginSearchComposition() {
   searchComposing = true; clearTimeout(debounce); debounce = null; pauseSearchLoads();
 }
 function queueSearch(value) {
+  if (state.mode === 'items' && state.q !== value) {state.key = '';if (!fieldEditor?.saving) {fieldEditor = null;pendingFieldFocus = false;}}
   clearTimeout(debounce); state.q = value; state.page = 0; pauseSearchLoads();
   debounce = setTimeout(() => {debounce = null;load();},150);
 }

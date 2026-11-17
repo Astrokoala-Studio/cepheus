@@ -297,6 +297,9 @@ cepheus guide --topic presentations
 
 模型浏览器的条目与结构切换位于列表标题旁，类型、来源和搜索控制查询范围。
 搜索框在中文输入法选字期间暂停搜索与界面替换，确认文字后再筛选，并保留光标和选区。
+条目搜索默认优先标识、名称和别名的精确匹配，其次是名称前缀/包含匹配，再到引用与正文。
+相关度按全部结果计算后分页；新的搜索默认选中最佳匹配。手动列排序仍优先，可点
+“按相关度”切回默认搜索顺序；`@名字` 也能搜索对应条目。
 表格滚动时分批加载；选择类型后，自动显示非空覆盖率最高的 4 个字段及逐条值，
 列名旁显示覆盖率。长值仅做预览，点击条目查看完整内容。
 在“结构”中勾选字段，拖动或用上下箭头调整列顺序；点击条目表的列名切换升序、
@@ -332,6 +335,7 @@ dart run tool/smoke.dart
 dart run tool/verify_init.dart
 dart run tool/verify.dart
 dart run tool/verify_browser.dart
+dart run tool/verify_browser_relevance.dart
 dart run tool/verify_browser_relations.dart
 dart run tool/verify_wire.dart
 dart run tool/verify_update.dart

@@ -7,6 +7,7 @@ import 'core/parser.dart';
 import 'core/query.dart';
 import 'core/schema.dart';
 import 'core/store.dart';
+import 'core/unicode.dart';
 import 'presentation.dart';
 import 'project_host.dart';
 import 'browser_relations.dart';
@@ -90,7 +91,18 @@ class ModelBrowser {
       field = (query.field({'property': raw}, 'object')['property'] as List)
           .cast<String>();
     }
-    final needle = (input['q'] ?? '').trim().toLowerCase();
+    final rawNeedle = normalizeNfc((input['q'] ?? '').trim()).toLowerCase();
+    final needle = rawNeedle.startsWith('@') && rawNeedle.length > 1
+        ? rawNeedle.substring(1)
+        : rawNeedle;
+    final searchRanks = <String, int>{};
+    bool matchesSearch(Json record) {
+      final rank = _searchRank(record, needle, tick);
+      if (rank == null) return false;
+      searchRanks[record['key'] as String] = rank;
+      return true;
+    }
+
     Json? related;
     if (input['related']?.isNotEmpty == true) {
       if (input['related']!.length > 4096)
@@ -119,15 +131,7 @@ class ModelBrowser {
                           record, {'property': related['property']}),
                       tick)
                   .contains(related['id'])) &&
-          (mode != 'items' ||
-              needle.isEmpty ||
-              jsonEncode([
-                record['id'],
-                record['type'],
-                record['props'],
-                record['members'],
-                record['target']
-              ]).toLowerCase().contains(needle));
+          (mode != 'items' || needle.isEmpty || matchesSearch(record));
     }).toList();
     final neededRelations = mode == 'schema'
         ? rules
@@ -235,6 +239,11 @@ class ModelBrowser {
               query.compareValue(av, bv) * (sort['direction'] as int);
           if (comparison != 0) return comparison;
         }
+        if (searchRanks.isNotEmpty) {
+          final relevance =
+              searchRanks[a['key']]!.compareTo(searchRanks[b['key']]!);
+          if (relevance != 0) return relevance;
+        }
         return (a['key'] as String).compareTo(b['key'] as String);
       });
       final columns = requestedColumns?.isEmpty == true ||
@@ -289,6 +298,93 @@ class ModelBrowser {
       throw ModelError('FIELD_TOO_LARGE',
           'Browser response exceeds 256 KiB. Narrow the selection.');
     return result;
+  }
+
+  int? _searchRank(Json record, String needle, void Function() tick) {
+    String normalized(String value) => normalizeNfc(value).toLowerCase();
+    // An edge's id is its source ID, not an independent named entity.
+    final identity = record['kind'] == 'edge'
+        ? ''
+        : normalized(record['id'] as String? ?? '');
+    if (identity == needle) return 0;
+    int? best = identity.startsWith(needle)
+        ? 2
+        : identity.contains(needle)
+            ? 3
+            : null;
+    const nameFields = {
+      'name',
+      'label',
+      'title',
+      'alias',
+      'aliases',
+      'displayname',
+      'display_name',
+      '名称',
+      '名字',
+      '姓名',
+      '标题',
+      '别名',
+      '别称'
+    };
+    void name(dynamic value) {
+      tick();
+      if (value is List) {
+        for (final item in value) name(item);
+        return;
+      }
+      if (value is! String) return;
+      final text = normalized(value);
+      final rank = text == needle
+          ? 1
+          : text.startsWith(needle)
+              ? 2
+              : text.contains(needle)
+                  ? 3
+                  : null;
+      if (rank != null && (best == null || rank < best!)) best = rank;
+    }
+
+    for (final entry in (record['props'] as Map).entries) {
+      if (nameFields.contains((entry.key as String).toLowerCase()))
+        name(entry.value);
+    }
+    if (best != null) return best;
+    if (!jsonEncode([
+      record['id'],
+      record['type'],
+      record['props'],
+      record['members'],
+      record['source'],
+      record['target']
+    ]).toLowerCase().contains(needle)) return null;
+    var rank = 6;
+    void value(dynamic item) {
+      tick();
+      if (rank == 4) return;
+      if (item is Map) {
+        if (item[r'$ref'] is String) {
+          if ((item[r'$ref'] as String).toLowerCase() == needle) rank = 4;
+        } else {
+          for (final child in (item[r'$map'] as Map? ?? item).values)
+            value(child);
+        }
+      } else if (item is List) {
+        for (final child in item) value(child);
+      } else if (item != null && item.toString().toLowerCase() == needle) {
+        rank = 5;
+      }
+    }
+
+    if (record['kind'] == 'edge' &&
+            [record['source'], record['target']]
+                .any((id) => (id as String).toLowerCase() == needle) ||
+        (record['members'] as List? ?? [])
+            .any((id) => (id as String).toLowerCase() == needle)) return 4;
+    for (final item in (record['props'] as Map).values) {
+      value(item);
+    }
+    return rank;
   }
 
   List<dynamic>? _columns(String? raw, ModelQuery query, Set<String> ruleIds) {

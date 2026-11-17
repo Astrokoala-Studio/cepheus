@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 const repo=path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const {chromium}=createRequire(path.join(repo,'.dart_tool/browser-check/package.json'))('playwright');
 const root=await mkdtemp(path.join(tmpdir(),'cepheus-browser-ime-'));
-const facts='人物 曹操\n  姓名: 曹操\n  简介: 魏武帝\n人物 曹丕\n  姓名: 曹丕\n  简介: 魏文帝\n人物 刘备\n  姓名: 刘备\n  简介: 汉昭烈帝\n';
+const facts='人物 曹操\n  姓名: 曹操\n  简介: 魏武帝\n人物 曹丕\n  姓名: 曹丕\n  简介: 魏文帝\n  对手: @孙吴\n人物 刘备\n  姓名: 刘备\n  简介: 汉昭烈帝\n阵营 孙吴\n  名称: 孙吴\n  别名: 东吴\n回目 前事\n  正文: 关于孙吴的故事\n';
 const source=path.join(root,'facts.cep');await writeFile(source,facts);
 const server=spawn(path.join(repo,'dist',process.platform==='win32'?'cepheus.exe':'cepheus'),['serve','--root',root,'--port','0'],{windowsHide:true,env:{...process.env,CEPHEUS_WEB_DIR:path.join(repo,'web')}});
 let browser;
@@ -67,8 +67,17 @@ try {
  await page.locator('[data-mode="schema"]').click();await idle();await search().focus();await rememberInput();queries.length=0;
  await compose('jianjie');await page.waitForTimeout(300);assert.equal(await sameInput(),true);assert.equal(queries.length,0);
  await commit('简介');assert.equal(await page.getByLabel('在表格中显示：简介',{exact:true}).count(),1);assert.equal(await page.locator('[data-column-checkbox]').count(),1);
+ await page.locator('[data-mode="items"]').click();await idle();await page.locator('button[data-kind="all"]').click();await idle();
+ await page.locator('tr[data-key="entity:前事"] button.mb-row-title').click();await idle();
+ async function searchFor(text){const response=page.waitForResponse(response=>new URL(response.url()).pathname==='/api/browser'&&new URL(response.url()).searchParams.get('q')===text);await search().fill(text);await response;await idle();}
+ await searchFor('孙吴');assert.equal(await page.locator('.mb-items-table tbody tr').first().getAttribute('data-key'),'entity:孙吴');
+ assert.equal(await page.locator('.mb-inspector-title h3').innerText(),'孙吴','A new search selects the best match instead of retaining an old body mention');
+ await searchFor('东吴');assert.equal(await page.locator('.mb-items-table tbody tr').first().getAttribute('data-key'),'entity:孙吴','Alias matches are shown first');
+ await searchFor('孙吴');await page.getByRole('button',{name:'排序：类型',exact:true}).click();await idle();
+ assert.notEqual(await page.locator('.mb-items-table tbody tr').first().getAttribute('data-key'),'entity:孙吴','Explicit column sorting still controls the result order');
+ await page.getByRole('button',{name:'按相关度',exact:true}).click();await idle();assert.equal(await page.locator('.mb-items-table tbody tr').first().getAttribute('data-key'),'entity:孙吴');
  assert.deepEqual(errors,[]);
- console.log('Search IME: OK (native composition, commit/cancel, peer updates, runtime refresh, late responses, selection, clear and schema search)');
+ console.log('Search UI: OK (native composition, asynchronous updates, selection, schema search, identity/alias ranking, inspector selection and relevance reset)');
 } finally {
  await browser?.close();server.kill();await new Promise(resolve=>server.exitCode!=null?resolve():server.once('exit',resolve));
  if(path.dirname(root)===tmpdir()&&path.basename(root).startsWith('cepheus-browser-ime-'))await rm(root,{recursive:true,force:true});
