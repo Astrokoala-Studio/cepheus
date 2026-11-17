@@ -23,6 +23,7 @@ function base(data, options, aliases) {
     items: result.records.map(({ id, record }) => ({ id, record,
       label: valueText(record[options.labelField ?? 'label'], id),
       summary: valueText(record[options.summaryField ?? 'summary']),
+      type: valueText(record.$type),
       group: valueText(record[options.groupField]), groupId: identity(record[options.groupField]),
       members: refs(record[options.selectionMembersField]),
     })) };
@@ -42,24 +43,34 @@ export function flowData(data, options = {}) {
   const model = base(data, options, options.nodeAliases ?? ['nodes']);
   model.items = model.items.map((item) => ({...item, details:recordDetails(item.record, options), links:recordLinks(item.record, options)}));
   const edges = new Map(), ids = new Set(model.items.map((item) => item.id));
-  function add(source, target, label, record) {
+  function add(source, target, label, record, bindings) {
     if (!source || !target) return;
     const key = JSON.stringify([source, target]);
     const edge = edges.get(key) ?? { id: key, source, target, labels: [], summaries: [], details: [], links: [] };
     if (label && !edge.labels.includes(label)) edge.labels.push(label);
     if (record) {
-      const summary = valueText(record[options.edgeSummaryField ?? 'summary']);
+      const summary = valueText(record[bindings?.summary ?? options.edgeSummaryField ?? 'summary']);
       if (summary && !edge.summaries.includes(summary)) edge.summaries.push(summary);
-      for (const detail of recordDetails(record,{detailFields:options.edgeDetailFields})) {
+      const fields = bindings?.details;
+      const details = fields && !Array.isArray(fields)
+        ? Object.entries(fields).map(([field, label]) => ({ field, label })) : fields;
+      for (const detail of recordDetails(record,{detailFields:details ?? options.edgeDetailFields})) {
         if (!edge.details.some(other=>other.label===detail.label&&JSON.stringify(other.raw)===JSON.stringify(detail.raw))) edge.details.push(detail);
       }
-      for (const url of recordLinks(record,{linkField:options.edgeLinkField})) if (!edge.links.includes(url)) edge.links.push(url);
+      for (const url of recordLinks(record,{linkField:bindings?.links ?? options.edgeLinkField})) if (!edge.links.includes(url)) edge.links.push(url);
     }
     edges.set(key, edge);
   }
   for (const alias of options.edgeAliases ?? ['edges']) for (const record of rows(data[alias])) {
     add(identity(record[options.sourceField ?? '$source']), identity(record[options.targetField ?? '$target']),
       valueText(record[options.edgeLabelField ?? 'label']), record);
+  }
+  for (const item of model.items) for (const field of Array.isArray(options.relations) ? options.relations : []) {
+    const override = options.relationOverrides?.[field] ?? {};
+    const spec = typeof override === 'string' ? { label: override } : override;
+    const label = typeof spec.label === 'string' ? spec.label : field;
+    const bound = spec.summary || spec.links || spec.details?.length ? spec : null;
+    for (const target of refs(item.record[field])) add(item.id, target, label, bound ? item.record : undefined, bound);
   }
   for (const item of model.items) for (const field of options.referenceFields ?? []) {
     for (const target of refs(item.record[field])) add(item.id, target, valueText(options.referenceLabels?.[field]));
@@ -101,7 +112,7 @@ export function messages(options = {}) {
     connection: '连接', from: '起点', to: '终点', inspectConnection: '点击查看连接',
     reset: '重新布局', horizontal: '横向布局', vertical: '纵向布局', fit: '适应视图',
     arrange: '自动排列', resetPosition: '重置位置', clearCustomPosition: '清除自定义位置', customPosition: '自定义位置', automaticPosition: '自动位置', saving: '保存中…', unsaved: '位置未保存', retry: '重试',
-    zoomIn: '放大', zoomOut: '缩小', minimap: '流程缩略图', details: '详情', close: '关闭详情',
+    zoomIn: '放大', zoomOut: '缩小', minimap: '流程缩略图', details: '详情', close: '关闭详情', type: '类型',
   } : {
     search: 'Search this view', all: 'All groups', empty: 'No matching items in this scene', clear: 'Clear selection',
     partial: 'Some query results are truncated', invalid: 'records without identity omitted', omitted: 'links have unloaded endpoints',
@@ -109,6 +120,6 @@ export function messages(options = {}) {
     connection: 'Connection', from: 'From', to: 'To', inspectConnection: 'Click to inspect connection',
     reset: 'Reset layout', horizontal: 'Horizontal layout', vertical: 'Vertical layout', fit: 'Fit view',
     arrange: 'Auto-arrange', resetPosition: 'Reset position', clearCustomPosition: 'Clear custom position', customPosition: 'Custom position', automaticPosition: 'Automatic position', saving: 'Saving…', unsaved: 'Position not saved', retry: 'Retry',
-    zoomIn: 'Zoom in', zoomOut: 'Zoom out', minimap: 'Flow minimap', details: 'Details', close: 'Close details',
+    zoomIn: 'Zoom in', zoomOut: 'Zoom out', minimap: 'Flow minimap', details: 'Details', close: 'Close details', type: 'Type',
   };
 }

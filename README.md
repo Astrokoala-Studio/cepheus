@@ -142,13 +142,16 @@ Presentation SDK 仍每 2.5 秒检查更新；这是浏览器接收变化的节�
 引用 hover 是全局默认能力：presentation、模型浏览器及其他 view 宿主共用一套 InfoCard
 服务。带身份的引用自动悬停显示，点击固定，卡片外点击或 Esc 关闭；普通 `@文本` 不会
 被猜成引用。数组、嵌套映射和 Shadow DOM 中的引用也保留该能力，无需在 ViewModel 中编写。
+卡片默认先说清对象类别：flow 节点浮层与引用卡片都会给出「类型」一行，对象数据集自动
+带上 `$type`，既不必在 ViewModel 里加 `fields`，也不必在 ViewModel 的 `details` 里重复声明。
 
 默认流程是确定要回答的问题，读相关的极简 `.cep`，通过 runtime 的 schema/query
 了解数据，再选一个已有 presentation 并写一个 `.cepv`。Flow 解释显式步骤与转移，
 timeline 组织有序信息，table 比较属性，map 表达地点，graph/star-map 展示关系，
 card 查看单个条目。围绕问题选择必要的数据，更多信息通过选择、popup 和引用卡片展开。
-目标是紧凑、可嵌入的信息沟通；不需要为每次交换信息写 HTML、CSS 或 JavaScript，
-也没有目录页和导航。
+目标是紧凑、可嵌入的信息沟通；不需要为每次交换信息写 HTML、CSS 或 JavaScript。
+呈现本身仍不生成目录页或导航，但 `serve` 的首页会列出项目内全部 `.cepv`：左侧按
+presentation 分组，点击即打开对应呈现，无效文件也会保留并标明原因。
 
 例如，将以下内容保存为 `examples/presentation-patterns/answer.cepv`：
 
@@ -197,8 +200,9 @@ cepheus serve --root examples/三国演义 --viewmodel 曹操平定河北.cepv
 Timeline 使用 Flowbite Svelte Timeline；库与样式已经内嵌，呈现不依赖图片或 npm。
 
 Flow 连线可 hover 高亮并预览端点，点击线或标签可选择关系、展开解释与引用。
-标签来自模型中的关系含义；仅用 `referenceFields` 连线时默认不显示字段名，避免重复的
-`next` 等结构性标签。通用工作流示例在 `.cep` 中声明「需要证据」「需要修改」「可以发布」
+关系在 `.cepv` 的 `options.relations` 中只声明一次，标签默认就是字段名；
+`relationOverrides` 仅用于改名、隐藏或绑定解释字段，不再逐条重复「字段: 字段」。
+通用工作流示例在 `.cep` 中声明「需要证据」「需要修改」「可以发布」
 等转移含义，由 `.cepv` 的 `edges` 查询连接到视图。
 
 `/present.html?project=.&viewmodel=FILE` 是可直接放入 iframe 的运行时呈现地址。
@@ -245,9 +249,9 @@ scene JSON             同一 model publication 上求值的 datasets + views
 
 需要多视图组合或新交互时仍可编写分散的 HTML 文件，并通过 `--presentation FILE.html`
 打开。例如 [关系星图](examples/三国演义/关系星图.html) 和
-[旧组合示例](examples/三国/overview.presentation.html)。不指定文件时，`/` 保留星图 explorer。
-HTML 与 view JavaScript 是可信项目内容；compiler 不执行它们。组件开发构建见
-[ui/README.md](ui/README.md)。
+[旧组合示例](examples/三国/overview.presentation.html)。不指定文件时，`/` 是项目首页：
+左侧是全部 `.cepv` 的入口，右侧保留星图 explorer。HTML 与 view JavaScript 是可信项目
+内容；compiler 不执行它们。组件开发构建见 [ui/README.md](ui/README.md)。
 
 ## MCP
 

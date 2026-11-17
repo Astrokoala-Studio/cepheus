@@ -287,6 +287,10 @@ Future<void> main(List<String> args) async {
 
     final server = PresentationServer(host, port: 0, presentation: 'flow.cepv'),
         client = HttpClient();
+    File(p.join(temporary.path, 'defaults.cepv'))
+        .writeAsStringSync('InfoCard Step\n  label: label\n');
+    File(p.join(temporary.path, 'broken.cepv'))
+        .writeAsStringSync('ViewModel Broken\n   presentation: timeline\n');
     try {
       await server.start();
       final request = await client.getUrl(Uri.parse(server.url));
@@ -298,6 +302,44 @@ Future<void> main(List<String> args) async {
               location.queryParameters['viewmodel'] == 'flow.cepv',
           '.cepv opens the shared runtime presentation shell');
       await response.drain<void>();
+      final catalogRequest =
+          await client.getUrl(Uri.parse('${server.url}api/presentations'));
+      final catalog = jsonDecode(
+              await utf8.decoder.bind(await catalogRequest.close()).join())
+          as Map<String, dynamic>;
+      final paths = [
+        for (final item in catalog['presentations'] as List) item['path']
+      ];
+      check(
+          catalog['ok'] == true &&
+              paths.contains('flow.cepv') &&
+              paths.contains('selected.cepv') &&
+              !paths.contains('defaults.cepv'),
+          'The home catalog lists ViewModels and skips InfoCard registrations');
+      final flowEntry = (catalog['presentations'] as List)
+          .firstWhere((item) => item['path'] == 'flow.cepv');
+      check(
+          flowEntry['presentation'] == 'flow' &&
+              flowEntry['valid'] == true &&
+              flowEntry['title'] is String,
+          'Catalog metadata comes from the ViewModel declaration');
+      final broken = (catalog['presentations'] as List)
+          .firstWhere((item) => item['path'] == 'broken.cepv');
+      check(broken['valid'] == false && broken['error']['code'] is String,
+          'A broken ViewModel stays listed with its reason');
+      final home = PresentationServer(host, port: 0);
+      try {
+        await home.start();
+        final page = await (await client.getUrl(Uri.parse(home.url))).close();
+        final pageText = await utf8.decoder.bind(page).join();
+        check(
+            page.statusCode == 200 &&
+                pageText.contains('data-list') &&
+                pageText.contains('/app.js'),
+            'Home serves the presentation launcher');
+      } finally {
+        await home.close();
+      }
       final asset = await (await client.getUrl(
               Uri.parse(server.url).resolve(projectAssetUrl('.', 'flow.cepv'))))
           .close();

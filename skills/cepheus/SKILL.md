@@ -1,80 +1,128 @@
----
+***
+
 name: cepheus
+
 description: Use Cepheus for quick communication, information exchange and alignment through minimal .cep models, runtime queries and reusable presentations. Select a presentation and write one .cepv ViewModel; use the standalone CLI, MCP or embedded web server.
----
+
+
+
+***
 
 # Cepheus
 
-Cepheus helps an agent and user communicate, exchange information and align
-quickly. Presentations are often embedded in another product or conversation.
-Keep them focused and economical with space. The normal deliverable is one
-ViewModel connecting runtime data to an existing presentation.
+Cepheus lets an agent and user communicate, exchange information and align quickly, often embedded in another product or conversation. Keep presentations focused and economical with space; the normal deliverable is one ViewModel connecting runtime data to an existing presentation.
 
 ## Default workflow
 
-1. Identify the question or decision to align on from the user's request.
-2. Read the relevant minimal `.cep` definitions and discover runtime schema.
-   Query only the records and fields needed to answer that question. Prefer CEP
-   when authoring query/update requests; inputs automatically detect CEP or JSON.
-3. Choose an existing presentation: flow for explicit steps/transitions,
-   timeline for an ordered account, table for comparisons, graph/star-map for
-   relationships, map for locations, or card for one record. Use one focused view by default.
-4. Write one `*.cepv` using CEP syntax: select the presentation, select records
-   and map fields with `label`, `summary`, `details`, etc. The runtime infers the
-   query projection and supplies rendering, interaction and updates.
-   A renderable file contains exactly one `ViewModel NAME`; optional `purpose`
-   and `audience` retain the communication context. Keep `InfoCard TYPE`
-   registrations in a separate `.cepv`, discovered once for the project.
-   See [ViewModel format](references/presentations.md).
-5. Run `validate --viewmodel`, inspect `scene` when checking query coverage or
-   bindings, then open through the runtime and check the intended embed size.
-   Offer the key explanation or decision in the surrounding conversation.
+Step 1 — define
 
-Do not build a website for each exchange. Avoid navigation, landing pages,
-decorative headers, duplicated explanations, dashboards and custom HTML/CSS/JS
-unless the user actually needs them. Expand details on selection instead of
-putting every field on screen. Reuse existing renderers; add a reusable
-presentation only when a real information structure is missing.
+do: identify the question or decision to align on.
 
-Keep facts in `.cep`; `.cepv` holds query selection, field mappings, presentation
-configuration and saved presentation state. Reusable presentations implement
-layout/interaction. A `.cepv` is an executable ViewModel connecting runtime data
-to the chosen renderer. Validation uses the same query and binding evaluation
-as presentation rendering. Flow dragging saves `layout.positions` by stable node ID;
-preserve this section when changing queries or bindings. Reset one position or
-use Auto-arrange to clear overrides only when rearrangement is intended.
-See [saved layout](references/presentations.md#saved-layout).
-Do not copy records into static arrays or add model entities solely to arrange
-a page. Preserve uncertainty,
-source evidence and the distinction between ordering and causality.
-For flow edges, prefer explicit relation meanings over repeated structural labels
-such as `next`. Lines support hover previews and click-to-inspect details; store
-relation labels/explanations in `.cep` and bind them through the ViewModel.
+Step 2 — read
 
-Reference info is a global runtime default across presentations, the model
-browser and other view hosts. Render typed references through shared SDK value
-helpers; keep their identity instead of flattening them into text. Views inherit
-the host context and never implement their own hover listeners or card queries.
-Typed references automatically show info cards on hover or deliberate Tab focus.
-Click pins the tooltip and reveals its close button. An outside click, Close or
-Escape dismisses and unpins it. Motion respects the system's reduced-motion preference.
-Register an `InfoCard TYPE` once in a project `.cepv` to choose that type's fields;
-each presentation inherits it. No hover code or extra card datasets belong in an
-individual ViewModel. See [type defaults](references/views.md#automatic-reference-info).
-For location types, a registered `map` field mapping adds the reusable compact
-map automatically. Keep numeric WGS84 coordinates, positioning uncertainty and
-sources in the model. Missing coordinates trigger an on-demand name search in
-location cards; map `search`/`region` fields or a `country` code when needed.
-Text appears first, then the cached modern location with source/uncertainty.
-Never invent coordinates or treat modern matches as ancient sites or boundaries.
-Ambiguous, unfound and offline results stay explicitly unlocated.
-Maps use OpenFreeMap without a key. A compact selector offers standard, light,
-color, dark, 3D buildings and the offline diagram. Type defaults can set `map.style`;
-standalone maps use `options.mapStyle`. 3D uses the provider's building geometry.
-Keep the presentation free of routine disclaimers and implementation explanations.
-Show concise location labels, source credits and actionable lookup/error states.
+do: read the relevant minimal `.cep` definitions and discover runtime schema.
 
-```sh
+only: the records and fields needed for that question. Prefer CEP for query and update requests; inputs detect CEP or JSON.
+
+Step 3 — choose a presentation
+
+flow → explicit steps/transitions
+
+timeline → ordered account
+
+table → comparisons
+
+graph/star-map → relationships
+
+map → locations
+
+card → one record
+
+default: one focused view.
+
+Step 4 — write one `*.cepv`
+
+do: select the presentation, select records, map fields with `label`, `summary`, `details`, etc. The runtime infers the projection and supplies rendering, interaction and updates.
+
+rule: a renderable file contains exactly one `ViewModel NAME`.
+
+rule: `InfoCard TYPE` registrations live in a separate `.cepv`, discovered once.
+
+optional: declarations above the ViewModel stay local — this scene reads them, nothing publishes.
+
+optional: `purpose` and `audience` retain the communication context.
+
+see: references/presentations.md
+
+Step 5 — validate, then embed
+
+
+
+1. `validate --viewmodel`
+
+2. inspect `scene` for query coverage or bindings
+
+3. open through the runtime and check the intended embed size
+
+4. offer the key explanation or decision in the surrounding conversation
+
+Not — never build a website
+
+Avoid navigation, landing pages, decorative headers, duplicated explanations, dashboards and custom HTML/CSS/JS unless the user actually needs them.
+
+Expand details on selection; do not put every field on screen.
+
+Reuse existing renderers; add one only when a real information structure is missing.
+
+Invariant — facts stay apart from the view
+
+`.cep` → facts. `.cepv` → query selection, field mappings, presentation configuration, saved state. A `.cepv` is an executable ViewModel connecting runtime data to the chosen renderer; validation evaluates the same queries and bindings as rendering.
+
+Flow dragging saves `layout.positions` by stable node ID; preserve it when changing queries or bindings. Reset one position or use Auto-arrange only to rearrange. See references/presentations.md#saved-layout
+
+not: copy records into static arrays; add model entities to arrange a page.
+
+keep: uncertainty, source evidence, and the distinction between ordering and causality.
+
+Rule — flow edges
+
+
+
+1. Every edge reads as ORIGIN + specific relation + TARGET and traces back to its source fact.
+
+2. Relation semantics live in `.cep`; a ViewModel selects, binds and may rename or hide individual connections through `relationOverrides` as exceptions, never creating, merging or changing a relation.
+
+3. Never use 引用 / 涉及 / 关系 / `next` as a catch-all for different meanings; use 引用 as a name only when citation is the domain fact.
+
+4. Arrow direction must match the relation verb. Generates, depends-on, source, calls and temporal order stay distinct; do not guess an unclear source.
+
+5. Syntax passing is not semantic acceptance: check meaning, direction and source edge by edge, inspect the rendered view, and treat one generic label over distinct relations as a failure.
+
+   scope: the ban covers labels that collapse distinct meanings, not a container that names each entry individually. A `关系` container is legitimate and reaches a flow through `edges: from: relations`; under `options.relations` a mapping container draws no edge, because the field must hold a reference.
+
+   Labels and explanations stay in `.cep` and reach the edge through the ViewModel; hover previews it and click opens details.
+
+   declare: `options.relations` once — the field name is the label; `relationOverrides` only renames, hides or binds an explanation.
+
+   see: references/presentations.md#flow-edge-meaning
+
+InfoCard — one project default, inherited
+
+Register one `InfoCard TYPE` in a project `.cepv`; every presentation inherits it, and a ViewModel carries no hover code or card datasets. Typed references keep their identity, so hover or deliberate Tab focus opens the card, click pins it, and outside click, Close or Escape dismisses.
+
+see: references/views.md#automatic-reference-info
+
+Map — sourced, never invented
+
+A registered `map` field mapping on a location type adds the compact map. Keep numeric WGS84 coordinates, uncertainty and sources in the model; a missing coordinate triggers on-demand name search, steered by `map.search`, `map.region` or `map.country`. Text comes first, then the cached modern location with its source; ambiguous, unfound and offline results stay explicitly unlocated, and modern matches are never ancient sites or boundaries.
+
+Styles standard, light, color, dark, 3D buildings and offline come from `map.style` on type defaults or `options.mapStyle` on a standalone map. No invented coordinates, no silent geocoding, no disclaimers drawn on the map.
+
+see: references/views.md#map
+
+
+
+```
 cepheus validate --root /path/to/project --viewmodel answer.cepv
 cepheus scene --root /path/to/project --viewmodel answer.cepv
 cepheus serve --root /path/to/project --viewmodel answer.cepv
@@ -82,59 +130,42 @@ cepheus serve --root /path/to/project --viewmodel answer.cepv
 
 ## Access the runtime
 
-Prefer connected `cepheus_*` MCP tools. Otherwise use `cepheus`, or
-`dart run /path/to/cepheus/bin/cepheus.dart` in a source checkout. Pass
-`--root /path/to/project`; `--project` selects a subdirectory of an authorized
-root. Do not assume the current directory contains the executable or model.
-Use `cepheus init --root /path/to/project` to create starter facts and this
-complete skill. `cepheus upgrade --root /path/to/project` refreshes the project
-skill and references, preserving facts, ViewModels and saved positions.
-If `cepheus/` exists, facts and automatic type defaults are discovered only
-there; ViewModel paths remain relative to the project root. Other layouts
-continue to use project-wide discovery.
-For a broad root, use `.cepignore` with gitignore patterns to exclude examples,
-archives or unrelated models from discovery. Rules also apply to default info
-cards. An explicitly selected project starts its own ignore scope; ancestor
-rules outside it do not apply. See [discovery rules](references/model.md#discovery-and-cepignore).
+Entry → connected `cepheus_*` MCP tools, else `cepheus`, else `dart run /path/to/cepheus/bin/cepheus.dart` in a source checkout. Pass `--root /path/to/project`; `--project` selects a subdirectory of an authorized root. The current directory is not assumed to hold the executable or the model.
 
-Start with status and relevant types/schema. A truncated query is not the whole
-model. Follow cursors within one resident process, or narrow a one-shot CLI query.
-Schema profiles include numeric mean/median/range and typed common/example values;
-their counts cover the full selection. `/browser.html?project=.` offers compact
-interactive item/schema inspection on the presentation server.
-CLI and MCP text results default to CEP. Inputs automatically detect CEP or JSON;
-use `--json` / `--format json` on CLI or `format:"json"` on MCP for JSON results.
-MCP accepts structured arguments or one `input` string containing the complete
-CEP/JSON request. Its JSON-RPC envelope is unchanged.
-Save request documents as `.txt`; `.cep` files are discovered as model facts.
-Use sources when checking or changing facts. For property edits, use `update` /
-`cepheus_update`: set/add fields, unset fields, validate and write back to the
-owning `.cep`. Read sources or preview to obtain `expectedSourceHash`; specify
-`source` when an identity has multiple contributing files. See
-[updates](references/model.md#update-a-definition). New definitions and bulk source
-authoring can still use ordinary harness file tools. Resident MCP/web runtimes
-automatically watch `.cep` creation, edits, deletion, renames and new directories,
-and re-read changed `.cepignore` rules. Save the file; no restart or query is
-needed to trigger compilation. Only valid changes publish a new revision.
-A resident runtime can retain a
-last good publication after invalid edits (`stale: true`); use `requireFresh`
-when the conclusion must reflect current files.
+Setup
 
-Read only the reference needed:
+`cepheus init --root /path/to/project` → starter facts plus this skill. `cepheus upgrade --root /path/to/project` → refresh skill and references, keeping facts, ViewModels and saved positions.
 
-- [Model syntax](references/model.md): creating or editing facts.
-- [Queries](references/queries.md): schema, projections, sources and pagination.
-- [ViewModels](references/presentations.md): the default quick presentation path.
-- [Views](references/views.md): renderer inputs and field-mapping options.
-- [Advanced HTML composition](references/html-presentations.md): only when an
-  existing single presentation cannot express the requested interaction.
+Discovery
 
-`cepheus guide --topic presentations` or `cepheus_guide` supplies the same
-context without skill discovery. Other topics are `model`, `queries`, `views`.
+With a `cepheus/` directory, facts and automatic type defaults come only from it while ViewModel paths stay relative to the project root; otherwise discovery covers the project. `.cepignore` takes gitignore patterns, also applies to default info cards, and an explicitly selected project scopes its own rules. The `serve` home page and `/api/presentations` index ViewModels under the same rules, keeping invalid files visible with their reason.
+
+see: references/model.md#discovery-and-cepignore
+
+Query
+
+Start with `status` and the relevant types/schema. A truncated query is not the whole model: follow cursors in one resident process or narrow a one-shot query. Schema profiles carry numeric mean/median/range and typed common/example values over the full selection, and `/browser.html?project=.` gives compact item and schema inspection.
+
+Text results default to CEP; `--json` or `--format json` on CLI, `format:"json"` on MCP, whose JSON-RPC envelope is unchanged and which also takes one `input` string with the complete CEP/JSON request. Request documents are `.txt`; `.cep` files are model facts.
+
+Update
+
+`update` / `cepheus_update`: set or add fields, unset fields, validate, write back to the owning `.cep`. Take `expectedSourceHash` from sources or preview, and name `source` when several files contribute. New definitions and bulk authoring can still use harness file tools.
+
+see: references/model.md#update-a-definition
+
+Watch
+
+Resident MCP and web runtimes track `.cep` creation, edits, deletion, renames and new directories, and re-read `.cepignore`. Saving is enough; only valid changes publish a revision. An invalid edit can keep the last good publication (`stale: true`), so use `requireFresh` when the conclusion must reflect current files.
+
+Reference — read only what this step needs
+
+model.md → facts; queries.md → schema, projections, sources, pagination; presentations.md → ViewModels; views.md → renderer inputs and field mapping; html-presentations.md → only when no single presentation expresses the interaction.
+
+Guide
+
+`cepheus guide --topic presentations` or `cepheus_guide` gives the same context without skill discovery; other topics are model, queries and views.
 
 ## Other harnesses
 
-Copy this complete folder into the harness's skill directory, or export it with
-`cepheus skill --output /path/to/skills/cepheus`. Without skill support, provide
-this file as instructions or use the guide tool. No Codex API or vendor SDK is
-required. Presentation authors need no frontend build setup.
+Copy this folder into the harness's skill directory or export it with `cepheus skill --output /path/to/skills/cepheus`. Without skill support, provide this file as instructions or use the guide. No Codex API or vendor SDK is required, and presentation authors need no frontend build.

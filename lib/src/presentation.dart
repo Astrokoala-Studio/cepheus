@@ -47,10 +47,15 @@ String presentationUrl(String project, String path) =>
 
 /// A presentation composes runtime models, an inline view model and view mounts.
 class PresentationDocument {
-  PresentationDocument._(this.path, this.spec, this.revision, this.viewModel);
+  PresentationDocument._(this.path, this.spec, this.revision, this.viewModel,
+      {this.localSource, this.localKeys = const [], this.localIds = const []});
   final String path, revision;
   final Json spec;
   final PresentationViewModel viewModel;
+
+  /// Declarations that live in this `.cepv` only; they never publish.
+  final String? localSource;
+  final List<String> localKeys, localIds;
 
   // Saving spatial state must not remount the view or reset its viewport.
   String get definitionRevision {
@@ -94,11 +99,15 @@ class PresentationDocument {
       );
     }
     Object? decoded;
+    CompiledViewModel? compiled;
     try {
-      decoded = path.endsWith('.cepv')
-          ? compileViewModelSource(path, html, hash)
-          : jsonDecode((path.endsWith('.json') ? html : scripts.single[2]!)
-              .replaceFirst(RegExp('^\ufeff'), ''));
+      if (path.endsWith('.cepv')) {
+        compiled = compileViewModelFile(path, html, hash);
+        decoded = compiled.spec;
+      } else {
+        decoded = jsonDecode((path.endsWith('.json') ? html : scripts.single[2]!)
+            .replaceFirst(RegExp('^\ufeff'), ''));
+      }
     } on FormatException {
       throw ModelError('INVALID_PRESENTATION',
           'ViewModel or embedded spec is not valid JSON.', {
@@ -187,7 +196,10 @@ class PresentationDocument {
       if (view.containsKey('options')) _object(view['options'], 'view options');
     }
     return PresentationDocument._(
-        path, spec, hash, PresentationViewModel._(data));
+        path, spec, hash, PresentationViewModel._(data),
+        localSource: compiled?.localSource,
+        localKeys: compiled?.localKeys ?? const [],
+        localIds: compiled?.localIds ?? const []);
   }
 
   static String _modulePath(String path, String module) =>
@@ -330,6 +342,7 @@ class PresentationViewModel {
 class PresentationService {
   PresentationService(this.host);
   final ProjectHost host;
+  final _overlays = <String, ModelStore>{};
 
   Json scene(String path, {String? project, bool requireFresh = false}) {
     final document =
@@ -337,8 +350,10 @@ class PresentationService {
     final runtime = host.runtime(project);
     // One runtime publication feeds the view model, which prepares the scene.
     runtime.run('model_status', {});
-    final datasets = document.viewModel.evaluate(runtime.store,
+    final store = _sceneStore(runtime.store, document);
+    final datasets = document.viewModel.evaluate(store,
         project: host.projectName(project), requireFresh: requireFresh);
+    _checkRelations(document, datasets, store);
     final state = runtime.store.status();
     final scene = <String, dynamic>{
       'format': 'cepheus.scene',
@@ -384,5 +399,139 @@ class PresentationService {
           'SCENE_TOO_LARGE', 'Scene exceeds 1 MiB; narrow its datasets.');
     }
     return scene;
+  }
+
+  /// Local declarations extend the model for this scene only and never publish.
+  /// They may add identities, never restate one the model already owns: the same
+  /// ID meaning two things is worse than having no local layer at all.
+  ModelStore _sceneStore(ModelStore base, PresentationDocument document) {
+    final source = document.localSource;
+    if (source == null) return base;
+    for (var index = 0; index < document.localKeys.length; index++) {
+      if (base.record(document.localKeys[index]) != null) {
+        throw ModelError(
+            'INVALID_PRESENTATION',
+            'A local declaration reuses the model identity '
+            '${index < document.localIds.length ? document.localIds[index] : document.localKeys[index]}; '
+            'rename it or promote it to a .cep file.');
+      }
+    }
+    if (base.status()['stale'] == true) {
+      throw ModelError('MODEL_NOT_CURRENT',
+          'Model changes are unpublished; local declarations wait for a current model.');
+    }
+    // The scene is polled, so reuse the overlay until either side moves.
+    final key = '${document.revision}|${base.session}|${base.revision}';
+    final cached = _overlays[key];
+    if (cached != null) return cached;
+    final overlay = base.fork();
+    final status = overlay.apply({'${document.path}#local': source});
+    final diagnostics = status['diagnostics'];
+    if (diagnostics is List && diagnostics.isNotEmpty) {
+      final first = diagnostics.first;
+      throw ModelError(
+          'INVALID_PRESENTATION',
+          first is Map && first['message'] is String
+              ? first['message'] as String
+              : 'Local declarations are invalid.');
+    }
+    if (_overlays.length >= 4) _overlays.clear();
+    return _overlays[key] = overlay;
+  }
+
+  /// A relation field is a fact about the model, so a typo must fail here
+  /// instead of silently drawing no edge. Names come from the types actually
+  /// selected, so an empty relation stays valid.
+  void _checkRelations(
+      PresentationDocument document, Json datasets, ModelStore store) {
+    const roles = {
+      'flow': 'nodes',
+      'timeline': 'items',
+      'graph': 'nodes',
+      'star-map': 'nodes',
+      'table': 'rows',
+      'card': 'records',
+      'map': 'places',
+    };
+    for (final raw in document.spec['views'] as List) {
+      final view = raw as Map;
+      final options = view['options'];
+      if (options is! Map) continue;
+      final relations = options['relations'];
+      if (relations is! List || relations.isEmpty) continue;
+      final module = view['module'] as String;
+      final role = module.startsWith('builtin:')
+          ? roles[module.substring(8)]
+          : null;
+      if (role == null) continue;
+      final alias = (view['data'] as Map?)?[role];
+      if (alias is! String) continue;
+      final observed = _observedFields(store, datasets[alias]);
+      if (observed == null) continue;
+      for (final field in relations) {
+        if (field is! String || observed.contains(field)) continue;
+        throw ModelError(
+          'INVALID_PRESENTATION',
+          'Relation field is not a property of the selected records: $field'
+          '${_suggestion(field, observed)}',
+          {'path': document.path, 'field': field},
+        );
+      }
+    }
+  }
+
+  /// Null when the dataset selected no objects, where absence proves nothing.
+  Set<String>? _observedFields(ModelStore store, dynamic dataset) {
+    if (dataset is! Map) return null;
+    final columns = dataset['columns'], rows = dataset['rows'];
+    if (columns is! List || rows is! List) return null;
+    final idIndex = columns.indexWhere(
+        (column) => column is Map && column['meta'] == 'id');
+    if (idIndex < 0) return null;
+    final types = <String>{};
+    for (final row in rows) {
+      if (row is! List || row.length <= idIndex) continue;
+      final record = store.record(entityKey(row[idIndex] as String? ?? ''));
+      final type = record?['type'];
+      if (type is String) types.add(type);
+    }
+    if (types.isEmpty) return null;
+    final names = <String>{};
+    for (final record in store.records) {
+      if (record['kind'] != 'object' || !types.contains(record['type'])) continue;
+      final props = record['props'];
+      if (props is Map) names.addAll(props.keys.whereType<String>());
+    }
+    return names;
+  }
+
+  String _suggestion(String field, Set<String> names) {
+    String? best;
+    var distance = 3;
+    for (final name in names) {
+      final candidate = _distance(field, name);
+      if (candidate < distance) {
+        distance = candidate;
+        best = name;
+      }
+    }
+    return best == null ? '' : '. Did you mean $best?';
+  }
+
+  int _distance(String a, String b) {
+    final left = a.runes.toList(), right = b.runes.toList();
+    var previous = List<int>.generate(right.length + 1, (index) => index);
+    for (var row = 1; row <= left.length; row++) {
+      final current = <int>[row, ...List<int>.filled(right.length, 0)];
+      for (var column = 1; column <= right.length; column++) {
+        current[column] = [
+          previous[column] + 1,
+          current[column - 1] + 1,
+          previous[column - 1] + (left[row - 1] == right[column - 1] ? 0 : 1),
+        ].reduce((first, second) => first < second ? first : second);
+      }
+      previous = current;
+    }
+    return previous.last;
   }
 }

@@ -21,7 +21,7 @@ class InfoCardService {
   final ProjectHost host;
   final PlaceGeocoder geocoder;
 
-  Json scene(String requested, {String? project}) {
+  Json scene(String requested, {String? project, String? locale}) {
     final id = normalizeNfc(requested);
     if (id.isEmpty) throw ModelError('INVALID_QUERY', 'Missing reference ID.');
     final runtime = host.runtime(project);
@@ -33,18 +33,25 @@ class InfoCardService {
     final type = record['type'] as String;
     final definition = _registrations(host.projectDirectory(project))[type];
     final props = record['props'] as Json;
-    final options = definition?['options'] as Json? ??
-        {
-          'labelField': r'$id',
-          'detailFields': [
-            for (final entry in props.entries
-                .where((entry) => entry.value is String
-                    ? (entry.value as String).length <= 600
-                    : jsonEncode(entry.value).length <= 1500)
-                .take(6))
-              entry.key,
-          ],
-        };
+    final declared = definition?['options'] as Json?;
+    final options = declared == null
+        ? <String, dynamic>{
+            'labelField': r'$id',
+            'detailFields': [
+              for (final entry in props.entries
+                  .where((entry) => entry.value is String
+                      ? (entry.value as String).length <= 600
+                      : jsonEncode(entry.value).length <= 1500)
+                  .take(6))
+                entry.key,
+            ],
+          }
+        : <String, dynamic>{...declared};
+    // The card is read inside someone else's presentation, so labels follow the
+    // requesting locale unless the registration deliberately declares one.
+    if (options['locale'] == null && locale != null && locale.isNotEmpty) {
+      options['locale'] = locale;
+    }
     final fields = <String>{r'$id', if (record['kind'] == 'object') r'$type'};
     for (final key in ['labelField', 'summaryField', 'linkField']) {
       if (options[key] is String) fields.add(options[key] as String);
@@ -194,14 +201,15 @@ class InfoCardService {
 
   /// Async enrichment is requested only after the textual card has rendered.
   /// Keep external results separate from model facts and refresh after awaits.
-  Future<Json> locationScene(String id, {String? project}) async {
-    final initial = scene(id, project: project);
+  Future<Json> locationScene(String id,
+      {String? project, String? locale}) async {
+    final initial = scene(id, project: project, locale: locale);
     final request = initial['info']['location'] as Json?;
     if (request == null || request['status'] != 'pending') return initial;
     final result = await geocoder.search(request['name'] as String,
         region: request['region'] as String,
         country: request['country'] as String?);
-    final current = scene(id, project: project);
+    final current = scene(id, project: project, locale: locale);
     if (jsonEncode(current['info']['location']) != jsonEncode(request))
       return current;
     return _applyLocation(current, result);

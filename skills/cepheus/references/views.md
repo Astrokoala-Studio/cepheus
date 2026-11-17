@@ -123,13 +123,18 @@ InfoCard Person
 The declaration ID is the exact model category. One file may register several
 types; duplicate defaults for a type are errors. CEPV registrations never enter
 the fact model. `details` accepts a field list or field-to-label mapping.
-Optional `locale` sets card labels; `module` defaults to `builtin:card` and may
+Optional `locale` sets card labels; without it the card follows the locale of the
+presentation that opened it, so a card read inside a Chinese view is not labelled
+in English. `module` defaults to `builtin:card` and may
 name a `.js` renderer relative to the registration file's directory, within the
 project, using the standard view contract.
 
 The runtime infers the card projection from these mappings. Unregistered types
 receive a bounded generic card that omits large bodies. Missing and stale records
 have explicit states. Changing defaults requires no changes to the presentations.
+Every object card states its category as a 类型 / Category row before the mapped
+details, so a reader can tell a card's type without registering a field for it;
+the runtime already selects `$type` for object cards.
 
 Location cards can include a reusable compact map. Register field names once:
 
@@ -269,9 +274,10 @@ Graph connections and node deletion remain read-only.
 | `nodeAliases`, `edgeAliases` | Default `["nodes"]`, `["edges"]` |
 | `sourceField`, `targetField`, `edgeLabelField` | Defaults `$source`, `$target`, `label` |
 | `edgeSummaryField`, `edgeDetailFields`, `edgeLinkField` | Edge popup explanation (default `summary`), optional detail mappings and source links; independent of node mappings |
-| `referenceFields` | Selected node fields with actual `$ref` values to draw as links |
-| `referenceLabels` | Optional field-to-meaning mapping; reference arrows have no visible label unless explicitly supplied |
-| `referenceLabels` | Optional field-name → human label mapping for those links |
+| `relationOverrides` | Exceptions only: rename a relation, `label: ""` to hide it, or bind `summary`, `details` and `links` to source-record fields for click-to-inspect |
+| `relations` | Selected node reference fields whose own names label the edges (max 32); replaces `referenceFields` |
+| `referenceFields` | Deprecated: selected node fields with actual `$ref` values to draw as links |
+| `referenceLabels` | Deprecated with `referenceFields`: optional field-to-meaning mapping; arrows stay unlabelled unless supplied |
 | `direction` | `LR` (default), `TB`, or `auto` (choose the better fit for graph bounds and container proportions) |
 | `nodeSpacing`, `rankSpacing` | Optional layout gaps in pixels (24–240); defaults reserve room for connector labels |
 | `animated` | Default true: flowing edges and smooth viewport/selection feedback; false disables motion |
@@ -285,8 +291,11 @@ can be changed by page media queries. Node labels and summaries use fixed card
 sizes. Supply a useful small overview and put long material in detail views.
 Compact cards retain connector space; auto layout compares horizontal and vertical
 graph bounds rather than squeezing every graph into a row. Motion respects the
-system's reduced-motion setting. Selection opens an anchored popup with the node's
-summary, `detailFields` and source links. References in those details use the shared
+system's reduced-motion setting. Selection opens an anchored popup with the object
+category as a 类型 / Category row, then the node's summary, `detailFields` and source
+links. Object datasets carry `$type` automatically, so neither `fields` nor a card
+declaration is needed to show it; the row is omitted when a `groupField` already
+shows the same value. References in those details use the shared
 info cards. Click outside, click the selected node again, Close or Escape to dismiss.
 The popup stays within the canvas during pan/zoom; selection does not refit it.
 Lines have a wide hover/click target. Hover highlights a connection and shows its

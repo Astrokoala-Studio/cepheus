@@ -266,11 +266,14 @@ Future<void> main(List<String> args) async {
           'Custom view delivery');
       check((await get('/p/Lg/notes/explanation.html')).$1 == 200,
           'Scattered presentation HTML is directly accessible');
+      final catalog = jsonDecode((await get('/api/presentations')).$2);
       check(
           (await get('/presentations')).$1 == 404 &&
               (await get('/presentations.html')).$1 == 404 &&
-              (await get('/api/presentations')).$1 == 404,
-          'No presentation catalog or registration endpoint');
+              catalog['ok'] == true &&
+              catalog['count'] == 0 &&
+              catalog['projectPath'] == '.',
+          'The home catalog indexes ViewModels without a static directory page');
       check((await get('/p/Lg/人物.cep')).$1 == 400,
           'Model source is not a browser asset');
       check((await get('/api/query')).$1 == 405, 'HTTP method handling');

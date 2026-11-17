@@ -24,8 +24,9 @@ renderer and carries presentation settings and saved layout. `validate
 | Explore relationships | `star-map` | `nodes`, optional `edges`, `groups` |
 
 Use one focused view. Surrounding conversation carries the main explanation.
-Selection reveals detail. Arrows need explicit meaning; ordering alone does not
-establish causality. Dates, chapter numbers and step labels retain their
+Selection reveals detail. Arrows need explicit meaning ([flow edge
+meaning](#flow-edge-meaning)); ordering alone does not establish causality.
+Dates, chapter numbers and step labels retain their
 precision; equally spaced timeline cards do not measure elapsed time.
 
 ## Write one .cepv
@@ -78,19 +79,97 @@ Table/card selectors can retrieve complete bounded records when fields are
 omitted. Use `rows.fields` for a deliberate table projection.
 
 `locale`, `caption`, `compact`, `showTitle` are optional root properties.
-Other [renderer options](views.md) go in an `options` mapping. For a flow with
-reference links, set `options.referenceFields: [next]`; the compiler includes
-those fields in its query. Do not declare both a shorthand and its equivalent
-option. Optional metadata: `title`, `audience`, `purpose`. Use `audience` and
-`purpose` to retain who the explanation is for and what question it answers;
-they do not create extra page framing.
+Other [renderer options](views.md) go in an `options` mapping. Optional metadata:
+`title`, `audience`, `purpose`. Use `audience` and `purpose` to retain who the
+explanation is for and what question it answers; they do not create extra page
+framing.
 
-For meaningful flow connections, bind `edges` to `from: relations` and keep each
-relation's `label` and `summary` in `.cep`. The compiler infers both fields; optional
-`edgeSummaryField`, `edgeDetailFields` and `edgeLinkField` map arbitrary properties.
-Hover previews a connection; click selects it and opens details. Reference-derived
-arrows have no visible label unless `options.referenceLabels` explicitly supplies
-one. A shared field name such as `next` usually adds no information.
+### Local declarations
+
+A `.cepv` may declare facts above its ViewModel. They compile with the
+presentation and join the model for this scene only: they never publish, and
+`query`, the CLI and other presentations never see them.
+
+```cep
+概念 草稿想法
+  说明: 只这张图读的头脑风暴
+  关系
+    @共鸣
+      label: 启发了
+      summary: 还没定
+
+ViewModel 草稿板
+  presentation: flow
+  nodes:
+    type: 概念
+  edges:
+    from: relations
+```
+
+Local declarations use `.cep` syntax and may reference model identities. A local
+identity may not reuse one the model already owns: the scene fails with
+`INVALID_PRESENTATION` rather than let one ID mean two things. A model with
+unpublished changes also fails the scene, as `MODEL_NOT_CURRENT`. Use this layer
+for a sketch or a what-if, and promote anything that earns acceptance into `.cep`.
+`validate` does not compile `.cepv` files, so check a local declaration with
+`scene`.
+
+### Reference edges
+
+A reference field becomes an edge when it is listed once in `options.relations`.
+The field name is the label, so a relation is named only in `.cep`:
+
+```cep
+ViewModel Answer
+  presentation: flow
+  nodes:
+    type: 符
+  options:
+    relations: [派生自, 使用, 涉及]
+    relationOverrides:
+      涉及:
+        label: 引用
+        summary: 涉及说明
+```
+
+`relationOverrides` holds only the exceptions. A string renames the display
+(`涉及: 引用`), `label: ""` hides the label, and a mapping may bind `summary`,
+`details` and `links` to source-record fields so a click can show the
+explanation. A field listed in `relations` must be a property of the selected
+type: `validate` fails with the nearest candidate on a misspelling, rejects an
+override for a field missing from `relations`, rejects a label equal to the
+field name, and rejects mixing `relations` with `referenceFields`.
+
+For connections that assert their own labels and explanations, bind `edges` to
+`from: relations` and keep each relation's `label` and `summary` in `.cep`. The
+compiler infers both fields; optional `edgeSummaryField`, `edgeDetailFields` and
+`edgeLinkField` map arbitrary properties.
+
+`options.relations` reads a node field holding a reference or a list of them, so
+the field name can label the edge. A mapping container such as `关系` is not such
+a field: it reaches the flow only through `edges: from: relations`, and listing it
+under `options.relations` draws no edge.
+
+`options.referenceFields` with `referenceLabels` is the earlier form. It draws
+the same arrows but stays unlabelled unless a label is supplied, cannot bind
+explanations, and is deprecated.
+
+### Flow edge meaning
+
+Edges carry domain meaning; the renderer only draws them.
+
+1. Each edge reads as ORIGIN + specific relation + TARGET, and traces back to
+   the source fact that asserts it.
+2. `.cep` owns relation semantics. A ViewModel selects, binds and may restate the
+   same relation in display language, but it never introduces or alters one.
+3. Never use 引用 / 涉及 / 关系 / `next` as a catch-all for different meanings.
+   Keep 引用 only where citation is itself the modelled fact.
+4. Arrow direction follows the relation verb. Generates, depends-on, source,
+   calls and temporal order stay distinct and are never merged; an unresolved
+   source is not guessed.
+5. Passing `validate` is not acceptance. Acceptance walks every edge for meaning,
+   direction and source, then inspects the rendered view. One generic label
+   standing over distinct relations is a defect, not a style choice.
 
 ## Saved layout
 
@@ -177,6 +256,10 @@ cepheus serve --root /path/to/project --viewmodel answer.cepv
 
 The printed URL opens the ViewModel. Select another with
 `/present.html?project=.&viewmodel=answer.cepv` (URL-encode values).
+The `serve` home page indexes every automatically discovered `.cepv` and links to
+these URLs; `/api/presentations?project=…` returns the same index. An invalid
+ViewModel stays listed with its reason, and `InfoCard` registrations are omitted.
+Index discovery follows `.cepignore` and the `cepheus/` knowledge directory.
 Use it as an iframe source; the runtime-owned shell permits cross-origin
 embedding and fills the host container. Project authorization still scopes files
 and queries. `--presentation` also accepts ViewModels.
@@ -189,7 +272,7 @@ explicitly requested ViewModel remains addressable.
 
 Compact mode defaults to true: no site framing or exploration toolbar.
 Timeline detail expands/collapses on selection; flow shows titles and reveals a
-selected node's summary, mapped details and source links in a popup beside it.
+selected node's category, summary, mapped details and source links in a popup beside it.
 Click outside, click the node again, Close or Escape to dismiss. The popup follows
 pan/zoom and stays within the embed. `compact:false` restores exploration controls.
 The title stays invisible unless `showTitle: true`. A short caption is optional.

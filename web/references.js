@@ -137,7 +137,7 @@ export function createReferenceInspector({ project, context, accept = () => true
       let scene;
       if (!force && saved && Date.now() - saved.time < 5000) scene = saved.scene;
       else {
-        const parameters = new URLSearchParams({id}); if (project != null) parameters.set('project',project);
+        const parameters = new URLSearchParams({id, locale}); if (project != null) parameters.set('project',project);
         const response = await fetch(`/api/info?${parameters}`, {cache:'no-store',signal:controller.signal});
         const data = await response.json();
         if (!response.ok || !data.ok) throw new Error(data.error?.message ?? 'Cannot load reference.');
@@ -181,7 +181,7 @@ export function createReferenceInspector({ project, context, accept = () => true
       if (scene.info.location?.status === 'pending') {
         // Text appears immediately. Only this opened location is geocoded;
         // closing/switching cards aborts its browser request and ignores late data.
-        const parameters = new URLSearchParams({id}); if (project != null) parameters.set('project',project);
+        const parameters = new URLSearchParams({id, locale}); if (project != null) parameters.set('project',project);
         try {
           const response = await fetch(`/api/location?${parameters}`,{cache:'no-store',signal:controller.signal});
           const data = await response.json();

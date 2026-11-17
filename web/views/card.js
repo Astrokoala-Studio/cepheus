@@ -34,6 +34,11 @@ export async function mount(element, initial) {
         }
       }
       const list = document.createElement('dl');
+      if (record.$type !== undefined && !isMissing(record.$type) && record.$type != null) {
+        const term = document.createElement('dt'), description = document.createElement('dd');
+        term.textContent = String(options.locale ?? 'en').startsWith('zh') ? '类型' : 'Category';
+        renderValue(description, record.$type); list.append(term, description);
+      }
       for (const entry of options.detailFields ?? []) {
         const field = typeof entry === 'string' ? entry : entry.field, value = record[field];
         if (value === undefined || isMissing(value)) continue;
@@ -54,7 +59,7 @@ export async function mount(element, initial) {
     for (const [field, value] of Object.entries(record)) {
       if (field === '$id' || (props.options.hideMissing && isMissing(value))) continue;
       const term = document.createElement('dt'), description = document.createElement('dd');
-      term.textContent = field === '$type' ? 'Category' : field;
+      term.textContent = field === '$type' ? (String(props.options.locale ?? 'en').startsWith('zh') ? '类型' : 'Category') : field;
       renderValue(description,value);
       list.append(term, description);
     }

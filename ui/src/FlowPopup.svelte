@@ -17,7 +17,7 @@
   <div class="body">
     {#if item.group}<p class="group">{item.group}</p>{/if}
     {#if item.summary}<p class="summary">{item.summary}</p>{/if}
-    {#if item.details.length}<dl>{#each item.details as detail}<dt>{detail.label}</dt><dd><Value value={detail.raw} /></dd>{/each}</dl>{/if}
+    {#if (item.type && item.type !== item.group) || item.details.length}<dl>{#if item.type && item.type !== item.group}<dt>{words.type}</dt><dd>{item.type}</dd>{/if}{#each item.details as detail}<dt>{detail.label}</dt><dd><Value value={detail.raw} /></dd>{/each}</dl>{/if}
     {#if item.links.length}<div class="sources">{#each item.links as url}<a href={url} target="_blank" rel="noopener noreferrer">{words.source} ↗</a>{/each}</div>{/if}
     {#if position && (resetPosition || custom)}
       <div class="position-info">

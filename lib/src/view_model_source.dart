@@ -25,16 +25,59 @@ Json presentationLayout(dynamic value) {
   return {'positions': checked};
 }
 
+/// A compiled `.cepv`: the ViewModel, plus any declarations that stay local to
+/// this presentation.
+class CompiledViewModel {
+  CompiledViewModel(this.spec, this.localSource, this.localKeys, this.localIds);
+  final Json spec;
+  final String? localSource;
+  final List<String> localKeys, localIds;
+}
+
 /// CEP syntax with presentation semantics; it never publishes model records.
-Json compileViewModelSource(String path, String source, String hash) {
+Json compileViewModelSource(String path, String source, String hash) =>
+    compileViewModelFile(path, source, hash).spec;
+
+CompiledViewModel compileViewModelFile(String path, String source, String hash) {
   final declarations = ModelParser(path, source, hash).parse();
-  if (declarations.length != 1 ||
-      declarations.single['kind'] != 'object' ||
-      declarations.single['type'] != 'ViewModel') {
+  final viewModels = [
+    for (final item in declarations)
+      if (item['kind'] == 'object' && item['type'] == 'ViewModel') item
+  ];
+  if (viewModels.length != 1) {
     throw ModelError('INVALID_PRESENTATION',
         'A .cepv file needs exactly one ViewModel declaration.');
   }
-  final declaration = declarations.single;
+  final declaration = viewModels.single;
+  final local = [
+    for (final item in declarations)
+      if (!identical(item, declaration)) item
+  ];
+  return CompiledViewModel(
+    _compileViewModel(declaration),
+    local.isEmpty ? null : _localSource(source, declaration, declarations),
+    [for (final item in local) item['key'] as String],
+    [for (final item in local) item['id'] as String],
+  );
+}
+
+/// Everything above the ViewModel declaration, with its own block removed.
+String? _localSource(
+    String source, Json viewModel, List<Json> declarations) {
+  final start = (viewModel['origin'] as Json)['line'] as int;
+  final next = [
+    for (final item in declarations)
+      (item['origin'] as Json)['line'] as int
+  ].where((line) => line > start).fold<int?>(null, (a, b) => a == null || b < a ? b : a);
+  final lines = source.split('\n');
+  final from = (start - 1).clamp(0, lines.length);
+  final to = (next == null ? lines.length : next - 1).clamp(0, lines.length);
+  final kept = <String>[...lines.sublist(0, from), ...lines.sublist(to)];
+  final text = kept.join('\n');
+  return text.trim().isEmpty ? null : text;
+}
+
+Json _compileViewModel(Json declaration) {
   Never invalid(String message, [String? field]) =>
       throw ModelError('INVALID_PRESENTATION', message, {
         'source': declaration['origins'][field] ?? declaration['origin'],
@@ -121,6 +164,88 @@ Json compileViewModelSource(String path, String source, String hash) {
       invalid('$key must be text.', key);
     }
     options[key] = input[key];
+  }
+  // Relations declare reference edges once; the field name is the label unless
+  // an override renames or hides it.
+  final relations = options['relations'];
+  final overrides = options['relationOverrides'];
+  if (relations != null && options.containsKey('referenceFields')) {
+    invalid('Use options.relations or options.referenceFields, not both.');
+  }
+  if (overrides != null && relations == null) {
+    invalid('options.relationOverrides needs options.relations.');
+  }
+  if (relations != null) {
+    if (relations is! List ||
+        relations.length > 32 ||
+        relations.any((field) => field is! String || field.isEmpty)) {
+      invalid('options.relations must be a list of up to 32 field names.');
+    }
+    final fields = <String>{};
+    for (final field in relations.cast<String>()) {
+      if (!fields.add(field)) invalid('Duplicate relation field: $field');
+    }
+    options['relations'] = fields.toList();
+  }
+  if (overrides != null) {
+    final declared = (options['relations'] as List).cast<String>().toSet();
+    if (overrides is! Map<String, dynamic>) {
+      invalid('options.relationOverrides must be a field-to-label mapping.');
+    }
+    final normalized = <String, dynamic>{};
+    for (final entry in overrides.entries) {
+      final field = entry.key, value = entry.value;
+      if (!declared.contains(field)) {
+        invalid('relationOverrides names a field missing from relations: $field');
+      }
+      if (value is String) {
+        if (value == field) {
+          invalid('Label already equals the field name: $field. Remove this entry.');
+        }
+        normalized[field] = value;
+        continue;
+      }
+      if (value is! Map<String, dynamic>) {
+        invalid('relationOverrides.$field must be a label or a mapping.');
+      }
+      for (final key in value.keys) {
+        if (!['label', 'summary', 'details', 'links'].contains(key)) {
+          invalid('Unknown relation override key: $key');
+        }
+      }
+      final spec = <String, dynamic>{};
+      for (final key in ['label', 'summary', 'links']) {
+        if (!value.containsKey(key)) continue;
+        final text = value[key];
+        if (text is! String || (key != 'label' && text.isEmpty)) {
+          invalid('relationOverrides.$field.$key must be text.');
+        }
+        if (key == 'label' && text == field) {
+          invalid('Label already equals the field name: $field. Remove this entry.');
+        }
+        spec[key] = text;
+      }
+      if (value.containsKey('details')) {
+        final details = value['details'];
+        if (details is Map<String, dynamic>) {
+          if (details.values.any((label) => label is! String || label.isEmpty)) {
+            invalid('Relation detail labels must be nonempty text.');
+          }
+          spec['details'] = [
+            for (final detail in details.entries)
+              {'field': detail.key, 'label': detail.value},
+          ];
+        } else if (details is List &&
+            details.every((field) => field is String && field.isNotEmpty)) {
+          spec['details'] = details;
+        } else {
+          invalid('relationOverrides.$field.details must be a list of fields '
+              'or a field-to-label mapping.');
+        }
+      }
+      normalized[field] = spec;
+    }
+    options['relationOverrides'] = normalized;
   }
   final data = input.containsKey('data')
       ? object(input['data'], 'data')
@@ -278,7 +403,9 @@ Set<String> _inferredFields(
       }
     }
   } else if (!['groups', 'rows', 'records'].contains(role)) {
-    if (preset == 'star-map' && from == 'objects') fields.add(r'$type');
+    // Cards show the object category by default, so every object dataset
+    // carries it without an explicit `fields` entry.
+    if (from == 'objects') fields.add(r'$type');
     add(options['idField']);
     add(options['labelField'] ?? (preset == 'star-map' ? '名称' : 'label'));
     add(options['summaryField'] ?? (preset == 'star-map' ? '简介' : 'summary'));
@@ -306,6 +433,21 @@ Set<String> _inferredFields(
     final references = options['referenceFields'];
     if (references is List) {
       for (final field in references) add(field);
+    }
+    final relations = options['relations'];
+    if (relations is List) {
+      for (final field in relations) add(field);
+      final overrides = options['relationOverrides'];
+      if (overrides is Map)
+        for (final spec in overrides.values) {
+          if (spec is! Map) continue;
+          add(spec['summary']);
+          add(spec['links']);
+          final details = spec['details'];
+          if (details is List)
+            for (final detail in details)
+              add(detail is Map ? detail['field'] : detail);
+        }
     }
   }
   return fields;

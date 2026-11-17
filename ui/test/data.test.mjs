@@ -44,6 +44,11 @@ test('flow popup details preserve references, custom labels and safe source URLs
   assert.deepEqual(model.items[0].details,[{label:'People',raw:[{$ref:'Ada'}],value:'@Ada'}]);
   assert.deepEqual(model.items[0].links,['https://example.org']);
 });
+test('items expose the object category so cards can state their type',()=>{
+  const model=flowData({nodes:set(['$id','$type','label'],[['aux','辅助','辅助']])});
+  assert.equal(model.items[0].type,'辅助');
+  assert.equal(timelineData({items:set(['$id','$type'],[['event','事件']])}).items[0].type,'事件');
+});
 test('flow merges overlapping projections, preserves known values and reports unloaded endpoints', () => {
   const graph = flowData({
     first: set(['$id', 'label'], [['a', 'Alpha'], ['b', 'Beta']]),
@@ -64,6 +69,28 @@ test('flow reference links stay unlabelled unless a semantic label is supplied',
   const data={nodes:set(['$id','next'],[['a',{$ref:'b'}],['b',null]])};
   assert.equal(flowData(data,{referenceFields:['next']}).edges[0].label,'');
   assert.equal(flowData(data,{referenceFields:['next'],referenceLabels:{next:'Depends on'}}).edges[0].label,'Depends on');
+});
+test('flow relations label edges with the field name and only override exceptions',()=>{
+  const data={nodes:set(['$id','派生自','使用'],[['a',{$ref:'b'},{$ref:'c'}],['b',null,null],['c',null,null]])};
+  assert.equal(flowData(data,{relations:['派生自']}).edges[0].label,'派生自');
+  const renamed=flowData(data,{relations:['派生自'],relationOverrides:{派生自:'引用'}});
+  assert.equal(renamed.edges[0].label,'引用');
+  const hidden=flowData(data,{relations:['派生自'],relationOverrides:{派生自:'',使用:''}});
+  assert.ok(hidden.edges.every((edge)=>edge.label===''));
+  const two=flowData(data,{relations:['派生自','使用']});
+  assert.deepEqual(two.edges.map((edge)=>[edge.source,edge.target,edge.label]),
+    [['a','b','派生自'],['a','c','使用']]);
+});
+test('flow relation overrides bind explanation, details and sources from the source record',()=>{
+  const data={nodes:set(['$id','涉及','说明','依据','链接'],[
+    ['a',{$ref:'b'},'判定依据','原文第三章',['https://example.org','javascript:bad']],
+    ['b',null,null,null,null]])};
+  const graph=flowData(data,{relations:['涉及'],relationOverrides:{涉及:{label:'引用',summary:'说明',details:{依据:'依据'},links:'链接'}}});
+  assert.equal(graph.edges[0].label,'引用');
+  assert.equal(graph.edges[0].summary,'判定依据');
+  assert.equal(graph.edges[0].details[0].label,'依据');
+  assert.equal(graph.edges[0].details[0].value,'原文第三章');
+  assert.deepEqual(graph.edges[0].links,['https://example.org']);
 });
 test('flow edges retain independently mapped explanations, details and source links',()=>{
   const graph=flowData({nodes:set(['$id'],[['a'],['b']]),edges:set(['$source','$target','meaning','explanation','reviewer','urls'],

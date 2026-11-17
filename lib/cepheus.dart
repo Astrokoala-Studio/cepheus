@@ -16,3 +16,4 @@ export 'src/mcp_server.dart' show McpServer;
 export 'src/presentation_server.dart' show PresentationServer;
 export 'src/presentation.dart'
     show PresentationDocument, PresentationViewModel, PresentationService;
+export 'src/presentation_index.dart' show PresentationIndex;

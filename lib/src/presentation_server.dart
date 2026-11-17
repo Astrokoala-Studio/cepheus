@@ -10,6 +10,7 @@ import 'codec.dart';
 import 'core/parser.dart';
 import 'core/query.dart';
 import 'presentation.dart';
+import 'presentation_index.dart';
 import 'project_host.dart';
 import 'info_card.dart';
 import 'version.dart';
@@ -24,6 +25,7 @@ class PresentationServer {
   final String address;
   final String? presentation;
   late final _infoCards = InfoCardService(host);
+  late final _presentations = PresentationIndex(host);
   HttpServer? _server;
   Future<void> Function()? _releaseWatch;
   final _done = Completer<void>();
@@ -206,7 +208,13 @@ class PresentationServer {
         await _json(request, {
           'ok': true,
           'project': host.projectName(project),
+          'projectPath': project ?? host.defaultProject,
           ..._graph(project: project)
+        });
+      case '/api/presentations':
+        await _json(request, {
+          'ok': true,
+          ..._presentations.list(project: project),
         });
       case '/api/scene':
         final presentation = parameters['presentation'];
@@ -223,15 +231,19 @@ class PresentationServer {
         final id = parameters['id'];
         if (id == null)
           throw ModelError('INVALID_QUERY', 'Missing reference ID.');
-        await _json(request,
-            {'ok': true, 'scene': _infoCards.scene(id, project: project)});
+        await _json(request, {
+          'ok': true,
+          'scene': _infoCards.scene(id,
+              project: project, locale: parameters['locale'])
+        });
       case '/api/location':
         final id = parameters['id'];
         if (id == null)
           throw ModelError('INVALID_QUERY', 'Missing reference ID.');
         await _json(request, {
           'ok': true,
-          'scene': await _infoCards.locationScene(id, project: project)
+          'scene': await _infoCards.locationScene(id,
+              project: project, locale: parameters['locale'])
         });
       case '/api/query':
         final bytes = <int>[];

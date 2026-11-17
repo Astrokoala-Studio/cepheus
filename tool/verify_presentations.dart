@@ -24,8 +24,8 @@ List<Map<String, dynamic>> records(Map dataset) {
 Future<void> main() async {
   final repo = File.fromUri(Platform.script).parent.parent;
   final novel = ProjectHost(Directory(p.join(repo.path, 'examples', '三国演义')));
-  final scene = PresentationService(novel)
-      .scene('曹操平定河北.cepv', requireFresh: true);
+  final scene =
+      PresentationService(novel).scene('曹操平定河北.cepv', requireFresh: true);
   final events = records(scene['datasets']['items']);
   check(
       events.length == 7, 'Seven scoped events, with one compact presentation');
@@ -201,8 +201,9 @@ Future<void> main() async {
         check(
             sha256.convert(bytes).toString() ==
                 sha256
-                    .convert(
-                        File(p.join(repo.path, 'web', asset)).readAsBytesSync())
+                    .convert(utf8.encode(File(p.join(repo.path, 'web', asset))
+                        .readAsStringSync()
+                        .replaceAll('\r\n', '\n')))
                     .toString(),
             'Served asset matches its checked-in output: $asset');
         if (asset.endsWith('.js'))
