@@ -1,18 +1,15 @@
 // Compatibility host for the built-in explorer. Rendering lives in the reusable
 // star-map view; project HTML presentations use their runtime scene instead.
 import { mount } from '/cepheus/views/star-map.js';
+import { createViewContext } from '/cepheus/client.js';
 
 const element = document.getElementById('scene');
 try {
   const response = await fetch('/api/graph');
   const graph = await response.json();
   if (!response.ok || !graph.ok) throw new Error(graph.error?.message ?? '无法读取模型');
-  const listeners = new Set();
-  const context = {
-    selection: null,
-    select(identity) { this.selection = identity; for (const listener of listeners) listener(identity); },
-    subscribe(listener) { listeners.add(listener); return () => listeners.delete(listener); },
-  };
+  const context = createViewContext({project:null,root:element});
+  context.refreshReferences({model:{revision:graph.revision,stale:graph.stale},views:[{options:{locale:'zh'}}]});
   const lifecycle = mount(element, {
     scene: { model: { revision: graph.revision, stale: graph.stale }, presentation: { title: graph.project } },
     data: {
@@ -24,7 +21,7 @@ try {
     context,
   });
   document.querySelector('[data-cepheus-status]').textContent = `${graph.stale ? '源文件有错误 · 显示 ' : ''}revision ${graph.revision ?? '—'}`;
-  window.addEventListener('pagehide', () => lifecycle.dispose(), { once: true });
+  window.addEventListener('pagehide', () => {lifecycle.dispose();context.dispose();}, { once: true });
 } catch (error) {
   element.textContent = error.message;
   document.querySelector('[data-cepheus-status]').textContent = '无法读取模型';

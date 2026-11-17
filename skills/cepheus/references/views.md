@@ -79,8 +79,22 @@ query, configured once by type as described below.
 
 ## Automatic reference info
 
+Reference hover is a platform default, shared by every runtime surface and
+presentation. One inspector per document routes references to the owning host's
+project and context, including nested maps, lists and Shadow DOM. A ViewModel
+needs no hover code or extra card data. `connect()` creates the host context
+automatically. Additional host surfaces use `createViewContext({project, root})`
+once, call `context.refreshReferences(scene)` with publication/locale changes
+and `context.dispose()` when removed. Pass `root` when multiple project surfaces
+share a document. Views receive that context; they do not create inspectors.
+
+Use `renderValue(element, value)` or `valueParts(value)` for typed values. Custom
+DOM reference elements retain `data-cepheus-ref="ID"`. Text that merely includes
+an `@` is not a reference. Canvas renderers can use `context.inspect(identity,
+anchor)` with their own picked anchor, while sharing the same card service.
+
 The SDK recognizes typed reference values, never plain text that happens to
-contain `@`. The built-in timeline, table and card render their reference values
+contain `@`. The built-in timeline, table, card and model browser render reference values
 as names. Hover or deliberate Tab focus opens a transient tooltip. Restored or
 programmatic focus and polling never open a closed tooltip. Moving away closes
 it; moving into it keeps it open. Clicking a reference or the tooltip pins it.

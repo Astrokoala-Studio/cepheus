@@ -1,7 +1,9 @@
 import {valueType, editValue, fieldUpdate, fieldRemoval, fieldSources, preferredFieldSource} from './field-editor.js';
+import {createViewContext} from './client.js';
 const app = document.querySelector('.model-browser');
 const navigation = new URLSearchParams(location.search);
 const project = navigation.get('project') ?? '.';
+const viewContext = createViewContext({project,root:app});
 // Breaking view schemas need separate namespaces: stale open tabs must never
 // normalize and overwrite a newer client's relation definitions.
 const legacyStorageKey = `cepheus.browser:${project}`;
@@ -22,6 +24,7 @@ if (['items','schema'].includes(navigation.get('mode'))) state.mode = navigation
 if (['all','object','edge','group'].includes(navigation.get('kind'))) state.kind = navigation.get('kind');
 const systemTheme = matchMedia('(prefers-color-scheme: dark)');
 let data = null, error = '', controller, generation = 0, debounce, polling = false;
+let searchComposing = false;
 let moreController, loadingMore = false, moreError = '', infiniteObserver;
 const l = (en, zh) => state.locale === 'zh' ? zh : en;
 const esc = (value) => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -92,7 +95,8 @@ function valueHtml(value) {
   if (value === null) return '<span class="mb-shape">null</span>';
   if (Array.isArray(value)) return value.length ? `<span class="mb-value-list">${value.map(valueHtml).join(' · ')}</span>` : '<span class="mb-shape">[]</span>';
   if (value && typeof value === 'object') {
-    if (value.$ref) return `<button type="button" class="mb-ref" data-action="reference" data-id="${esc(value.$ref)}">@${esc(value.$ref)}</button>`;
+    if (value.$ref) return `<button type="button" class="mb-ref" data-cepheus-ref="${esc(value.$ref)}" data-action="reference" data-id="${esc(value.$ref)}">@${esc(value.$ref)}</button>`;
+    if (value.$map) return `<span class="mb-file-value">{${Object.entries(value.$map).map(([key,item]) => `${esc(key)}: ${valueHtml(item)}`).join(', ')}}</span>`;
     return `<span class="mb-file-value">${esc(JSON.stringify(value.$map ?? value))}</span>`;
   }
   return `<span>${esc(typeof value === 'number' ? num(value) : value)}</span>`;
@@ -295,7 +299,7 @@ function fieldInspector() {
   return `<aside class="mb-inspector" aria-label="${l('Field inspector','字段详情')}"><div class="mb-inspector-top"><span>${l('Field inspector','字段详情')}</span></div><div class="mb-inspector-title"><h3>${esc(pathLabel(fieldPath(field)))}</h3><span class="mb-shape">${esc(shapes(field))}</span></div><div class="mb-field-details">${relationControls}${metric(l('Present in','出现于'),`${field.presentCount} / ${data.totalRecords}`)}${field.missingCount ? metric(l('Missing in','缺失'),num(field.missingCount)) : ''}${field.nullCount ? metric('null',num(field.nullCount)) : ''}${field.emptyCount ? metric(l('Empty','空值'),num(field.emptyCount)) : ''}${statistics}${list?.length ? `<h4>${l('List length','列表长度')}</h4>${metric(l('Mean','平均'),num(list.length.mean))}${metric(l('Range','范围'),`${list.length.min} – ${list.length.max}`)}` : ''}${values}<button class="mb-primary" data-action="instances">${field.relation ? l('Show in table','在表格中查看') : l(`Browse ${field.presentCount} items`,`查看 ${field.presentCount} 个条目`)} →</button></div></aside>`;
 }
 function referenceSection(title, values, total, incoming = false) {
-  return `<section class="mb-reference-section"><h4>${title} <span class="mb-count">${total}</span></h4>${values.length ? values.map(entry => `<div class="mb-reference-row"><button class="mb-ref" data-action="${incoming ? 'navigate' : 'reference'}" ${incoming ? `data-key="${esc(entry.key)}"` : `data-id="${esc(entry.id)}"`}>${esc(incoming ? label(entry) : '@' + entry.id)}</button><small>${esc(incoming ? entry.type : pathLabel(entry.property))}</small></div>`).join('') : `<span class="mb-description">${l('None in this model','当前模型中没有引用')}</span>`}${total > values.length ? `<p class="mb-stat-note">${l(`Showing ${values.length} of ${total}`,`显示 ${values.length} / ${total} 条`)}</p>` : ''}</section>`;
+  return `<section class="mb-reference-section"><h4>${title} <span class="mb-count">${total}</span></h4>${values.length ? values.map(entry => `<div class="mb-reference-row"><button class="mb-ref" ${entry.id && entry.kind !== 'edge' ? `data-cepheus-ref="${esc(entry.id)}"` : ''} data-action="${incoming ? 'navigate' : 'reference'}" ${incoming ? `data-key="${esc(entry.key)}"` : `data-id="${esc(entry.id)}"`}>${esc(incoming ? label(entry) : '@' + entry.id)}</button><small>${esc(incoming ? entry.type : pathLabel(entry.property))}</small></div>`).join('') : `<span class="mb-description">${l('None in this model','当前模型中没有引用')}</span>`}${total > values.length ? `<p class="mb-stat-note">${l(`Showing ${values.length} of ${total}`,`显示 ${values.length} / ${total} 条`)}</p>` : ''}</section>`;
 }
 function itemProperty(field, value, index = null) {
   const editing = fieldEditor?.editing && fieldEditor.record.key === data.record.key && fieldEditor.field === field;
@@ -312,6 +316,9 @@ function itemInspector() {
   return `<aside class="mb-inspector" aria-label="${l('Item inspector','条目详情')}"><div class="mb-inspector-top"><span>${l('Item inspector','条目详情')}</span></div><div class="mb-inspector-title"><h3>${esc(label(record))}</h3><button class="mb-inline-button" data-action="show-schema"><span class="mb-type-tag">${esc(record.kind === 'object' ? record.type : kindName(record.kind))}</span>${l('View schema','查看结构')} ↗</button></div><nav class="mb-inspector-tabs" aria-label="${l('Item details','条目信息')}">${[['properties',l('Properties','属性')],['references',l('References','引用')],['source',l('Source','来源')]].map(([key,text]) => `<button data-action="detail" data-detail="${key}" class="${state.detail === key ? 'active' : ''}" aria-pressed="${state.detail === key}">${text}</button>`).join('')}</nav>${body}</aside>`;
 }
 function render({scrollTop, prependHeight, resetInspector = false, resetList = false} = {}) {
+  // Replacing an input's DOM node ends the browser's native IME session.
+  // Composition end always schedules a fresh query/render with committed text.
+  if (searchComposing) return;
   const previousViewport = app.querySelector('.mb-list-viewport');
   const previousScroll = scrollTop ?? previousViewport?.scrollTop ?? 0;
   const previousLeft = resetList ? 0 : previousViewport?.scrollLeft ?? 0;
@@ -321,7 +328,8 @@ function render({scrollTop, prependHeight, resetInspector = false, resetList = f
   applyTheme(); document.documentElement.lang = state.locale === 'zh' ? 'zh-CN' : 'en';
   document.title = `Cepheus · ${l('Model browser','模型浏览器')}`;
   const focus = app.contains(document.activeElement) ? document.activeElement : null;
-  const searchFocused = focus?.matches('input[type=search]'), cursor = searchFocused ? focus.selectionStart : null;
+  const searchFocused = focus?.matches('input[type=search]');
+  const searchSelection = searchFocused ? [focus.selectionStart,focus.selectionEnd,focus.selectionDirection] : null;
   const preference = focus?.dataset.preference;
   const fieldFocus = focus?.dataset.fieldInput;
   const fieldSelection = focus?.matches('input[data-field-input],textarea[data-field-input]') ? [focus.selectionStart,focus.selectionEnd] : null;
@@ -331,7 +339,7 @@ function render({scrollTop, prependHeight, resetInspector = false, resetList = f
   const focusedKey = focus?.matches('button[data-action="record"]') ? focus.dataset.key : null;
   if (data?.fields?.length && !data.fields.some(field => pathKey(fieldPath(field)) === state.field)) state.field = pathKey(fieldPath(data.fields[0]));
   app.innerHTML = header() + (error ? `<div class="mb-message" role="alert">${esc(error)}<button class="mb-inline-button" data-action="retry">${l('Retry','重试')}</button></div>` : '') + (data ? `<div class="mb-body">${sidebar()}<main class="mb-center">${toolbar()}<section>${state.mode === 'schema' ? schemaTable() : itemTable()}</section></main>${state.mode === 'schema' ? fieldInspector() : itemInspector()}</div><footer class="mb-footer"><span>${num(data.overview.total)} ${l('items','条目')}</span><span>${num(data.overview.types.length)} ${l('types','类型')}</span><span>${num(data.overview.sources.length)} ${l('source files','来源文件')}</span><span>${l('Observed schema','从条目观测结构')}</span></footer>` : !error ? `<div class="mb-empty" role="status">${l('Loading model…','正在读取模型…')}</div>` : '');
-  if (searchFocused) { const input = app.querySelector('input[type=search]'); input?.focus({preventScroll:true}); try { input?.setSelectionRange(cursor,cursor); } catch {} }
+  if (searchFocused) { const input = app.querySelector('input[type=search]'); input?.focus({preventScroll:true}); try { input?.setSelectionRange(...searchSelection); } catch {} }
   else if (preference) app.querySelector(`[data-preference="${preference}"]`)?.focus({preventScroll:true});
   else if (focusedKey) app.querySelector(`button[data-action="record"][data-key="${CSS.escape(focusedKey)}"]`)?.focus({preventScroll:true});
   const viewport = app.querySelector('.mb-list-viewport');
@@ -364,6 +372,10 @@ function render({scrollTop, prependHeight, resetInspector = false, resetList = f
     pendingColumnFocus = null;
   } else if (sortFocus) app.querySelector(`button[data-sort="${CSS.escape(sortFocus)}"]`)?.focus({preventScroll:true});
   observeMore();
+  refreshReferences();
+}
+function refreshReferences() {
+  if (data) viewContext.refreshReferences({model:{session:data.session,revision:data.revision,stale:data.stale,diagnosticCount:data.diagnosticCount},views:[{options:{locale:state.locale}}]});
 }
 async function request(parameters, signal) {
   const response = await fetch(`/api/browser?${new URLSearchParams({project,...parameters})}`, {signal});
@@ -372,6 +384,7 @@ async function request(parameters, signal) {
   return body.result;
 }
 async function load() {
+  if (searchComposing) return;
   const sequence = ++generation; controller?.abort(); moreController?.abort(); loadingMore = false; moreError = ''; infiniteObserver?.disconnect(); controller = new AbortController();
   app.setAttribute('aria-busy','true');
   try {
@@ -402,7 +415,7 @@ function parameters() {
   return {mode:state.mode,kind:state.kind,type:state.type,source:state.source,q:state.q,hasField:state.hasField,scroll:'1',session:data?.session ?? '',revision:String(data?.revision ?? ''),...(Array.isArray(view.columns) ? {columns:JSON.stringify(view.columns)} : {}),...(view.sort ? {sort:JSON.stringify(view.sort)} : {}),...(view.relations?.length ? {relations:JSON.stringify(view.relations)} : {}),...(state.related ? {related:JSON.stringify(state.related)} : {})};
 }
 async function loadMore(direction = 1) {
-  if (!data || loadingMore || app.getAttribute('aria-busy') === 'true') return;
+  if (searchComposing || !data || loadingMore || app.getAttribute('aria-busy') === 'true') return;
   const firstPage = data.startPage ?? data.page, key = state.mode === 'schema' ? 'fields' : 'items';
   const loaded = data[key]?.length ?? 0, last = firstPage * data.pageSize + loaded;
   if (direction < 0 ? firstPage === 0 : last >= data.total) return;
@@ -559,11 +572,32 @@ app.addEventListener('drop',event => {
   paths.splice(destination,0,path); chooseColumns(paths,source);
 });
 app.addEventListener('dragend',() => { draggedColumn = null; app.querySelectorAll('.mb-column-drop').forEach(node => node.classList.remove('mb-column-drop')); });
+function pauseSearchLoads() {
+  ++generation; controller?.abort(); moreController?.abort(); loadingMore = false;
+  infiniteObserver?.disconnect(); app.setAttribute('aria-busy','false');
+}
+function beginSearchComposition() {
+  if (searchComposing) return;
+  searchComposing = true; clearTimeout(debounce); debounce = null; pauseSearchLoads();
+}
+function queueSearch(value) {
+  clearTimeout(debounce); state.q = value; state.page = 0; pauseSearchLoads();
+  debounce = setTimeout(() => {debounce = null;load();},150);
+}
+app.addEventListener('compositionstart',event => {if (event.target.matches('input[type=search]')) beginSearchComposition();});
+app.addEventListener('compositionend',event => {
+  if (!event.target.matches('input[type=search]')) return;
+  searchComposing = false; queueSearch(event.target.value);
+});
+app.addEventListener('focusout',event => {
+  if (searchComposing && event.target.matches('input[type=search]')) {searchComposing = false;queueSearch(event.target.value);}
+});
 app.addEventListener('input', event => {
   if (event.target.matches('[data-field-input]') && fieldEditor) { const key = event.target.dataset.fieldInput; if (key === 'field' || key === 'value') fieldEditor[key] = event.target.value; return; }
   if (event.target.matches('[data-relation-input="name"]') && relationEditor) {relationEditor.name = event.target.value;app.querySelector('[data-relation-form] button[type=submit]').disabled = !validRule(relationEditor) || relationEditor.loading;return;}
   if (!event.target.matches('input[type=search]')) return;
-  state.q = event.target.value; state.page = 0; clearTimeout(debounce); debounce = setTimeout(() => { debounce = null; load(); },150);
+  if (searchComposing || event.isComposing) {beginSearchComposition();return;}
+  queueSearch(event.target.value);
 });
 app.addEventListener('submit',event => {
   if (event.target.matches('[data-field-form]')) {event.preventDefault();saveField();}
@@ -598,11 +632,12 @@ window.addEventListener('storage', event => {
   render();
 });
 const poll = setInterval(async () => {
-  if (polling || fieldEditor || document.hidden || app.getAttribute('aria-busy') === 'true' || loadingMore || debounce) return;
+  if (polling || searchComposing || fieldEditor || document.hidden || app.getAttribute('aria-busy') === 'true' || loadingMore || debounce) return;
   polling = true;
   try {
     const response = await fetch(`/api/status?${new URLSearchParams({project})}`), body = await response.json();
     if (body.ok && (!data || body.status.session !== data.session || body.status.revision !== data.revision || body.status.stale !== data.stale || body.status.diagnosticCount !== data.diagnosticCount)) { state.page = 0; await load(); }
+    else if (body.ok) refreshReferences();
   } catch { /* Keep the current publication during a transient disconnect. */ }
   finally { polling = false; }
 },2500);

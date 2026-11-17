@@ -1,0 +1,78 @@
+import {createRequire} from 'node:module';
+import {fileURLToPath} from 'node:url';
+import {mkdtemp,writeFile,readFile,mkdir,rm} from 'node:fs/promises';
+import {spawn} from 'node:child_process';
+import {tmpdir} from 'node:os';
+import path from 'node:path';
+import assert from 'node:assert/strict';
+const repo=path.dirname(path.dirname(fileURLToPath(import.meta.url)));
+const {chromium}=createRequire(path.join(repo,'.dart_tool/browser-check/package.json'))('playwright');
+const root=await mkdtemp(path.join(tmpdir(),'cepheus-reference-surfaces-'));
+await writeFile(path.join(root,'.cepignore'),'/other/\n');await mkdir(path.join(root,'other'));
+await writeFile(path.join(root,'facts.cep'),'Person Ada\n  label: Ada\n  summary: A concise biography\n  team: @Lab\n  sources: ["https://example.org/ada", "javascript:alert(1)"]\nPlace Lab\n  label: Research lab\n  note: A shared workplace\nThing Plain\n  note: No custom card\nEvent event\n  label: Review\n  order: 1\n  actor: @Ada\n  location: @Lab\n  fallback: @Plain\n  nested:\n    actor: @Ada\n  literal: "@NotAReference"\n');
+await writeFile(path.join(root,'cards.cepv'),'InfoCard Person\n  label: label\n  summary: summary\n  details:\n    team: Workplace\n  links: sources\nInfoCard Place\n  label: label\n  summary: note\n');
+await writeFile(path.join(root,'timeline.cepv'),'ViewModel References\n  presentation: timeline\n  items:\n    type: Event\n  label: label\n  order: order\n  details: [actor, location, fallback, nested, literal]\n');
+await writeFile(path.join(root,'other','facts.cep'),'Person Ada\n  label: Other Ada\n  summary: Other project biography\n');
+await writeFile(path.join(root,'other','cards.cepv'),'InfoCard Person\n  label: label\n  summary: summary\n');
+await writeFile(path.join(root,'reference-info.html'),await readFile(path.join(repo,'tool/fixtures/reference-info.html'),'utf8'));
+await writeFile(path.join(root,'surfaces.html'),`<!doctype html><meta charset="utf-8"><style>section{padding:30px;margin:10px}button{font-size:16px}#a{color-scheme:dark}#b{color-scheme:light}</style><section id="a"></section><section id="b"></section><script type="module">
+import {createViewContext,renderValue} from '/cepheus/client.js';
+window.a=createViewContext({project:'.'});window.b=createViewContext({project:'other',root:document.querySelector('#b')});
+for(const context of [a,b])context.refreshReferences({model:{revision:1},views:[{options:{locale:'zh'}}]});
+renderValue(document.querySelector('#a'),{$map:{person:{$ref:'Ada'}}});renderValue(document.querySelector('#b'),{$ref:'Ada'});window.ready=true;
+</script>`);
+const server=spawn(path.join(repo,'dist',process.platform==='win32'?'cepheus.exe':'cepheus'),['serve','--root',root,'--port','0'],{windowsHide:true,env:{...process.env,CEPHEUS_WEB_DIR:path.join(repo,'web')}});
+let browser;
+try {
+ const base=await new Promise((resolve,reject)=>{server.on('error',reject);server.stdout.on('data',chunk=>{const match=String(chunk).match(/listening on (http:\/\/[^\s]+)/);if(match)resolve(match[1]);});server.on('exit',code=>reject(new Error('Server exited: '+code)));});
+ browser=await chromium.launch({headless:true,...(process.platform==='win32'?{channel:'msedge'}:{})});
+ const context=await browser.newContext({locale:'zh-CN',colorScheme:'dark',viewport:{width:1280,height:900}});
+ const page=await context.newPage();page.setDefaultTimeout(15000);
+ const errors=[],reads=[];page.on('pageerror',error=>errors.push(error.message));
+ page.on('request',request=>{const url=new URL(request.url());if(url.pathname==='/api/info')reads.push({id:url.searchParams.get('id'),project:url.searchParams.get('project')});});
+ const info=()=>page.locator('[data-cepheus-info]');
+ const card=title=>page.waitForFunction(title=>{const host=document.querySelector('[data-cepheus-info]');return host?.style.display==='block'&&host.shadowRoot.querySelector('strong')?.textContent===title&&host.shadowRoot.querySelector('main').textContent.length>0;},title);
+ const hidden=()=>info().waitFor({state:'hidden'});
+ await page.goto(base+'p/Lg/reference-info.html');await page.waitForFunction(()=>document.querySelector('#result').textContent.startsWith('PASS')||document.querySelector('#result').textContent.startsWith('FAIL'));
+ assert.match(await page.locator('#result').innerText(),/^PASS/,await page.locator('#report').innerText());
+
+ await page.goto(base+'browser.html?type=Event');await page.waitForSelector('.model-browser[aria-busy="false"] .mb-table');reads.length=0;
+ assert.equal(await info().count(),0,'The browser does not open or preload info until a reference is hovered');
+ await page.locator('[data-field-row="literal"] .mb-property-value').hover();await page.waitForTimeout(220);assert.equal(reads.length,0,'Plain @text is not guessed to be a reference');
+ const actor=page.locator('[data-field-row="actor"] [data-cepheus-ref="Ada"]');await actor.hover();await card('Ada');
+ assert.equal(await info().locator('main p').innerText(),'A concise biography');assert.equal(await info().locator('header button').isVisible(),false);
+ assert.equal(await page.locator('.mb-inspector-title h3').innerText(),'event');
+ assert.equal(await info().evaluate(node=>getComputedStyle(node).colorScheme),'dark','Default cards follow the host appearance');
+ await actor.click();assert.equal(await info().getAttribute('data-pinned'),'true');assert.equal(await info().locator('header button').isVisible(),true);
+ assert.equal(await page.locator('.mb-inspector-title h3').innerText(),'event','Pinning reference info preserves the browser selection');
+ const factsPath=path.join(root,'facts.cep');await writeFile(factsPath,(await readFile(factsPath,'utf8')).replace('A concise biography','Updated biography'));
+ await page.waitForFunction(()=>document.querySelector('[data-cepheus-info]')?.shadowRoot.querySelector('main').textContent.includes('Updated biography'));
+ assert.equal(await info().getAttribute('data-pinned'),'true','Pinned global info follows runtime publication even after its browser trigger is replaced');
+ await page.keyboard.press('Escape');await hidden();
+ await page.locator('[data-field-row="nested"] [data-cepheus-ref="Ada"]').hover();await card('Ada');
+ await page.locator('.mb-brand').click();await hidden();
+ await page.locator('[data-field-row="location"] [data-cepheus-ref="Lab"]').hover();await card('Research lab');
+ await page.locator('.mb-brand').click();await hidden();
+ await page.locator('[data-field-row="fallback"] [data-cepheus-ref="Plain"]').hover();await card('Plain');assert.match(await info().locator('main').innerText(),/No custom card/);
+ await page.locator('.mb-brand').click();await hidden();
+
+ await page.goto(base+'p/Lg/surfaces.html');await page.waitForFunction(()=>window.ready);reads.length=0;
+ await page.locator('#a [data-cepheus-ref]').hover();await card('Ada');assert.equal(await info().count(),1);
+ await page.locator('#b [data-cepheus-ref]').hover();await card('Other Ada');assert.match(await info().locator('main').innerText(),/Other project biography/);
+ assert.equal(await info().count(),1,'All surfaces use one document-level tooltip');assert.deepEqual(reads.map(read=>read.project),['.','other'],'Identical IDs resolve in the hovered surface project');
+ await page.locator('#b [data-cepheus-ref]').click();assert.equal(await info().getAttribute('data-pinned'),'true');
+ await page.locator('#a [data-cepheus-ref]').hover();await page.waitForTimeout(220);assert.equal(await info().locator('strong').innerText(),'Other Ada','A different surface cannot replace pinned info on hover');
+ await page.keyboard.press('Escape');await hidden();
+ let release, started;const gate=new Promise(resolve=>{release=resolve;}),pending=new Promise(resolve=>{started=resolve;});
+ await page.route('**/api/info?**',async route=>{if(new URL(route.request().url()).searchParams.get('project')!=='.')return route.continue();const response=await route.fetch();started();await gate;await route.fulfill({response}).catch(()=>{});});
+ await page.locator('#a [data-cepheus-ref]').hover();await pending;await page.locator('#b [data-cepheus-ref]').hover();await card('Other Ada');release();
+ await page.waitForTimeout(220);assert.equal(await info().locator('strong').innerText(),'Other Ada','Late responses cannot leak another project into the shared card');await page.unroute('**/api/info?**');
+ await page.evaluate(()=>b.dispose());await hidden();
+ await page.locator('#a [data-cepheus-ref]').hover();await card('Ada');assert.equal(await info().count(),1,'Releasing one host preserves the other host');
+ await page.evaluate(()=>a.dispose());assert.equal(await info().count(),0,'The last host removes the global tooltip and event listeners');
+ assert.deepEqual(errors,[]);
+ console.log('Global references: OK (existing presentation lifecycle, browser references, nested values, defaults/fallback, hover/pin/close, host appearance, project isolation and shared disposal)');
+} finally {
+ await browser?.close();server.kill();await new Promise(resolve=>server.exitCode!=null?resolve():server.once('exit',resolve));
+ if(path.dirname(root)===tmpdir()&&path.basename(root).startsWith('cepheus-reference-surfaces-'))await rm(root,{recursive:true,force:true});
+}

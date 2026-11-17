@@ -139,6 +139,9 @@ Presentation SDK 仍每 2.5 秒检查更新；这是浏览器接收变化的节�
 并保存节点位置等呈现状态。它连接模型与通用 renderer；事实保存在 `.cep`。
 类型默认卡片使用独立 `.cepv` 中的 `InfoCard TYPE` 注册。校验与 scene 求值复用
 同一份实现；`validate --viewmodel 文件.cepv` 会执行查询和绑定。
+引用 hover 是全局默认能力：presentation、模型浏览器及其他 view 宿主共用一套 InfoCard
+服务。带身份的引用自动悬停显示，点击固定，卡片外点击或 Esc 关闭；普通 `@文本` 不会
+被猜成引用。数组、嵌套映射和 Shadow DOM 中的引用也保留该能力，无需在 ViewModel 中编写。
 
 默认只写一个 `*.cepv`：复用 CEP 语法选择 presentation、选择记录并映射字段；
 runtime 自动推导查询投影。`.cep` 保存事实，`.cepv` 保存 ViewModel。
@@ -293,6 +296,7 @@ cepheus guide --topic presentations
 `--address` 和 `--port` 配置；本地服务没有远程认证层。
 
 模型浏览器的条目与结构切换位于列表标题旁，类型、来源和搜索控制查询范围。
+搜索框在中文输入法选字期间暂停搜索与界面替换，确认文字后再筛选，并保留光标和选区。
 表格滚动时分批加载；选择类型后，自动显示非空覆盖率最高的 4 个字段及逐条值，
 列名旁显示覆盖率。长值仅做预览，点击条目查看完整内容。
 在“结构”中勾选字段，拖动或用上下箭头调整列顺序；点击条目表的列名切换升序、
@@ -347,6 +351,8 @@ verify 使用隔离临时项目检查项目范围、HTML spec、跨 dataset revi
 npm install --prefix .dart_tool/browser-check --no-package-lock playwright
 node tool/verify_browser_storage.mjs
 node tool/verify_browser_editing.mjs
+node tool/verify_browser_search.mjs
+node tool/verify_reference_surfaces.mjs
 ```
 
 自定义 view 还需要浏览器检查。内置 views 是轻量实现，不是大规模图布局引擎；scene

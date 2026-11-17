@@ -1,6 +1,6 @@
 // Presentations compose models, an inline view model and views. The runtime
 // evaluates the spec's data section; this SDK pulls its scene and binds views.
-import { createReferenceInspector } from './references.js';
+import { registerReferenceSurface } from './references.js';
 export const isMissing = (value) => value !== null && typeof value === 'object' && value.$missing === true;
 export function display(value) {
   if (isMissing(value)) return 'Unknown';
@@ -11,6 +11,7 @@ export function display(value) {
 export function valueParts(value) {
   if (value && typeof value === 'object' && typeof value.$ref === 'string') return [{id:value.$ref}];
   if (Array.isArray(value)) return value.flatMap((item,index) => [...(index ? [{text:' · '}] : []),...valueParts(item)]);
+  if (value?.$map && typeof value.$map === 'object') return [{text:'{'},...Object.entries(value.$map).flatMap(([key,item],index) => [...(index ? [{text:', '}] : []),{text:key+': '},...valueParts(item)]),{text:'}'}];
   return [{text:display(value)}];
 }
 export function renderValue(element, value) {
@@ -19,7 +20,7 @@ export function renderValue(element, value) {
     if (part.id != null) {
       const button = document.createElement('button'); button.type = 'button';
       button.className = 'cepheus-reference'; button.dataset.cepheusRef = part.id; button.textContent = part.id;
-      button.style.cssText = 'font:inherit;color:#287a64;border:0;padding:0;background:none;text-decoration:underline;text-decoration-style:dotted;text-underline-offset:3px;cursor:pointer';
+      button.style.cssText = 'font:inherit;color:var(--cepheus-reference-color,inherit);border:0;padding:0;background:none;text-decoration:underline;text-decoration-style:dotted;text-underline-offset:3px;cursor:pointer';
       element.append(button);
     } else element.append(document.createTextNode(part.text));
   }
@@ -46,20 +47,28 @@ export function viewModelUrl(path, options = {}) {
   return `/present.html?${new URLSearchParams({ viewmodel: path, project: options.project ?? locationContext().project ?? '.' })}`;
 }
 
+// Hosts create a context once; every view inherits the platform's reference UI.
+export function createViewContext({project = '.', root = document} = {}) {
+  const listeners = new Set(); let disposed = false;
+  const context = {
+    selection:null,
+    select(identity) {if (!disposed) {this.selection = identity;for (const listener of listeners) listener(identity);}},
+    subscribe(listener) {if (!disposed) listeners.add(listener);return () => listeners.delete(listener);},
+    inspect(identity,anchor) {return inspector.inspect(identity,anchor);},
+    refreshReferences(scene) {inspector.refresh(scene);},
+    dispose() {if (disposed) return;disposed = true;inspector.dispose();listeners.clear();window.removeEventListener('pagehide',context.dispose);},
+  };
+  const inspector = registerReferenceSurface({project,root,context});
+  window.addEventListener('pagehide',context.dispose);
+  return context;
+}
+
 export async function connect(options = {}) {
   const settings = { pollInterval: 2500, ...locationContext(), ...options };
   if (!settings.presentation) throw new Error('Serve this document through Cepheus, or pass presentation and project to connect().');
   let disposed = false, timer = null, current = null, inFlight = null;
   let mounts = [], signature = '', writing = false, layoutQueue = Promise.resolve();
-  const listeners = new Set();
-  const context = {
-    selection: null,
-    select(identity) {
-      this.selection = identity;
-      for (const listener of listeners) listener(identity);
-    },
-    subscribe(listener) { listeners.add(listener); return () => listeners.delete(listener); },
-  };
+  const context = createViewContext({project:settings.project,root:settings.root ?? document});
   if (settings.presentation.endsWith('.cepv')) context.updateLayout = (change) => {
     const operation = layoutQueue.then(async () => {
       if (disposed) throw new Error('Presentation is closed.');
@@ -84,8 +93,6 @@ export async function connect(options = {}) {
     layoutQueue = operation.catch(() => {});
     return operation;
   };
-  const inspector = createReferenceInspector({project:settings.project,context});
-  context.inspect = (identity,anchor) => inspector.inspect(identity,anchor);
   const state = document.querySelector('[data-cepheus-status]');
   function report(message, error = false) {
     if (state) { state.textContent = message; state.dataset.error = String(error); }
@@ -113,7 +120,7 @@ export async function connect(options = {}) {
         if (disposed) return;
         const nextSignature = JSON.stringify([scene.model, scene.presentation.revision]);
         report(`${scene.model.stale ? 'Source errors · showing ' : ''}revision ${scene.model.revision ?? 'unavailable'}${Object.values(scene.datasets).some((d) => d.truncated) ? ' · partial data' : ''}`, scene.model.stale);
-        if (nextSignature === signature) { inspector.refresh(scene); return; }
+        if (nextSignature === signature) { context.refreshReferences(scene); return; }
         if (!current || (current.presentation.definitionRevision ?? current.presentation.revision)
             !== (scene.presentation.definitionRevision ?? scene.presentation.revision)) {
           disposeMounts();
@@ -134,7 +141,7 @@ export async function connect(options = {}) {
         }
         current = scene;
         signature = nextSignature;
-        inspector.refresh(scene);
+        context.refreshReferences(scene);
         await settings.onScene?.(scene, context);
         document.dispatchEvent(new CustomEvent('cepheus:scene', { detail: scene }));
       } catch (error) {
@@ -149,8 +156,7 @@ export async function connect(options = {}) {
     disposed = true;
     clearInterval(timer);
     disposeMounts();
-    inspector.dispose();
-    listeners.clear();
+    context.dispose();
     window.removeEventListener('pagehide', dispose);
   }
   window.addEventListener('pagehide', dispose);

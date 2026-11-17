@@ -47,6 +47,10 @@ For flow edges, prefer explicit relation meanings over repeated structural label
 such as `next`. Lines support hover previews and click-to-inspect details; store
 relation labels/explanations in `.cep` and bind them through the ViewModel.
 
+Reference info is a global runtime default across presentations, the model
+browser and other view hosts. Render typed references through shared SDK value
+helpers; keep their identity instead of flattening them into text. Views inherit
+the host context and never implement their own hover listeners or card queries.
 Typed references automatically show info cards on hover or deliberate Tab focus.
 Click pins the tooltip and reveals its close button. An outside click, Close or
 Escape dismisses and unpins it. Motion respects the system's reduced-motion preference.

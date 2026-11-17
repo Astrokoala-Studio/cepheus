@@ -1,5 +1,52 @@
-// One inspector per connected presentation. Renderers only mark typed references.
-export function createReferenceInspector({ project, context }) {
+// One document-level inspector serves every registered runtime surface.
+const hubKey = Symbol.for('cepheus.reference-hub');
+export function registerReferenceSurface({root = document, project = '.', context}) {
+  let hub = globalThis[hubKey];
+  if (!hub) {
+    const surfaces = new Set(); let current = null;
+    function surfaceFor(event) {
+      const path = event.composedPath();
+      if (path.some(node => node?.dataset?.cepheusInfo !== undefined)) return current;
+      let best = null, distance = Infinity;
+      for (const surface of surfaces) {
+        const at = path.indexOf(surface.root);
+        if (at >= 0 && at <= distance) {best = surface;distance = at;}
+      }
+      return best;
+    }
+    function use(surface, force = false) {
+      if (!surface || current === surface) return;
+      if (inspector.pinned && !force) return;
+      current = surface; inspector.setSurface(surface);
+      if (surface.scene) inspector.refresh(surface.scene);
+    }
+    const choose = event => use(surfaceFor(event));
+    const events = ['pointermove','mousemove','focusin','click'];
+    for (const type of events) document.addEventListener(type,choose,true);
+    const inspector = createReferenceInspector({project:null,context:null,accept:event => !!current && surfaceFor(event) === current});
+    globalThis[hubKey] = hub = {
+      add(surface) {surfaces.add(surface);},
+      inspect(surface, identity, anchor) {use(surface,true);return inspector.inspect(identity,anchor);},
+      refresh(surface,scene) {surface.scene = scene;if (current === surface) {inspector.setAppearance(surface.root);inspector.refresh(scene);}},
+      remove(surface) {
+        surfaces.delete(surface);
+        if (current === surface) {current = null;inspector.setSurface({project:null,context:null,root:document});}
+        if (surfaces.size) return;
+        inspector.dispose(); for (const type of events) document.removeEventListener(type,choose,true);
+        delete globalThis[hubKey];
+      },
+    };
+  }
+  const surface = {root,project,context,scene:null}; let disposed = false;
+  hub.add(surface);
+  return {
+    inspect(identity,anchor) {if (!disposed) return hub.inspect(surface,identity,anchor);},
+    refresh(scene) {if (!disposed) hub.refresh(surface,scene);},
+    dispose() {if (!disposed) {disposed = true;hub.remove(surface);}},
+  };
+}
+
+export function createReferenceInspector({ project, context, accept = () => true }) {
   let active = null, lifecycle = null, rendered = '', disposed = false, sequence = 0, pinned = false, keyboardNavigation = false, hoverAnchor = null;
   let openTimer, closeTimer, hideTimer, enterFrame, request, locale = 'en', modelKey = '', suppressFocus = false, lastLoad = 0;
   const enterDuration = 150, exitDuration = 110;
@@ -11,6 +58,7 @@ export function createReferenceInspector({ project, context }) {
   const shadow = host.attachShadow({mode:'open'}), style = document.createElement('style');
   style.textContent = `:host{font:12px/1.6 system-ui,-apple-system,"Microsoft YaHei",sans-serif;color:#294237}*{box-sizing:border-box}.panel{display:flex;flex-direction:column;max-height:inherit;background:#fff;border:1px solid #cbdcd3;border-radius:8px;box-shadow:0 6px 24px #193e3029;overflow:hidden}header{display:flex;align-items:center;gap:8px;padding:9px 12px;border-bottom:1px solid #e4ebe6}strong{font-size:14px}small{color:#75867b}header button{margin-left:auto;background:none;border:0;color:#63796c;font:18px system-ui;cursor:pointer}main{padding:10px 12px;overflow:auto;min-height:0}.message{margin:0;padding:4px 12px;font-size:11px;color:#916727}.message:empty{display:none}p{margin:0 0 9px}dl{margin:0;display:grid;grid-template-columns:minmax(55px,auto) 1fr;gap:5px 12px}dt{color:#7c8b80}dd{margin:0;overflow-wrap:anywhere}a,.cepheus-reference{color:#287a64}a{margin-right:10px}.cepheus-reference{font:inherit;border:0;padding:0;background:none;text-decoration:underline;text-decoration-style:dotted;text-underline-offset:3px;cursor:pointer}button:focus-visible,a:focus-visible{outline:2px solid #b98636;outline-offset:2px}[hidden]{display:none!important}`;
   style.textContent += `.panel{opacity:0;transform:translateY(4px);transition:opacity ${enterDuration}ms ease,transform ${enterDuration}ms cubic-bezier(.2,.7,.2,1)}:host([data-phase="open"]) .panel{opacity:1;transform:translateY(0)}:host([data-phase="closing"]) .panel{transition-duration:${exitDuration}ms}header button{width:24px;height:24px;display:grid;place-items:center;padding:0;border-radius:4px;transition:background-color 120ms,color 120ms}header button:hover{background:#edf3ef;color:#294237}@media(prefers-reduced-motion:reduce){.panel,header button{transition:none}.panel{transform:none}}`;
+  style.textContent += `:host{color-scheme:light dark;color:light-dark(#1a192b,#f8f8f8)}.panel{background:light-dark(#fff,#1e1e1e);border-color:light-dark(#e8e8ec,#3c3c3c);box-shadow:0 6px 24px #0003}header{border-color:light-dark(#e8e8ec,#3c3c3c)}small,dt,header button{color:light-dark(#6b6b74,#aaa)}a,.cepheus-reference{color:inherit}header button:hover{background:light-dark(#f0f0f3,#2b2b2b);color:inherit}button:focus-visible,a:focus-visible{outline-color:currentColor}`;
   const panel = document.createElement('section'); panel.className = 'panel'; panel.setAttribute('role','tooltip');
   const header = document.createElement('header'), title = document.createElement('strong'), category = document.createElement('small');
   const pinState = document.createElement('small'); pinState.hidden = true;
@@ -18,7 +66,7 @@ export function createReferenceInspector({ project, context }) {
   const body = document.createElement('main'), message = document.createElement('p'); message.className = 'message'; message.setAttribute('role','status');
   header.append(title, category, pinState, dismiss); panel.append(header, body, message); shadow.append(style, panel);
   const zh = () => String(locale).startsWith('zh');
-  const ref = (event) => event.composedPath().find((node) => node?.dataset?.cepheusRef);
+  const ref = (event) => accept(event) ? event.composedPath().find((node) => node?.dataset?.cepheusRef) : null;
   const inside = (node) => node && (node === host || host.contains(node) || shadow.contains(node) || node === active?.anchor || active?.anchor?.contains(node));
   function cancelClose() { clearTimeout(closeTimer); closeTimer = null; }
   function scheduleClose() {
@@ -208,10 +256,16 @@ export function createReferenceInspector({ project, context }) {
     event.preventDefault(); event.stopPropagation(); void show(anchor.dataset.cepheusRef,anchor,{pin:true});
   }
   function keydown(event) {
+    if (event.isComposing || event.keyCode === 229) return;
     if (event.key === 'Tab') keyboardNavigation = true;
     if (event.key === 'Escape' && active) { event.stopPropagation(); close(true); }
   }
   function endKeyboardNavigation() { keyboardNavigation = false; }
+  function setAppearance(root) {
+    const element = root?.nodeType === 9 ? root.documentElement : root?.host ?? root;
+    const scheme = element ? getComputedStyle(element).colorScheme : 'normal';
+    host.style.colorScheme = scheme === 'normal' ? 'light dark' : scheme;
+  }
   function blur() { keyboardNavigation = false; if (!pinned) close(); }
   dismiss.onclick = () => close(true);
   const events = [['pointermove',hover],['mousemove',hover],['pointerout',leave],['mouseout',leave],['focusin',enter],['focusout',leave],['click',click],['keydown',keydown],['keyup',endKeyboardNavigation],['pointerdown',endKeyboardNavigation]];
@@ -219,9 +273,17 @@ export function createReferenceInspector({ project, context }) {
   window.addEventListener('resize',position); window.addEventListener('scroll',position,true);
   window.addEventListener('blur',blur);
   return {
+    get pinned() {return pinned;},
+    setSurface(next) {
+      const keyboardIntent = keyboardNavigation;
+      close(false,true); hoverAnchor = null; keyboardNavigation = keyboardIntent;
+      project = next.project; context = next.context; modelKey = ''; cache.clear();
+      setAppearance(next.root);
+    },
+    setAppearance,
     inspect(identity,anchor) { return show(typeof identity === 'string' ? identity : identity?.id,anchor,{pin:true}); },
     refresh(scene) {
-      locale = scene.views[0]?.options?.locale ?? 'en';
+      locale = scene.views?.[0]?.options?.locale ?? document.documentElement.lang ?? 'en';
       const next = JSON.stringify(scene.model), changed = next !== modelKey;
       if (changed) { modelKey = next; cache.clear(); }
       if (active && !active.anchor.isConnected && !pinned) close();
