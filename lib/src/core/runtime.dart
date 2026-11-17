@@ -262,11 +262,13 @@ class ModelRuntime {
               throw ModelError('SOURCE_SCOPE', 'File escaped project root.', {
                 'path': name,
               });
-            // A bounded read remains safe if the file grows after stat.
+            // A bounded read remains safe if the file grows after stat. The
+            // bound is the stat size plus one byte to detect growth, so a scan
+            // does not allocate a megabyte per source.
             final handle = entry.openSync();
             late List<int> data;
             try {
-              data = handle.readSync(1024 * 1024 + 1);
+              data = handle.readSync(before.size + 1);
             } finally {
               handle.closeSync();
             }
