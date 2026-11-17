@@ -106,7 +106,9 @@ short CSS opacity/position transitions, disabled for reduced motion.
 Inspecting a reference preserves the presentation selection.
 Requests happen on demand, with a small cache; open cards follow runtime updates.
 
-Register defaults once in any project `.cepv` file, separate from ViewModels:
+Register defaults once in a separate `.cepv` file. If the project has a
+`cepheus/` knowledge directory, keep defaults there; otherwise they are discovered
+throughout the project. Discovery follows `.cepignore`.
 
 ```cep
 InfoCard Person
@@ -122,7 +124,8 @@ The declaration ID is the exact model category. One file may register several
 types; duplicate defaults for a type are errors. CEPV registrations never enter
 the fact model. `details` accepts a field list or field-to-label mapping.
 Optional `locale` sets card labels; `module` defaults to `builtin:card` and may
-name a project-relative `.js` renderer using the standard view contract.
+name a `.js` renderer relative to the registration file's directory, within the
+project, using the standard view contract.
 
 The runtime infers the card projection from these mappings. Unregistered types
 receive a bounded generic card that omits large bodies. Missing and stale records
@@ -216,6 +219,7 @@ loop inside each view.
 | `builtin:timeline` | `items`: `$id`, optional `label`, `summary`, `start`, `end` | Flowbite Svelte Timeline; field mappings below |
 | `builtin:table` | `rows`: any projected table | `labels`: column labels in projection order |
 | `builtin:card` | `records`: `$id` and desired fields | `id`: initial identity, `hideMissing`: omit missing fields |
+| `builtin:map` | `places`: `$id`, numeric latitude/longitude and optional label/note/sources | See [Map](#map) |
 
 The graph is a lightweight SVG relationship view with directed arrowheads,
 keyboard selection and synchronized detail. It is not a large-graph layout

@@ -23,7 +23,8 @@
         "table",
         "card",
         "graph",
-        "star-map"
+        "star-map",
+        "map"
       ]
     },
     "title": {
@@ -92,5 +93,12 @@
       }
     }
   },
-  "description": "Bind the selected renderer's required aliases to runtime queries; see presentations.md and views.md."
+  "dependentSchemas": {
+    "layout": {
+      "properties": {
+        "presentation": {"const": "flow"}
+      }
+    }
+  },
+  "description": "Compatibility JSON ViewModel envelope; new authoring uses .cepv CEP syntax. Bind the selected renderer's required aliases to runtime queries; see presentations.md and views.md. Saved layout applies only to flow."
 }

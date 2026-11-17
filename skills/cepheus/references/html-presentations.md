@@ -1,6 +1,9 @@
 # Advanced HTML composition
 
-Use this only when the user needs custom UI composition beyond the reusable presentations. The default communication workflow is to write a ViewModel JSON file; see [ViewModels](presentations.md).
+Use this when the user needs custom UI composition beyond the reusable
+presentations. The default communication workflow is one `.cepv` ViewModel in
+CEP syntax; JSON ViewModels remain a compatibility option. See
+[ViewModels](presentations.md).
 
 # HTML presentations: authoring context and v1 format
 
@@ -94,6 +97,7 @@ ViewModel-first path for normal communication. See the [binding options](views.m
 ## Files and responsibility
 
 - `*.cep`: facts, relationships, properties.
+- `*.cepv`: the normal single-presentation ViewModel with queries, field mappings and saved presentation state; separate `InfoCard` files register type defaults.
 - `*.html`: ordinary HTML/CSS composing the model, inline view model and views; `.presentation.html` is an optional naming convention.
 - `*.view.js`: optional reusable ES module that renders supplied scene data.
 - Scene: runtime JSON derived from the spec at one published model revision.

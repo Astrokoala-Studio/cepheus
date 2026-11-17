@@ -4,7 +4,7 @@ Cepheus 是一个“知识即程序”的独立 Dart runtime。`.cep` 文件记�
 有向关系和群体；runtime 在内存中增量编译，为 CLI、MCP 和 presentation web server
 提供同一个查询模型。Cepheus 用于快速跟用户沟通、交换信息和对齐，呈现经常嵌入
 其他产品或对话。Agent 读相关的极简 CEP、查询 runtime、选择已有 presentation，
-只写一个 ViewModel 就能连接数据和视图；runtime 提供紧凑布局与交互。
+只写一个 `.cepv` ViewModel 就能连接数据和视图；runtime 提供紧凑布局与交互。
 
 项目最初从 Crux2 的 declarative runtime 独立出来；运行和构建都不需要 Crux。
 
@@ -143,15 +143,51 @@ Presentation SDK 仍每 2.5 秒检查更新；这是浏览器接收变化的节�
 服务。带身份的引用自动悬停显示，点击固定，卡片外点击或 Esc 关闭；普通 `@文本` 不会
 被猜成引用。数组、嵌套映射和 Shadow DOM 中的引用也保留该能力，无需在 ViewModel 中编写。
 
-默认只写一个 `*.cepv`：复用 CEP 语法选择 presentation、选择记录并映射字段；
-runtime 自动推导查询投影。`.cep` 保存事实，`.cepv` 保存 ViewModel。
-不需要为每次沟通写 HTML、CSS 或 JavaScript，也没有目录页和导航。
+默认流程是确定要回答的问题，读相关的极简 `.cep`，通过 runtime 的 schema/query
+了解数据，再选一个已有 presentation 并写一个 `.cepv`。Flow 解释显式步骤与转移，
+timeline 组织有序信息，table 比较属性，map 表达地点，graph/star-map 展示关系，
+card 查看单个条目。围绕问题选择必要的数据，更多信息通过选择、popup 和引用卡片展开。
+目标是紧凑、可嵌入的信息沟通；不需要为每次交换信息写 HTML、CSS 或 JavaScript，
+也没有目录页和导航。
+
+例如，将以下内容保存为 `examples/presentation-patterns/answer.cepv`：
+
+```cep
+ViewModel Answer
+  presentation: timeline
+  purpose: 按顺序回顾工作流和每步产出。
+  locale: zh
+  items:
+    type: Step
+    sort: order
+    limit: 20
+  label: label
+  summary: summary
+  details:
+    output: 产出
+  caption: 卡片表达步骤顺序，间距不表示耗时。
+```
+
+可呈现的 `.cepv` 必须且仅有一个 `ViewModel NAME`，使用 CEP 的缩进、映射与列表，
+示例每级缩进两空格。
+`items` 等选择器支持 `ids`、`type`、`where`、`sort`、`fields`、`limit`，也可用 `query`
+传入完整查询；`label`、`summary`、`details` 等绑定填写模型字段名，runtime 自动推导
+查询投影。`ids` 限定范围，顺序用 `sort` 指定。`purpose`、`audience` 可保留沟通语境，
+渲染选项放在 `options`；用户保存的 `layout` 在修改绑定时保留。事实继续保存在 `.cep`，
+不把查询结果复制成静态页面数据。默认类型卡片放在独立的 `InfoCard` 文件中。
+
+```sh
+cepheus validate --root examples/presentation-patterns --viewmodel answer.cepv
+cepheus scene --root examples/presentation-patterns --viewmodel answer.cepv
+cepheus serve --root examples/presentation-patterns --viewmodel answer.cepv
+```
+
+`validate` 执行同样的查询与绑定；`scene` 可检查数据、范围及截断情况；最后在预期的
+嵌入尺寸检查实际呈现。已有示例可直接运行：
 
 ```sh
 cepheus serve --root examples/三国演义 --viewmodel 赤壁之战.cepv
 cepheus serve --root examples/三国演义 --viewmodel 曹操平定河北.cepv
-cepheus serve --root examples/presentation-patterns --viewmodel flow.cepv
-cepheus serve --root examples/presentation-patterns --viewmodel timeline.cepv
 ```
 
 [赤壁例子](examples/三国演义/赤壁之战.cepv) 呈现九个事件，
@@ -189,12 +225,15 @@ InfoCard 人物
 ```
 
 其他 presentation 自动沿用；runtime 按需查询当前对象的字段。
+一个默认卡片文件可包含多个 `InfoCard TYPE`，与 `ViewModel` 分开存放。
+若项目有 `cepheus/` 知识目录，默认卡片也放在该目录内，并遵守 `.cepignore`。
 完整小说的配置在 [默认卡片.cepv](examples/三国演义/默认卡片.cepv)。
 其中人物与地点各自注册字段映射；地点显示名称、简介、类别、相关回目与原文链接。
 
 ```text
 .cep                   模型事实
-.cepv        选择 presentation，查询 runtime，配置字段映射
+.cepv                  ViewModel：选择 presentation、查询、字段映射、呈现状态
+独立 InfoCard .cepv     按类型注册默认引用卡片
 presentation / view    可复用布局与交互，由 runtime 提供
 scene JSON             同一 model publication 上求值的 datasets + views
 ```
@@ -342,6 +381,8 @@ dart run tool/verify_update.dart
 dart run tool/verify_watch.dart
 dart run tool/verify_layout.dart
 dart run tool/verify_star_map.dart
+dart run tool/verify_cepv.dart
+dart run tool/verify_info_cards.dart
 dart run tool/verify_presentations.dart
 dart run tool/build.dart
 dart run tool/verify.dart dist/cepheus.exe

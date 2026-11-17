@@ -22,9 +22,13 @@ ViewModel connecting runtime data to an existing presentation.
 4. Write one `*.cepv` using CEP syntax: select the presentation, select records
    and map fields with `label`, `summary`, `details`, etc. The runtime infers the
    query projection and supplies rendering, interaction and updates.
+   A renderable file contains exactly one `ViewModel NAME`; optional `purpose`
+   and `audience` retain the communication context. Keep `InfoCard TYPE`
+   registrations in a separate `.cepv`, discovered once for the project.
    See [ViewModel format](references/presentations.md).
-5. Validate, open through the runtime and check the result at its intended embed
-   size. Offer the key explanation or decision in the surrounding conversation.
+5. Run `validate --viewmodel`, inspect `scene` when checking query coverage or
+   bindings, then open through the runtime and check the intended embed size.
+   Offer the key explanation or decision in the surrounding conversation.
 
 Do not build a website for each exchange. Avoid navigation, landing pages,
 decorative headers, duplicated explanations, dashboards and custom HTML/CSS/JS
@@ -40,8 +44,8 @@ as presentation rendering. Flow dragging saves `layout.positions` by stable node
 preserve this section when changing queries or bindings. Reset one position or
 use Auto-arrange to clear overrides only when rearrangement is intended.
 See [saved layout](references/presentations.md#saved-layout).
-Do not copy records into static
-arrays or add model entities solely to arrange a page. Preserve uncertainty,
+Do not copy records into static arrays or add model entities solely to arrange
+a page. Preserve uncertainty,
 source evidence and the distinction between ordering and causality.
 For flow edges, prefer explicit relation meanings over repeated structural labels
 such as `next`. Lines support hover previews and click-to-inspect details; store
@@ -72,6 +76,7 @@ Show concise location labels, source credits and actionable lookup/error states.
 
 ```sh
 cepheus validate --root /path/to/project --viewmodel answer.cepv
+cepheus scene --root /path/to/project --viewmodel answer.cepv
 cepheus serve --root /path/to/project --viewmodel answer.cepv
 ```
 

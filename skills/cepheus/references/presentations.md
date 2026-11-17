@@ -3,7 +3,8 @@
 The goal is quick communication, information exchange and alignment. Read the
 relevant minimal `.cep`, query the runtime, choose an existing presentation, and
 write one `.cepv` ViewModel. The runtime supplies compact embedded HTML.
-There is no catalog, registration, navigation or per-task frontend code.
+Presentations open directly by file path; there is no catalog, navigation or
+per-task frontend code. Type-default cards are registered separately once.
 
 The ViewModel is executable: it selects runtime data, maps fields to a reusable
 renderer and carries presentation settings and saved layout. `validate
@@ -29,10 +30,12 @@ precision; equally spaced timeline cards do not measure elapsed time.
 
 ## Write one .cepv
 
-`.cepv` uses the existing CEP syntax: indentation, mappings, lists, comments,
+`.cepv` uses the existing CEP syntax: consistent indentation, mappings, lists, comments,
 quoted strings, multiline text and optional `@ID` references. Exactly one
-`ViewModel NAME` declaration is required. Its name supplies the default title.
-It is parsed separately from `.cep` facts and does not affect model publication.
+`ViewModel NAME` declaration is required in a renderable file. Its name supplies
+the default title. Separate default-card files contain one or more `InfoCard TYPE`
+declarations and are not renderable ViewModels. Both are parsed separately from
+`.cep` facts and do not affect model publication.
 
 ```cep
 ViewModel Answer
@@ -51,7 +54,10 @@ Each dataset selector accepts `ids`, `type`, `from`, `where`, `sort`, `fields`
 and `limit`. `from` defaults to `objects`, except `edges` uses `relations` and
 `groups` uses `groups`. `ids: [brief, @review]` selects objects/groups by ID
 (maximum 100); `ids: []` selects nothing. `where` uses the existing runtime
-filter syntax and combines with `ids`.
+filter syntax and combines with `ids`. An `ids` list sets membership, not display
+order; use `sort` for ordering. Selectors and mappings refer to model fields,
+not copied record values. Examples use two spaces per level. Quote query operator
+keys such as `"$gte"` and nonnumeric text beginning with a digit, such as `"3d"`.
 
 `sort: order` means ascending. Lists sort by successive ascending fields;
 an indented mapping supports directions `1` and `-1`. A stable ID tiebreaker is
@@ -75,7 +81,9 @@ omitted. Use `rows.fields` for a deliberate table projection.
 Other [renderer options](views.md) go in an `options` mapping. For a flow with
 reference links, set `options.referenceFields: [next]`; the compiler includes
 those fields in its query. Do not declare both a shorthand and its equivalent
-option. Optional metadata: `title`, `audience`, `purpose`.
+option. Optional metadata: `title`, `audience`, `purpose`. Use `audience` and
+`purpose` to retain who the explanation is for and what question it answers;
+they do not create extra page framing.
 
 For meaningful flow connections, bind `edges` to `from: relations` and keep each
 relation's `label` and `summary` in `.cep`. The compiler infers both fields; optional
@@ -172,6 +180,12 @@ The printed URL opens the ViewModel. Select another with
 Use it as an iframe source; the runtime-owned shell permits cross-origin
 embedding and fills the host container. Project authorization still scopes files
 and queries. `--presentation` also accepts ViewModels.
+
+ViewModel paths are relative to the selected project root, including when the
+project uses a `cepheus/` knowledge directory. Put automatically discovered
+`InfoCard` defaults inside that directory when it exists; otherwise discovery
+covers the project. `.cepignore` applies to default-card discovery, while an
+explicitly requested ViewModel remains addressable.
 
 Compact mode defaults to true: no site framing or exploration toolbar.
 Timeline detail expands/collapses on selection; flow shows titles and reveals a
