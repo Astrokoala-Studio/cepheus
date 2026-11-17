@@ -253,6 +253,9 @@ class InfoCardService {
     return current;
   }
 
+  Map<String, Json>? _cachedRegistrations;
+  String? _cachedRegistrationKey;
+
   Map<String, Json> _registrations(Directory project) {
     final result = <String, Json>{},
         queue = <(Directory, List<CepIgnoreRule>)>[];
@@ -266,6 +269,8 @@ class InfoCardService {
         queue.add((source, rules));
     }
     final watch = Stopwatch()..start();
+    final signature = StringBuffer(p.normalize(project.path));
+    final candidates = <(String, File, int, DateTime)>[];
     var entries = 0, bytes = 0;
     while (queue.isNotEmpty) {
       final (directory, inheritedRules) = queue.removeLast();
@@ -287,146 +292,158 @@ class InfoCardService {
             .split(p.separator)
             .join('/');
         final file = projectFile(project, path);
-        final length = file.lengthSync();
-        bytes += length;
-        if (length > 1024 * 1024 || bytes > 32 * 1024 * 1024) {
+        final stat = file.statSync();
+        bytes += stat.size;
+        if (stat.size > 1024 * 1024 || bytes > 32 * 1024 * 1024) {
           throw ModelError('INFO_CARD_BUDGET_EXCEEDED',
               'Info card sources exceed their size budget.');
         }
-        final source = file.readAsStringSync();
-        if (!RegExp(r'^\ufeff?InfoCard[ \t]', multiLine: true).hasMatch(source))
-          continue;
-        final hash = sha256.convert(utf8.encode(source)).toString();
-        for (final declaration in ModelParser(path, source, hash).parse()) {
-          if (declaration['type'] != 'InfoCard' ||
-              declaration['kind'] != 'object') {
-            throw ModelError(
-                'INVALID_INFO_CARD',
-                'Keep InfoCard declarations in a separate .cepv file.',
-                {'source': declaration['origin']});
-          }
-          final type = declaration['id'] as String;
-          if (result.containsKey(type)) {
-            throw ModelError(
-                'INVALID_INFO_CARD',
-                'Duplicate default info card for $type.',
-                {'source': declaration['origin']});
-          }
-          final config = cepProperties(declaration);
-          final options = <String, dynamic>{'labelField': r'$id'};
-          for (final key in config.keys) {
-            if (![
-              'module',
-              'label',
-              'summary',
-              'details',
-              'links',
-              'locale',
-              'map'
-            ].contains(key)) {
-              throw ModelError(
-                  'INVALID_INFO_CARD',
-                  'Unknown info card field: $key.',
-                  {'source': declaration['origin']});
-            }
-          }
-          for (final entry in {
-            'label': 'labelField',
-            'summary': 'summaryField',
-            'links': 'linkField',
-            'locale': 'locale'
-          }.entries) {
-            if (!config.containsKey(entry.key)) continue;
-            if (config[entry.key] is! String ||
-                (config[entry.key] as String).isEmpty) {
-              throw ModelError(
-                  'INVALID_INFO_CARD',
-                  '${entry.key} must be nonempty text.',
-                  {'source': declaration['origin']});
-            }
-            options[entry.value] = config[entry.key];
-          }
-          final details = config['details'] ?? <String>[];
-          if (details is List &&
-              details.every((field) => field is String && field.isNotEmpty)) {
-            options['detailFields'] = details;
-          } else if (details is Map<String, dynamic> &&
-              details.values
-                  .every((label) => label is String && label.isNotEmpty)) {
-            options['detailFields'] = [
-              for (final entry in details.entries)
-                {'field': entry.key, 'label': entry.value}
-            ];
-          } else {
-            throw ModelError(
-                'INVALID_INFO_CARD',
-                'details must be a field list or label mapping.',
-                {'source': declaration['origin']});
-          }
-          final module = config['module'] ?? 'builtin:card';
-          if (config.containsKey('map')) {
-            final mapping = config['map'];
-            if (mapping is! Map<String, dynamic> ||
-                !mapping.containsKey('latitude') ||
-                !mapping.containsKey('longitude') ||
-                mapping.keys.any((key) => ![
-                      'latitude',
-                      'longitude',
-                      'note',
-                      'sources',
-                      'search',
-                      'region',
-                      'country',
-                      'style'
-                    ].contains(key)) ||
-                mapping.values
-                    .any((field) => field is! String || field.isEmpty)) {
-              throw ModelError('INVALID_INFO_CARD',
-                  'map needs latitude/longitude field names; note/sources are optional.');
-            }
-            options['map'] = {
-              if (mapping['country'] != null) 'country': mapping['country'],
-              if (mapping['style'] != null) 'mapStyle': mapping['style'],
-              for (final entry in mapping.entries)
-                if (!['country', 'style'].contains(entry.key))
-                  {
-                    'latitude': 'latitudeField',
-                    'longitude': 'longitudeField',
-                    'note': 'noteField',
-                    'sources': 'sourceField',
-                    'search': 'searchField',
-                    'region': 'regionField'
-                  }[entry.key]!: entry.value,
-            };
-            if (mapping['country'] != null &&
-                !RegExp(r'^[A-Za-z]{2}$')
-                    .hasMatch(mapping['country'] as String)) {
-              throw ModelError('INVALID_INFO_CARD',
-                  'map.country must be a two-letter country code.');
-            }
-            if (mapping['style'] != null &&
-                !['liberty', 'positron', 'bright', 'dark', '3d', 'offline']
-                    .contains(mapping['style'])) {
-              throw ModelError('INVALID_INFO_CARD',
-                  'map.style must be liberty, positron, bright, dark, 3d or offline.');
-            }
-          }
-          if (module != 'builtin:card') {
-            if (module is! String || !module.endsWith('.js'))
-              throw ModelError('INVALID_INFO_CARD',
-                  'Use builtin:card or a project JavaScript view.');
-            projectFile(project,
-                p.posix.normalize(p.posix.join(p.posix.dirname(path), module)));
-          }
-          result[type] = {
-            'path': path,
-            'hash': hash,
-            'module': module,
-            'options': options
-          };
-        }
+        signature.write(
+            '\n$path:${stat.size}:${stat.modified.microsecondsSinceEpoch}');
+        candidates.add((path, file, stat.size, stat.modified));
       }
     }
+    // Parsing is the cost; discovery and stats stay exact on every request, so
+    // an unchanged set of `.cepv` files reuses the previous registrations.
+    final key = signature.toString();
+    final cached = _cachedRegistrations;
+    if (cached != null && _cachedRegistrationKey == key) return cached;
+    for (final (path, file, _, _) in candidates) {
+      final source = file.readAsStringSync();
+      if (!RegExp(r'^\ufeff?InfoCard[ \t]', multiLine: true).hasMatch(source))
+        continue;
+      final hash = sha256.convert(utf8.encode(source)).toString();
+      for (final declaration in ModelParser(path, source, hash).parse()) {
+        if (declaration['type'] != 'InfoCard' ||
+            declaration['kind'] != 'object') {
+          throw ModelError(
+              'INVALID_INFO_CARD',
+              'Keep InfoCard declarations in a separate .cepv file.',
+              {'source': declaration['origin']});
+        }
+        final type = declaration['id'] as String;
+        if (result.containsKey(type)) {
+          throw ModelError(
+              'INVALID_INFO_CARD',
+              'Duplicate default info card for $type.',
+              {'source': declaration['origin']});
+        }
+        final config = cepProperties(declaration);
+        final options = <String, dynamic>{'labelField': r'$id'};
+        for (final key in config.keys) {
+          if (![
+            'module',
+            'label',
+            'summary',
+            'details',
+            'links',
+            'locale',
+            'map'
+          ].contains(key)) {
+            throw ModelError(
+                'INVALID_INFO_CARD',
+                'Unknown info card field: $key.',
+                {'source': declaration['origin']});
+          }
+        }
+        for (final entry in {
+          'label': 'labelField',
+          'summary': 'summaryField',
+          'links': 'linkField',
+          'locale': 'locale'
+        }.entries) {
+          if (!config.containsKey(entry.key)) continue;
+          if (config[entry.key] is! String ||
+              (config[entry.key] as String).isEmpty) {
+            throw ModelError(
+                'INVALID_INFO_CARD',
+                '${entry.key} must be nonempty text.',
+                {'source': declaration['origin']});
+          }
+          options[entry.value] = config[entry.key];
+        }
+        final details = config['details'] ?? <String>[];
+        if (details is List &&
+            details.every((field) => field is String && field.isNotEmpty)) {
+          options['detailFields'] = details;
+        } else if (details is Map<String, dynamic> &&
+            details.values
+                .every((label) => label is String && label.isNotEmpty)) {
+          options['detailFields'] = [
+            for (final entry in details.entries)
+              {'field': entry.key, 'label': entry.value}
+          ];
+        } else {
+          throw ModelError(
+              'INVALID_INFO_CARD',
+              'details must be a field list or label mapping.',
+              {'source': declaration['origin']});
+        }
+        final module = config['module'] ?? 'builtin:card';
+        if (config.containsKey('map')) {
+          final mapping = config['map'];
+          if (mapping is! Map<String, dynamic> ||
+              !mapping.containsKey('latitude') ||
+              !mapping.containsKey('longitude') ||
+              mapping.keys.any((key) => ![
+                    'latitude',
+                    'longitude',
+                    'note',
+                    'sources',
+                    'search',
+                    'region',
+                    'country',
+                    'style'
+                  ].contains(key)) ||
+              mapping.values
+                  .any((field) => field is! String || field.isEmpty)) {
+            throw ModelError('INVALID_INFO_CARD',
+                'map needs latitude/longitude field names; note/sources are optional.');
+          }
+          options['map'] = {
+            if (mapping['country'] != null) 'country': mapping['country'],
+            if (mapping['style'] != null) 'mapStyle': mapping['style'],
+            for (final entry in mapping.entries)
+              if (!['country', 'style'].contains(entry.key))
+                {
+                  'latitude': 'latitudeField',
+                  'longitude': 'longitudeField',
+                  'note': 'noteField',
+                  'sources': 'sourceField',
+                  'search': 'searchField',
+                  'region': 'regionField'
+                }[entry.key]!: entry.value,
+          };
+          if (mapping['country'] != null &&
+              !RegExp(r'^[A-Za-z]{2}$')
+                  .hasMatch(mapping['country'] as String)) {
+            throw ModelError('INVALID_INFO_CARD',
+                'map.country must be a two-letter country code.');
+          }
+          if (mapping['style'] != null &&
+              !['liberty', 'positron', 'bright', 'dark', '3d', 'offline']
+                  .contains(mapping['style'])) {
+            throw ModelError('INVALID_INFO_CARD',
+                'map.style must be liberty, positron, bright, dark, 3d or offline.');
+          }
+        }
+        if (module != 'builtin:card') {
+          if (module is! String || !module.endsWith('.js'))
+            throw ModelError('INVALID_INFO_CARD',
+                'Use builtin:card or a project JavaScript view.');
+          projectFile(project,
+              p.posix.normalize(p.posix.join(p.posix.dirname(path), module)));
+        }
+        result[type] = {
+          'path': path,
+          'hash': hash,
+          'module': module,
+          'options': options
+        };
+      }
+    }
+    _cachedRegistrations = result;
+    _cachedRegistrationKey = key;
     return result;
   }
 }
