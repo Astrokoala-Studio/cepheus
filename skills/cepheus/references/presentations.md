@@ -3,8 +3,9 @@
 The goal is quick communication, information exchange and alignment. Read the
 relevant minimal `.cep`, query the runtime, choose an existing presentation, and
 write one `.cepv` ViewModel. The runtime supplies compact embedded HTML.
-Presentations open directly by file path; there is no catalog, navigation or
-per-task frontend code. Type-default cards are registered separately once.
+Presentations open directly by file path; they need no navigation or per-task
+frontend code. The project home's model browser lists every discovered
+`.cepv`. Type-default cards are registered separately once.
 
 The ViewModel is executable: it selects runtime data, maps fields to a reusable
 renderer and carries presentation settings and saved layout. `validate
@@ -256,10 +257,12 @@ cepheus serve --root /path/to/project --viewmodel answer.cepv
 
 The printed URL opens the ViewModel. Select another with
 `/present.html?project=.&viewmodel=answer.cepv` (URL-encode values).
-The `serve` home page indexes every automatically discovered `.cepv` and links to
-these URLs; `/api/presentations?project=…` returns the same index. An invalid
+The `serve` home page is the model browser; its Presentations tab lists every
+automatically discovered `.cepv` and links to these URLs.
+`/api/presentations?project=…` returns the same index. An invalid
 ViewModel stays listed with its reason, and `InfoCard` registrations are omitted.
 Index discovery follows `.cepignore` and the `cepheus/` knowledge directory.
+Relationship exploration remains available at `/graph.html`.
 Use it as an iframe source; the runtime-owned shell permits cross-origin
 embedding and fills the host container. Project authorization still scopes files
 and queries. `--presentation` also accepts ViewModels.

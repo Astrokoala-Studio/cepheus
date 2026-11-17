@@ -138,7 +138,7 @@ Setup
 
 Discovery
 
-With a `cepheus/` directory, facts and automatic type defaults come only from it while ViewModel paths stay relative to the project root; otherwise discovery covers the project. `.cepignore` takes gitignore patterns, also applies to default info cards, and an explicitly selected project scopes its own rules. The `serve` home page and `/api/presentations` index ViewModels under the same rules, keeping invalid files visible with their reason.
+With a `cepheus/` directory, facts and automatic type defaults come only from it while ViewModel paths stay relative to the project root; otherwise discovery covers the project. `.cepignore` takes gitignore patterns, also applies to default info cards, and an explicitly selected project scopes its own rules. The `serve` home page is the model browser and its Presentations tab lists every project ViewModel; `/api/presentations` follows the same rules, keeping invalid files visible with their reason.
 
 see: references/model.md#discovery-and-cepignore
 

@@ -150,8 +150,8 @@ Presentation SDK 仍每 2.5 秒检查更新；这是浏览器接收变化的节�
 timeline 组织有序信息，table 比较属性，map 表达地点，graph/star-map 展示关系，
 card 查看单个条目。围绕问题选择必要的数据，更多信息通过选择、popup 和引用卡片展开。
 目标是紧凑、可嵌入的信息沟通；不需要为每次交换信息写 HTML、CSS 或 JavaScript。
-呈现本身仍不生成目录页或导航，但 `serve` 的首页会列出项目内全部 `.cepv`：左侧按
-presentation 分组，点击即打开对应呈现，无效文件也会保留并标明原因。
+呈现本身仍不生成目录页或导航，但 `serve` 的首页是模型浏览器，顶部「呈现」标签页列出
+项目内全部 `.cepv`：按 presentation 分组，点击即打开对应呈现，无效文件也会保留并标明原因。
 
 例如，将以下内容保存为 `examples/presentation-patterns/answer.cepv`：
 
@@ -250,8 +250,9 @@ scene JSON             同一 model publication 上求值的 datasets + views
 需要多视图组合或新交互时仍可编写分散的 HTML 文件，并通过 `--presentation FILE.html`
 打开。例如 [关系星图](examples/三国演义/关系星图.html) 和
 [旧组合示例](examples/三国/overview.presentation.html)。不指定文件时，`/` 是项目首页：
-左侧是全部 `.cepv` 的入口，右侧保留星图 explorer。HTML 与 view JavaScript 是可信项目
-内容；compiler 不执行它们。组件开发构建见 [ui/README.md](ui/README.md)。
+模型浏览器顶部有「模型 / 呈现」标签页，「呈现」列出全部 `.cepv`，默认停留在模型视图；
+关系星图保留在 `/graph.html`。HTML 与 view JavaScript 是可信项目内容；compiler 不执行
+它们。组件开发构建见 [ui/README.md](ui/README.md)。
 
 ## MCP
 
@@ -321,7 +322,10 @@ cepheus guide --topic presentations
 
 | Route | 作用 |
 | --- | --- |
+| `GET /` | 项目首页：模型浏览器，并列出项目内全部 `.cepv` |
+| `GET /graph.html?project=.` | 关系星图 explorer |
 | `GET /browser.html?project=.` | 条目、来源和字段结构，支持系统/浅色/深色与中英文 |
+| `GET /api/presentations?project=.` | `.cepv` 目录：标题、presentation、有效性与原因 |
 | `GET /api/browser?mode=items` | 分页条目；`mode=schema` 为字段统计，`mode=record&id=刘备` 为条目详情 |
 | `GET /api/health` | 服务健康状态 |
 | `GET /api/status` | 编译状态 |

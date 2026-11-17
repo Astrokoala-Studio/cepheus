@@ -334,9 +334,16 @@ Future<void> main(List<String> args) async {
         final pageText = await utf8.decoder.bind(page).join();
         check(
             page.statusCode == 200 &&
-                pageText.contains('data-list') &&
-                pageText.contains('/app.js'),
-            'Home serves the presentation launcher');
+                pageText.contains('model-browser') &&
+                pageText.contains('/cepheus/browser.js'),
+            'Home serves the model browser');
+        final map = await (await client
+                .getUrl(Uri.parse(home.url).resolve('/graph.html')))
+            .close();
+        final mapText = await utf8.decoder.bind(map).join();
+        check(
+            map.statusCode == 200 && mapText.contains('/cepheus/graph.js'),
+            'The relationship map stays available beside the home');
       } finally {
         await home.close();
       }

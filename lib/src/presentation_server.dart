@@ -345,8 +345,9 @@ class PresentationServer {
 
   Future<void> _static(HttpRequest request) async {
     final path = request.uri.path;
+    // The project home is the model browser; the star map is a secondary view.
     final relative = path == '/'
-        ? 'index.html'
+        ? 'browser.html'
         : path.startsWith('/cepheus/')
             ? path.substring('/cepheus/'.length)
             : path.substring(1);

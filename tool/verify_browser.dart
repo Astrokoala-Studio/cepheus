@@ -372,9 +372,18 @@ Item Missing
     check((await get('/browser.html')).$2.contains('/cepheus/browser.js'),
         'Bundled browser entry');
     check(
+        (await get('/')).$2.contains('/cepheus/browser.js') &&
+            (await get('/graph.html')).$2.contains('/cepheus/graph.js'),
+        'Home is the model browser and the star map is secondary');
+    check(
         (await get('/cepheus/browser.js')).$1 == 200 &&
             (await get('/cepheus/browser.css')).$1 == 200,
         'Bundled browser assets');
+    final browserScript = (await get('/cepheus/browser.js')).$2;
+    check(
+        browserScript.contains('/api/presentations') &&
+            browserScript.contains('/present.html'),
+        'Browser home lists project ViewModels');
     check((await get('/api/browser?mode=record&id=absent')).$1 == 404,
         'Missing item HTTP status');
     check((await get('/api/browser?project=..')).$1 == 400,
