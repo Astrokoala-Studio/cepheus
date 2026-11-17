@@ -26,6 +26,11 @@ class ModelRuntime {
   // need to be read, decoded or hashed again.
   final _verified = <String, _SourceStamp>{};
   bool _watching = false;
+  // Set when a reported change has not been compiled yet. While watchers are
+  // live and nothing is pending, a request reads the published model instead of
+  // re-stating every source.
+  bool _dirty = true;
+  bool _reconciling = false;
   int _watchGeneration = 0, _events = 0, _backgroundRefreshes = 0;
   int? _lastBackgroundRevision;
   String? _watchError, _lastTrigger;
@@ -38,6 +43,7 @@ class ModelRuntime {
         'events': _events,
         'backgroundRefreshes': _backgroundRefreshes,
         'pending': _debounce != null,
+        'dirty': _dirty,
         if (_lastBackgroundRevision != null)
           'lastRevision': _lastBackgroundRevision,
         if (_lastTrigger != null) 'lastTrigger': _lastTrigger,
@@ -49,8 +55,7 @@ class ModelRuntime {
     _watching = true;
     final generation = ++_watchGeneration;
     _backgroundRefresh('startup');
-    _reconcile = Timer.periodic(
-        reconcileInterval, (_) => _backgroundRefresh('reconcile'));
+    _reconcile = Timer.periodic(reconcileInterval, (_) => _reconcileTick());
     // Native subscriptions may be registered asynchronously. Reconcile once
     // more after yielding so creation during startup cannot fall into a gap.
     await Future<void>.delayed(Duration.zero);
@@ -84,6 +89,9 @@ class ModelRuntime {
 
   /// Drops cached read fingerprints for a changed path or its subtree.
   void _invalidate(String path) {
+    // Whatever invalidated the fingerprint also means the published model may
+    // no longer match the files, so the next query has to compile again.
+    _dirty = true;
     if (_verified.isEmpty) return;
     final relative =
         p.relative(p.absolute(path), from: root).split(p.separator).join('/');
@@ -100,6 +108,43 @@ class ModelRuntime {
     _backgroundRefreshes++;
     refresh();
     _lastBackgroundRevision = store.status()['revision'] as int?;
+  }
+
+  /// Scheduled backstop for file events the watcher may have missed. Stats run
+  /// on the file I/O thread pool, so a check never blocks a query behind a
+  /// synchronous scan of the whole project. A degraded watcher cannot be
+  /// trusted, so it falls back to a full scan.
+  Future<void> _reconcileTick() async {
+    if (!_watching || _reconciling) return;
+    _reconciling = true;
+    try {
+      final changed = _watchError != null || await _sourcesChanged();
+      if (!_watching) return;
+      if (changed) _backgroundRefresh('reconcile');
+    } finally {
+      _reconciling = false;
+    }
+  }
+
+  Future<bool> _sourcesChanged() async {
+    // Snapshot: a query-triggered refresh may compile while the stats run.
+    final entries = [..._verified.entries];
+    if (entries.isEmpty) return true;
+    for (final entry in entries) {
+      final name = entry.key, stamp = entry.value;
+      final relative =
+          sourcePrefix.isNotEmpty && name.startsWith('$sourcePrefix/')
+              ? name.substring(sourcePrefix.length + 1)
+              : name;
+      try {
+        final stat = await File(p.join(root, relative)).stat();
+        if (stat.size != stamp.size ||
+            !stat.modified.isAtSameMomentAs(stamp.modified)) return true;
+      } on FileSystemException {
+        return true;
+      }
+    }
+    return false;
   }
 
   void _watchDirectory(Directory directory) {
@@ -337,7 +382,11 @@ class ModelRuntime {
       if (complete && _watchers.length == directories.length)
         _watchError = null;
     }
-    return store.apply(changes, readErrors: errors);
+    final published = store.apply(changes, readErrors: errors);
+    // Discovery reached the end of the tree, so nothing reported before this
+    // scan is still outstanding.
+    if (complete) _dirty = false;
+    return published;
   }
 
   Json run(String method, Json input) {
@@ -345,7 +394,11 @@ class ModelRuntime {
       return ModelEditor(root, store, refresh, sourcePrefix: sourcePrefix)
           .update(input);
     try {
-      refresh();
+      // Requests read the published model. Live watchers report every change
+      // and reconciliation covers what they miss, so scanning the whole project
+      // per request only re-proves that nothing changed. Without watchers, or
+      // after a reported change, the scan still runs before the query.
+      if (!_watching || _dirty || input['requireFresh'] == true) refresh();
     } on FileSystemException {
       store.apply(
         {},

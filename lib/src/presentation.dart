@@ -349,7 +349,8 @@ class PresentationService {
         PresentationDocument.load(host.projectDirectory(project), path);
     final runtime = host.runtime(project);
     // One runtime publication feeds the view model, which prepares the scene.
-    runtime.run('model_status', {});
+    // A caller that demands current files overrides the watcher's publication.
+    runtime.run('model_status', {'requireFresh': requireFresh});
     final store = _sceneStore(runtime.store, document);
     final datasets = document.viewModel.evaluate(store,
         project: host.projectName(project), requireFresh: requireFresh);
