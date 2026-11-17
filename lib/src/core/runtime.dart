@@ -21,6 +21,10 @@ class ModelRuntime {
   final _watchRules = <String, List<CepIgnoreRule>>{};
   final _watchRetry = <String, DateTime>{};
   Timer? _debounce, _reconcile;
+  // Sources already read and validated at this exact size and modification
+  // time. Reconciliation stats every file anyway, so unchanged sources never
+  // need to be read, decoded or hashed again.
+  final _verified = <String, _SourceStamp>{};
   bool _watching = false;
   int _watchGeneration = 0, _events = 0, _backgroundRefreshes = 0;
   int? _lastBackgroundRevision;
@@ -78,6 +82,18 @@ class ModelRuntime {
     });
   }
 
+  /// Drops cached read fingerprints for a changed path or its subtree.
+  void _invalidate(String path) {
+    if (_verified.isEmpty) return;
+    final relative =
+        p.relative(p.absolute(path), from: root).split(p.separator).join('/');
+    _verified.removeWhere((name, _) =>
+        relative == '.' ||
+        name == relative ||
+        name.endsWith('/$relative') ||
+        name.contains('/$relative/'));
+  }
+
   void _backgroundRefresh(String trigger) {
     if (!_watching) return;
     _lastTrigger = trigger;
@@ -92,10 +108,12 @@ class ModelRuntime {
     if (_watchers.length >= 4096) {
       _watchError =
           'Native watch directory limit reached; using reconciliation for remaining directories.';
+      _invalidate(directory.path);
       return;
     }
     if (!FileSystemEntity.isWatchSupported) {
       _watchError = 'Native watch unavailable; using reconciliation.';
+      _invalidate(directory.path);
       return;
     }
     late StreamSubscription<FileSystemEvent> subscription;
@@ -106,6 +124,8 @@ class ModelRuntime {
         _watchError = 'Native watch interrupted; retrying on reconciliation.';
         _watchRetry[directory.path] = DateTime.now().add(reconcileInterval);
       }
+      // Without live events this subtree must be re-read on every refresh.
+      _invalidate(directory.path);
       unawaited(subscription.cancel());
       _scheduleRefresh();
     }
@@ -138,6 +158,11 @@ class ModelRuntime {
                 event.destination != null &&
                 relevant(event.destination!)) {
           _events++;
+          // A reported change is authoritative even when a filesystem keeps
+          // coarse modification timestamps; forget the stat fingerprint.
+          _invalidate(event.path);
+          if (event is FileSystemMoveEvent && event.destination != null)
+            _invalidate(event.destination!);
           _scheduleRefresh();
         }
       }, onError: (Object error) => stopped(error), onDone: stopped);
@@ -146,6 +171,7 @@ class ModelRuntime {
       _watchError =
           'Cannot watch a project directory; retrying on reconciliation.';
       _watchRetry[directory.path] = DateTime.now().add(reconcileInterval);
+      _invalidate(directory.path);
     }
   }
 
@@ -213,11 +239,6 @@ class ModelRuntime {
               'Project exceeds 4096 model files.',
             );
           try {
-            final resolved = entry.resolveSymbolicLinksSync();
-            if (!p.isWithin(physicalRoot, resolved))
-              throw ModelError('SOURCE_SCOPE', 'File escaped project root.', {
-                'path': name,
-              });
             final before = entry.statSync();
             bytes += before.size;
             if (before.size > 1024 * 1024 || bytes > store.maxSourceBytes)
@@ -226,6 +247,21 @@ class ModelRuntime {
                 'Source size budget exceeded.',
                 {'path': name},
               );
+            // An unchanged file was already read, scope-checked and hashed in
+            // an earlier refresh; stat alone proves nothing else changed. Trust
+            // it only while watchers report changes, which invalidate the
+            // fingerprint even on filesystems with coarse timestamps.
+            final stamp = _verified[name];
+            if (_watching &&
+                stamp != null &&
+                stamp.size == before.size &&
+                stamp.modified.isAtSameMomentAs(before.modified) &&
+                store.knownHash(name) == stamp.hash) continue;
+            final resolved = entry.resolveSymbolicLinksSync();
+            if (!p.isWithin(physicalRoot, resolved))
+              throw ModelError('SOURCE_SCOPE', 'File escaped project root.', {
+                'path': name,
+              });
             // A bounded read remains safe if the file grows after stat.
             final handle = entry.openSync();
             late List<int> data;
@@ -247,6 +283,7 @@ class ModelRuntime {
             final hash = sha256.convert(data).toString();
             if (store.knownHash(name) != hash)
               changes[name] = decodeModelSource(data);
+            _verified[name] = _SourceStamp(before.size, before.modified, hash);
           } on ModelError catch (e) {
             errors.add(e.toJson());
           } on FileSystemException {
@@ -283,6 +320,7 @@ class ModelRuntime {
       for (final name in store.knownSources().keys) {
         if (!seen.contains(name)) changes[name] = null;
       }
+    _verified.removeWhere((name, _) => !seen.contains(name));
     if (_watching) {
       for (final path in _watchers.keys
           .where((path) =>
@@ -321,6 +359,15 @@ class ModelRuntime {
     if (method == 'model_status') result['watcher'] = watchStatus;
     return result;
   }
+}
+
+/// Size and modification time of a source file whose bytes were already read,
+/// scope-checked and hashed. Any difference forces a fresh read.
+class _SourceStamp {
+  const _SourceStamp(this.size, this.modified, this.hash);
+  final int size;
+  final DateTime modified;
+  final String hash;
 }
 
 /// Lazy worker, one resident project, idle eviction, bounded pending requests.
