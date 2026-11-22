@@ -7,6 +7,7 @@ import 'package:path/path.dart' as p;
 import 'core/parser.dart';
 import 'core/query.dart';
 import 'core/store.dart';
+import 'kanban.dart';
 import 'project_host.dart';
 import 'view_model_source.dart';
 
@@ -105,8 +106,9 @@ class PresentationDocument {
         compiled = compileViewModelFile(path, html, hash);
         decoded = compiled.spec;
       } else {
-        decoded = jsonDecode((path.endsWith('.json') ? html : scripts.single[2]!)
-            .replaceFirst(RegExp('^\ufeff'), ''));
+        decoded = jsonDecode(
+            (path.endsWith('.json') ? html : scripts.single[2]!)
+                .replaceFirst(RegExp('^\ufeff'), ''));
       }
     } on FormatException {
       throw ModelError('INVALID_PRESENTATION',
@@ -175,6 +177,7 @@ class PresentationDocument {
           'builtin:star-map',
           'builtin:flow',
           'builtin:timeline',
+          'builtin:kanban',
           'builtin:table',
           'builtin:map',
           'builtin:card'
@@ -193,7 +196,12 @@ class PresentationDocument {
           _invalid('View binding must name a declared dataset.');
         }
       }
-      if (view.containsKey('options')) _object(view['options'], 'view options');
+      if (view.containsKey('options')) {
+        final options = _object(view['options'], 'view options');
+        if (module == 'builtin:kanban') {
+          validateKanbanOptions(options, path: path);
+        }
+      }
     }
     return PresentationDocument._(
         path, spec, hash, PresentationViewModel._(data),
@@ -224,6 +232,7 @@ class PresentationDocument {
     const requiredAliases = {
       'flow': 'nodes',
       'timeline': 'items',
+      'kanban': 'items',
       'graph': 'nodes',
       'star-map': 'nodes',
       'table': 'rows',
@@ -232,7 +241,7 @@ class PresentationDocument {
     };
     if (preset is! String || !requiredAliases.containsKey(preset)) {
       _invalid(
-          'Unknown presentation. Choose flow, timeline, graph, star-map, table, card or map.');
+          'Unknown presentation. Choose flow, timeline, kanban, graph, star-map, table, card or map.');
     }
     final data = _object(input['data'], 'data');
     final options = input.containsKey('options')
@@ -245,8 +254,9 @@ class PresentationDocument {
         : null;
     if (layout != null && preset != 'flow')
       _invalid('Saved node positions currently apply to flow presentations.');
-    final aliasOption = preset == 'timeline' ? 'itemAliases' : 'nodeAliases';
-    final aliases = ['flow', 'timeline', 'star-map'].contains(preset)
+    final aliasOption =
+        ['timeline', 'kanban'].contains(preset) ? 'itemAliases' : 'nodeAliases';
+    final aliases = ['flow', 'timeline', 'kanban', 'star-map'].contains(preset)
         ? options[aliasOption] ?? [requiredAliases[preset]]
         : [requiredAliases[preset]];
     if (aliases is! List ||
@@ -361,6 +371,7 @@ class PresentationService {
     final datasets = document.viewModel.evaluate(store,
         project: host.projectName(project), requireFresh: requireFresh);
     _checkRelations(document, datasets, store);
+    _checkKanban(document, datasets, store);
     final state = runtime.store.status();
     final scene = <String, dynamic>{
       'format': 'cepheus.scene',
@@ -419,8 +430,8 @@ class PresentationService {
         throw ModelError(
             'INVALID_PRESENTATION',
             'A local declaration reuses the model identity '
-            '${index < document.localIds.length ? document.localIds[index] : document.localKeys[index]}; '
-            'rename it or promote it to a .cep file.');
+                '${index < document.localIds.length ? document.localIds[index] : document.localKeys[index]}; '
+                'rename it or promote it to a .cep file.');
       }
     }
     if (base.status()['stale'] == true) {
@@ -454,6 +465,7 @@ class PresentationService {
     const roles = {
       'flow': 'nodes',
       'timeline': 'items',
+      'kanban': 'items',
       'graph': 'nodes',
       'star-map': 'nodes',
       'table': 'rows',
@@ -467,9 +479,8 @@ class PresentationService {
       final relations = options['relations'];
       if (relations is! List || relations.isEmpty) continue;
       final module = view['module'] as String;
-      final role = module.startsWith('builtin:')
-          ? roles[module.substring(8)]
-          : null;
+      final role =
+          module.startsWith('builtin:') ? roles[module.substring(8)] : null;
       if (role == null) continue;
       final alias = (view['data'] as Map?)?[role];
       if (alias is! String) continue;
@@ -480,10 +491,55 @@ class PresentationService {
         throw ModelError(
           'INVALID_PRESENTATION',
           'Relation field is not a property of the selected records: $field'
-          '${_suggestion(field, observed)}',
+              '${_suggestion(field, observed)}',
           {'path': document.path, 'field': field},
         );
       }
+    }
+  }
+
+  /// Kanban binds arbitrary item types and may also bind a status catalog.
+  /// Column references are checked against the evaluated catalog, while field
+  /// references are checked against the item types actually selected.
+  void _checkKanban(
+      PresentationDocument document, Json datasets, ModelStore store) {
+    for (final raw in document.spec['views'] as List) {
+      final view = raw as Map;
+      if (view['module'] != 'builtin:kanban') continue;
+      final options = view['options'] is Map
+          ? Map<String, dynamic>.from(view['options'] as Map)
+          : <String, dynamic>{};
+      final itemAliases = options['itemAliases'] is List
+          ? (options['itemAliases'] as List).whereType<String>().toList()
+          : ['items'];
+      final statusAliases = options['statusAliases'] is List
+          ? (options['statusAliases'] as List).whereType<String>().toList()
+          : ['statuses'];
+      final itemFields = <String>{};
+      for (final alias in itemAliases) {
+        final observed = _observedFields(store, datasets[alias]);
+        if (observed != null) itemFields.addAll(observed);
+      }
+      final statusIds = <String>{};
+      for (final alias in statusAliases) {
+        final dataset = datasets[alias];
+        if (dataset is! Map) continue;
+        final columns = dataset['columns'], rows = dataset['rows'];
+        if (columns is! List || rows is! List) continue;
+        final idIndex = columns
+            .indexWhere((column) => column is Map && column['meta'] == 'id');
+        if (idIndex < 0) continue;
+        for (final row in rows) {
+          if (row is! List || row.length <= idIndex) continue;
+          final id = row[idIndex];
+          if (id is String && id.isNotEmpty) statusIds.add(id);
+        }
+      }
+      checkKanbanScene(options,
+          datasets: datasets.keys.cast<String>().toSet(),
+          statusIds: statusIds.toList(),
+          itemFields: itemFields.isEmpty ? null : itemFields,
+          path: document.path);
     }
   }
 
@@ -492,8 +548,8 @@ class PresentationService {
     if (dataset is! Map) return null;
     final columns = dataset['columns'], rows = dataset['rows'];
     if (columns is! List || rows is! List) return null;
-    final idIndex = columns.indexWhere(
-        (column) => column is Map && column['meta'] == 'id');
+    final idIndex =
+        columns.indexWhere((column) => column is Map && column['meta'] == 'id');
     if (idIndex < 0) return null;
     final types = <String>{};
     for (final row in rows) {
@@ -505,7 +561,8 @@ class PresentationService {
     if (types.isEmpty) return null;
     final names = <String>{};
     for (final record in store.records) {
-      if (record['kind'] != 'object' || !types.contains(record['type'])) continue;
+      if (record['kind'] != 'object' || !types.contains(record['type']))
+        continue;
       final props = record['props'];
       if (props is Map) names.addAll(props.keys.whereType<String>());
     }

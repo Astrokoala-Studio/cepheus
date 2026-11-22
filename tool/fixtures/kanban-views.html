@@ -1,0 +1,62 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>Kanban integration checks</title>
+<style>body{font:14px system-ui;margin:20px;background:#f4f3ed}#mounts{display:grid;grid-template-columns:720px 520px;gap:20px}pre{white-space:pre-wrap}</style>
+<h1>Kanban integration checks</h1><p id="result" role="status">Running…</p><div id="mounts"><div id="board"></div><div id="invalid"></div></div><pre id="report"></pre>
+<script type="module">
+import {mount as kanban} from '/cepheus/views/kanban.js';
+const checks=[],result=document.getElementById('result'),report=document.getElementById('report');
+const assert=(value,label)=>{if(!value)throw new Error(label);checks.push(label)};
+const settle=()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+const set=(keys,rows,truncated=false)=>({columns:keys.map(key=>key.startsWith('$')?{meta:key.slice(1)}:{property:[key]}),rows,truncated});
+const context=()=>{const listeners=new Set();return{selection:null,select(value){this.selection=value;for(const fn of listeners)fn(value)},subscribe(fn){listeners.add(fn);return()=>listeners.delete(fn)},get size(){return listeners.size}}};
+const props=(ctx,data,options)=>({scene:{presentation:{title:'Tasks'}},context:ctx,data,options});
+const statuses=set(['$id','label','order','wipLimit'],[['todo','Not started',1,null],['doing','In progress',2,1],['done','Done',3,null]]);
+const items=set(['$id','$type','label','summary','status','progress','order'],[
+  ['a','Task','Alpha <img src=x onerror="throw 1">','First task',{$ref:'todo'},0,1],
+  ['b','Task','Beta','Second task',{$ref:'doing'},40,2],
+  ['c','Task','Gamma','No explicit status',null,60,3],
+  ['d','Task','Delta','Finished through a rule','blocked',100,4],
+]);
+const boardContext=context(),boardHost=document.getElementById('board'),invalidContext=context(),invalidHost=document.getElementById('invalid');
+let board, invalid;
+try{
+  window.fetch=()=>{throw new Error('A view tried to query a model')};
+  board=kanban(boardHost,props(boardContext,{statuses,items},{
+    compact:false,statusField:'status',progressField:'progress',orderField:'order',locale:'en',
+    columns:{todo:{values:['todo']},doing:{when:'progress > 0 && progress < 100',wipLimit:1},done:{when:'progress >= 100'}},
+  }));
+  await settle();
+  const lanes=boardHost.shadowRoot.querySelectorAll('.lane');
+  assert(lanes.length===3,'Three catalog columns mount as lanes');
+  assert([...lanes].map(lane=>lane.dataset.column).join(',')==='todo,doing,done','Status catalog order controls the board');
+  assert(boardHost.shadowRoot.querySelectorAll('[data-id=a] .card-label')[0].textContent.includes('<img'),'Untrusted labels render as text');
+  assert(boardHost.shadowRoot.querySelector('[data-column=doing] .wip').classList.contains('over'),'WIP over-limit is visible');
+  assert(boardHost.shadowRoot.querySelectorAll('[data-column=doing] .card').length===2,'A code rule places cards without an explicit status');
+  assert(boardHost.shadowRoot.querySelector('[data-id=c] .progress-text').textContent==='60','Progress values retain their supplied reading');
+  const search=boardHost.shadowRoot.querySelector('input');
+  search.value='Alpha';search.dispatchEvent(new Event('input',{bubbles:true}));await settle();
+  assert(boardHost.shadowRoot.querySelectorAll('.card').length===1,'Search narrows visible cards');
+  assert(boardHost.shadowRoot.querySelector('.count').textContent.startsWith('1'),'Search updates the visible count');
+  search.value='';search.dispatchEvent(new Event('input',{bubbles:true}));await settle();
+  boardHost.shadowRoot.querySelector('[data-id=b] .card-main').click();await settle();
+  assert(boardContext.selection.id==='b'&&boardHost.shadowRoot.querySelector('[data-id=b] .card-details'),'Card selection expands details');
+  boardHost.shadowRoot.querySelector('[data-id=b] .card-main').click();await settle();
+  assert(boardContext.selection===null,'Clicking a selected card clears selection');
+  boardContext.select({id:'b'});await settle();
+  board.update(props(boardContext,{statuses,items:set(['$id','label','status','progress'],[['b','Beta revised','doing',70]])},{}));await settle();
+  assert(boardHost.shadowRoot.querySelector('[data-id=b] .card-label').textContent==='Beta revised'&&boardContext.selection.id==='b','Updates replace content and preserve valid selection');
+  board.update(props(boardContext,{statuses,items:set(['$id'],[['a']])},{}));await settle();
+  assert(boardContext.selection===null&&boardHost.shadowRoot.querySelector('.card'),'Removing the selected record clears selection');
+  board.dispose();board.dispose();await settle();
+  assert(boardContext.size===0&&!boardHost.shadowRoot.children.length,'Disposal releases subscriptions and DOM');
+  board=kanban(boardHost,props(boardContext,{statuses,items},{compact:true,statusField:'status',progressField:'progress'}));await settle();
+  assert(!boardHost.shadowRoot.querySelector('.toolbar')||getComputedStyle(boardHost.shadowRoot.querySelector('.toolbar')).display==='none','Compact mode hides exploration controls');
+  board.dispose();await settle();
+
+  invalid=kanban(invalidHost,props(invalidContext,{items:set(['$id','progress'],[['x',10]])},{columns:{broken:{label:'Broken',when:'progress >'},ok:{label:'OK',when:'progress == 10'}}}));await settle();
+  assert(invalidHost.shadowRoot.querySelector('.rule-error').textContent.includes('Invalid status rule'),'A malformed rule stays visible instead of breaking the board');
+  assert(invalidHost.shadowRoot.querySelectorAll('.card').length===1,'Valid columns still render beside a broken rule');
+  invalid.dispose();await settle();
+  result.textContent=`PASS · ${checks.length} checks`;result.dataset.result='pass';
+}catch(error){result.textContent=`FAIL · ${error.message}`;result.dataset.result='fail';console.error(error)}
+finally{board?.dispose();invalid?.dispose();report.textContent=checks.join('\n')}
+</script></html>

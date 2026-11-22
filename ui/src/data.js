@@ -113,6 +113,10 @@ export function messages(options = {}) {
     reset: '重新布局', horizontal: '横向布局', vertical: '纵向布局', fit: '适应视图',
     arrange: '自动排列', resetPosition: '重置位置', clearCustomPosition: '清除自定义位置', customPosition: '自定义位置', automaticPosition: '自动位置', saving: '保存中…', unsaved: '位置未保存', retry: '重试',
     zoomIn: '放大', zoomOut: '缩小', minimap: '流程缩略图', details: '详情', close: '关闭详情', type: '类型',
+    board: '看板', cards: '张卡片', noCards: '暂无卡片', noMatch: '当前范围没有匹配卡片',
+    omittedCards: '张卡片未归类，未显示', status: '状态', progress: '进度', due: '截止',
+    wipLimit: 'WIP 上限', overLimit: '超出 WIP 上限', unmapped: '未归类', ruleInvalid: '状态规则无效',
+    column: '列', rules: '规则',
   } : {
     search: 'Search this view', all: 'All groups', empty: 'No matching items in this scene', clear: 'Clear selection',
     partial: 'Some query results are truncated', invalid: 'records without identity omitted', omitted: 'links have unloaded endpoints',
@@ -121,5 +125,9 @@ export function messages(options = {}) {
     reset: 'Reset layout', horizontal: 'Horizontal layout', vertical: 'Vertical layout', fit: 'Fit view',
     arrange: 'Auto-arrange', resetPosition: 'Reset position', clearCustomPosition: 'Clear custom position', customPosition: 'Custom position', automaticPosition: 'Automatic position', saving: 'Saving…', unsaved: 'Position not saved', retry: 'Retry',
     zoomIn: 'Zoom in', zoomOut: 'Zoom out', minimap: 'Flow minimap', details: 'Details', close: 'Close details', type: 'Type',
+    board: 'Board', cards: 'cards', noCards: 'No cards', noMatch: 'No matching cards in this scene',
+    omittedCards: 'cards without a column omitted', status: 'Status', progress: 'Progress', due: 'Due',
+    wipLimit: 'WIP limit', overLimit: 'over WIP limit', unmapped: 'Unmapped', ruleInvalid: 'Invalid status rule',
+    column: 'Column', rules: 'Rules',
   };
 }

@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { flowData, timelineData, isSelected } from '../src/data.js';
+import { kanbanData, statusExpressionFields } from '../src/kanban-data.js';
 import { valueParts } from '../../web/client.js';
 import { mapData } from '../src/map-data.js';
 import { mapCamera, mapStyleUrl } from '../src/map-styles.js';
@@ -110,4 +111,125 @@ test('timeline handles partial data, unknown identity, group selection, and safe
   assert.equal(model.invalid, 1); assert.equal(model.partial, true);
   assert.ok(isSelected(model.items[0], { id: 'phase' })); assert.ok(!isSelected(model.items[0], { id: 'absent' }));
   assert.deepEqual(model.items[0].links, ['https://example.org']);
+});
+
+test('kanban binds an arbitrary item type with a status catalog and card fields', () => {
+  const model = kanbanData({
+    statuses: set(['$id', 'label', 'order', 'wipLimit', 'color'], [
+      ['todo', '待办', 1, null, '#888888'], ['doing', '进行中', 2, 3, '#123456'], ['done', '已完成', 3, null, null],
+    ]),
+    items: set(['$id', '$type', 'label', 'summary', 'status', 'progress', 'order', 'due', 'urls'], [
+      ['a', '任务', '写规格', '把问题说清楚', { $ref: 'todo' }, 0, 1, '2026-12-01', ['https://example.org', 'javascript:bad']],
+      ['b', '任务', '实现', '按规格实现', { $ref: 'doing' }, 40, 2, null, []],
+      ['c', '任务', '验收', '对照规格验收', { $ref: 'done' }, 100, 3, null, []],
+      ['d', '任务', '补测', '补一个边界', 'doing', 60, 4, null, []],
+    ]),
+  }, { labelField: 'label', summaryField: 'summary', statusField: 'status', progressField: 'progress', dueField: 'due', linkField: 'urls' });
+  assert.deepEqual(model.columns.map((column) => [column.id, column.label]), [['todo', '待办'], ['doing', '进行中'], ['done', '已完成']]);
+  assert.deepEqual(model.columns.map((column) => column.total), [1, 2, 1]);
+  assert.equal(model.columns[1].overLimit, false);
+  assert.deepEqual(model.items.map((item) => item.column), ['todo', 'doing', 'done', 'doing']);
+  assert.equal(model.items[0].progress.percent, 0);
+  assert.equal(model.items[1].details.length, 0);
+  assert.deepEqual(model.items[0].links, ['https://example.org']);
+  assert.equal(model.partial, false);
+});
+
+test('kanban supports exact values, ordered code rules and a mapped default column', () => {
+  const model = kanbanData({
+    items: set(['$id', 'label', 'progress', '状态'], [
+      ['a', 'Zero', 0, '待办'], ['b', 'Half', 50, '进行中'], ['c', 'Over', 120, '完成'], ['d', 'Missing', null, null],
+    ]),
+  }, {
+    progressField: 'progress', statusField: '状态',
+    columns: {
+      todo: { label: '未开始', values: [0, '待办'], order: 1 },
+      doing: { label: 'WIP', when: 'progress > 0 && progress < 100', wipLimit: 1, order: 2 },
+      done: { label: '完成', when: 'progress >= 100', order: 3 },
+    },
+    defaultColumn: 'todo',
+    statusMap: { '进行中': 'doing' },
+  });
+  assert.deepEqual(model.items.map((item) => item.column), ['todo', 'doing', 'done', 'todo']);
+  assert.deepEqual(model.items.map((item) => item.statusLabel), ['待办', 'WIP', '完成', '']);
+  assert.equal(model.columns[1].overLimit, false);
+  assert.deepEqual(model.columns.map((column) => column.label), ['未开始', 'WIP', '完成']);
+  assert.equal(model.ruleErrors.length, 0);
+});
+
+test('kanban maps bare values, references and labels onto declared columns', () => {
+  const model = kanbanData({
+    items: set(['$id', 'status'], [
+      ['id-value', 'todo'], ['label-value', '完成'], ['ref-value', { $ref: 'doing' }], ['unknown', 'elsewhere'],
+    ]),
+  }, {
+    columns: { todo: '待办', doing: '进行中', done: '完成' },
+  });
+  assert.deepEqual(model.items.map((item) => item.column), ['todo', 'done', 'doing', '__unmapped']);
+  assert.deepEqual(model.items.map((item) => item.statusLabel), ['待办', '完成', '进行中', 'elsewhere']);
+  assert.equal(model.unmapped, 1);
+  assert.equal(model.columns.at(-1).label, 'Unmapped');
+});
+
+test('kanban reverse reverses lane order without reversing cards', () => {
+  const model = kanbanData({
+    items: set(['$id', 'status', 'order'], [['a', 'todo', 1], ['b', 'todo', 2], ['c', 'done', 3]]),
+  }, {
+    columns: { todo: '待办', doing: '进行中', done: '完成' }, reverse: true,
+  });
+  assert.deepEqual(model.columns.map((column) => column.id), ['done', 'doing', 'todo']);
+  assert.deepEqual(model.columns.find((column) => column.id === 'todo').items.map((item) => item.id), ['a', 'b']);
+});
+
+test('kanban infers lanes from card values and falls back to one all lane', () => {
+  const inferred = kanbanData({
+    items: set(['$id', 'stage'], [['a', 'Backlog'], ['b', 'Doing'], ['c', { $missing: true }]]),
+  }, { statusField: 'stage' });
+  assert.deepEqual(inferred.columns.map((column) => column.label), ['Backlog', 'Doing', 'Unmapped']);
+  assert.deepEqual(inferred.items.map((item) => item.column), ['Backlog', 'Doing', '__unmapped']);
+  const all = kanbanData({ items: set(['$id', 'label'], [['a', 'A'], ['b', 'B']]) });
+  assert.equal(all.columns.length, 1);
+  assert.equal(all.columns[0].label, 'All');
+  assert.deepEqual(all.items.map((item) => item.column), ['__all', '__all']);
+});
+
+test('kanban infers an unseen lane only when asked and reports invalid rules', () => {
+  const model = kanbanData({
+    items: set(['$id', 'status', 'progress'], [['a', 'todo', 10], ['b', 'review', 70], ['c', 'todo', 0]]),
+  }, {
+    statusField: 'status', progressField: 'progress',
+    columns: { todo: { label: '待办', values: [0] }, doing: { label: '进行中', when: 'progress >' } },
+    inferColumns: true,
+  });
+  assert.deepEqual(model.columns.map((column) => column.id), ['todo', 'doing', 'review']);
+  assert.equal(model.items[1].column, 'review');
+  assert.equal(model.ruleErrors.length, 1);
+  assert.match(model.ruleErrors[0].message, /Expected a value/);
+});
+
+test('kanban expressions are side-effect free comparisons with safe functions', () => {
+  assert.deepEqual(statusExpressionFields('progress > 0 && field("自定义 字段") == "x"'), ['progress', '自定义 字段']);
+  assert.deepEqual(statusExpressionFields('not empty(due) or done in [true, "yes"]'), ['due', 'done']);
+  const model = kanbanData({
+    items: set(['$id', 'progress', 'title', 'done'], [['a', 0, 'ok', false], ['b', null, '', true]]),
+  }, {
+    progressField: 'progress',
+    columns: {
+      tight: { when: '! progress > 1' },
+      blank: { when: 'empty(title)' },
+      done: { when: 'done in [true, "yes"]' },
+      fallback: 'Other',
+    },
+    defaultColumn: 'fallback',
+  });
+  assert.equal(model.items[0].column, 'fallback');
+  assert.equal(model.items[1].column, 'blank');
+});
+
+test('kanban keeps prototype-named identities inside its own maps', () => {
+  const model = kanbanData({
+    items: set(['$id', 'status'], [['__proto__', 'constructor']]),
+  }, { columns: Object.fromEntries([['constructor', 'Safe'], ['__proto__', 'Proto']]) });
+  assert.equal(model.items[0].column, 'constructor');
+  assert.deepEqual(model.columns.map((column) => column.id).sort(), ['__proto__', 'constructor']);
 });

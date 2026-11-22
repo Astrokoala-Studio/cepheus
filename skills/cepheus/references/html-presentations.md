@@ -182,8 +182,9 @@ Every binding must reference a declared dataset. `data:{}` and `views:[]` are
 valid for ordinary HTML pages. JSON inside script text must escape literal
 `</script>` as `\u003c/script>` so it cannot terminate the HTML script element.
 
-Built-ins: `builtin:graph` takes aliases `nodes`, `edges`; `builtin:table` takes
-`rows`; `builtin:card` takes `records`. Custom `module` paths are relative to the
+Built-ins: `builtin:graph` takes aliases `nodes`, `edges`; `builtin:kanban`
+takes `items` and optional `statuses`; `builtin:table` takes `rows`;
+`builtin:card` takes `records`. Custom `module` paths are relative to the
 HTML file, e.g. `views/summary.view.js`, and stay within the selected project.
 The SDK is served at `/cepheus/client.js`. It locates the current presentation
 from its `/p/<project-token>/<path>` URL; use explicit `connect({presentation,
@@ -193,6 +194,10 @@ project})` only when composing another host page.
 input aliases configured through its options. It ports the original star-map
 explorer into the same scene contract. See [view options](views.md#star-map) for
 search, selection, labeled links, explicit reference mappings and coverage rules.
+
+`builtin:kanban` accepts `items` and optional `statuses`. Column definitions,
+status maps and rule expressions live in `options`; see
+[Kanban](views.md#kanban) for the precedence and expression grammar.
 
 ## Evaluation and revision
 

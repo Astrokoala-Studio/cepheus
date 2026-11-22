@@ -28,6 +28,7 @@ class PresentationIndex {
   static const _budget = Duration(seconds: 3);
   static const _presets = [
     'flow',
+    'kanban',
     'timeline',
     'table',
     'graph',

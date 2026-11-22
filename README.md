@@ -154,8 +154,9 @@ Presentation SDK 仍每 2.5 秒检查更新；这是浏览器接收变化的节�
 
 默认流程是确定要回答的问题，读相关的极简 `.cep`，通过 runtime 的 schema/query
 了解数据，再选一个已有 presentation 并写一个 `.cepv`。Flow 解释显式步骤与转移，
-timeline 组织有序信息，table 比较属性，map 表达地点，graph/star-map 展示关系，
-card 查看单个条目。围绕问题选择必要的数据，更多信息通过选择、popup 和引用卡片展开。
+timeline 组织有序信息，table 比较属性，kanban 按状态组织工作项，map 表达地点，
+graph/star-map 展示关系，card 查看单个条目。围绕问题选择必要的数据，更多信息通过选择、
+popup 和引用卡片展开。
 目标是紧凑、可嵌入的信息沟通；不需要为每次交换信息写 HTML、CSS 或 JavaScript。
 呈现本身仍不生成目录页或导航，但 `serve` 的首页是模型浏览器，顶部「呈现」标签页列出
 项目内全部 `.cepv`：按 presentation 分组，点击即打开对应呈现，无效文件也会保留并标明原因。
@@ -205,6 +206,13 @@ cepheus serve --root examples/三国演义 --viewmodel 曹操平定河北.cepv
 点击展开结果、影响与原文依据。[通用示例](examples/presentation-patterns/README.md)
 使用英文字段的工作流，复用相同 presentation。Flow 使用 Svelte Flow 自动布局，
 Timeline 使用 Flowbite Svelte Timeline；库与样式已经内嵌，呈现不依赖图片或 npm。
+
+看板把任意 `items` 数据集分成状态列。列可以来自模型自己的 `statuses` 数据集，也可以在
+`options.columns` 中声明；卡片状态按列 ID、`statusMap`、`values`、列标签或 `when`
+表达式依次归列。`when` 使用视图内自带的受限表达式语言，不执行 `eval`：
+`progress > 0 && progress < 100` 就能表达“未开始 / 进行中 / 已完成”。WIP 上限只会标红，
+不会隐藏卡片；列、状态和进度都只读，不回写模型。
+[看板示例](examples/kanban/README.md) 用七个任务和三个状态对象演示全部绑定方式。
 
 Flow 连线可 hover 高亮并预览端点，点击线或标签可选择关系、展开解释与引用。
 关系在 `.cepv` 的 `options.relations` 中只声明一次，标签默认就是字段名；
@@ -398,6 +406,7 @@ dart run tool/verify_layout.dart
 dart run tool/verify_star_map.dart
 dart run tool/verify_cepv.dart
 dart run tool/verify_info_cards.dart
+dart run tool/verify_kanban.dart
 dart run tool/verify_presentations.dart
 dart run tool/build.dart
 dart run tool/verify.dart dist/cepheus.exe

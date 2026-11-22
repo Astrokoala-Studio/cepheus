@@ -28,6 +28,7 @@ const PRESET_META = {
   flow: {zh:'流程',en:'Flow',color:'#e8c886'},
   timeline: {zh:'时间线',en:'Timeline',color:'#8fc7ff'},
   table: {zh:'表格',en:'Table',color:'#8ee5c2'},
+  kanban: {zh:'看板',en:'Kanban',color:'#f0b36b'},
   graph: {zh:'关系图',en:'Graph',color:'#d39bff'},
   'star-map': {zh:'星图',en:'Star map',color:'#9fd6ff'},
   map: {zh:'地图',en:'Map',color:'#ff9f9f'},

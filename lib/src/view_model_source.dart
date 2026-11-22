@@ -38,7 +38,8 @@ class CompiledViewModel {
 Json compileViewModelSource(String path, String source, String hash) =>
     compileViewModelFile(path, source, hash).spec;
 
-CompiledViewModel compileViewModelFile(String path, String source, String hash) {
+CompiledViewModel compileViewModelFile(
+    String path, String source, String hash) {
   final declarations = ModelParser(path, source, hash).parse();
   final viewModels = [
     for (final item in declarations)
@@ -62,13 +63,13 @@ CompiledViewModel compileViewModelFile(String path, String source, String hash) 
 }
 
 /// Everything above the ViewModel declaration, with its own block removed.
-String? _localSource(
-    String source, Json viewModel, List<Json> declarations) {
+String? _localSource(String source, Json viewModel, List<Json> declarations) {
   final start = (viewModel['origin'] as Json)['line'] as int;
   final next = [
-    for (final item in declarations)
-      (item['origin'] as Json)['line'] as int
-  ].where((line) => line > start).fold<int?>(null, (a, b) => a == null || b < a ? b : a);
+    for (final item in declarations) (item['origin'] as Json)['line'] as int
+  ]
+      .where((line) => line > start)
+      .fold<int?>(null, (a, b) => a == null || b < a ? b : a);
   final lines = source.split('\n');
   final from = (start - 1).clamp(0, lines.length);
   final to = (next == null ? lines.length : next - 1).clamp(0, lines.length);
@@ -96,14 +97,18 @@ Json _compileViewModel(Json declaration) {
     'groups',
     'rows',
     'records',
+    'statuses',
     'places'
   ];
   const mappings = {
     'label': 'labelField',
     'summary': 'summaryField',
+    'status': 'statusField',
+    'progress': 'progressField',
     'date': 'dateField',
     'end': 'endField',
     'order': 'orderField',
+    'due': 'dueField',
     'group': 'groupField',
     'details': 'detailFields',
     'links': 'linkField',
@@ -196,11 +201,13 @@ Json _compileViewModel(Json declaration) {
     for (final entry in overrides.entries) {
       final field = entry.key, value = entry.value;
       if (!declared.contains(field)) {
-        invalid('relationOverrides names a field missing from relations: $field');
+        invalid(
+            'relationOverrides names a field missing from relations: $field');
       }
       if (value is String) {
         if (value == field) {
-          invalid('Label already equals the field name: $field. Remove this entry.');
+          invalid(
+              'Label already equals the field name: $field. Remove this entry.');
         }
         normalized[field] = value;
         continue;
@@ -221,14 +228,16 @@ Json _compileViewModel(Json declaration) {
           invalid('relationOverrides.$field.$key must be text.');
         }
         if (key == 'label' && text == field) {
-          invalid('Label already equals the field name: $field. Remove this entry.');
+          invalid(
+              'Label already equals the field name: $field. Remove this entry.');
         }
         spec[key] = text;
       }
       if (value.containsKey('details')) {
         final details = value['details'];
         if (details is Map<String, dynamic>) {
-          if (details.values.any((label) => label is! String || label.isEmpty)) {
+          if (details.values
+              .any((label) => label is! String || label.isEmpty)) {
             invalid('Relation detail labels must be nonempty text.');
           }
           spec['details'] = [
@@ -416,6 +425,19 @@ Set<String> _inferredFields(
       add(options['longitudeField'] ?? 'longitude');
       add(options['noteField']);
       add(options['sourceField']);
+    }
+    if (role == 'statuses') {
+      add(options['columnLabelField'] ?? 'label');
+      add(options['columnOrderField'] ?? 'order');
+      add(options['columnLimitField'] ?? 'wipLimit');
+      add(options['columnColorField'] ?? 'color');
+      add(options['columnSummaryField'] ?? 'description');
+    }
+    if (preset == 'kanban' && role == 'items') {
+      add(options['statusField'] ?? 'status');
+      add(options['progressField'] ?? 'progress');
+      add(options['dueField'] ?? 'due');
+      add(options['orderField'] ?? 'order');
     }
     if (role == 'items') {
       add(options['dateField'] ?? 'start');

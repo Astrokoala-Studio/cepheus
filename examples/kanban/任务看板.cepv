@@ -1,0 +1,34 @@
+ViewModel 任务看板
+  presentation: kanban
+  title: 任务看板
+  purpose: 用一张看板看清每项工作的状态、进度和 WIP 压力
+
+  items:
+    type: Task
+    sort: order
+
+  statuses:
+    type: 状态
+    sort: order
+
+  status: status
+  progress: progress
+  label: label
+  summary: summary
+  details: [验收标准]
+  links: 链接
+  due: due
+
+  options:
+    columns:
+      todo:
+        values: [0, "待办"]
+      doing:
+        when: "progress > 0 && progress < 100"
+        wipLimit: 2
+      done:
+        when: "progress >= 100"
+    statusMap:
+      待办: todo
+    locale: zh
+    caption: 列来自状态模型；未显式标注状态的卡片由进度表达式归列。

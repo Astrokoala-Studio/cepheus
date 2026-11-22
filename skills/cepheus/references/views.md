@@ -222,6 +222,7 @@ loop inside each view.
 | `builtin:star-map` | `nodes`: `$id`, `$type`; `edges`: `$source`, `$target`; optional `groups`: `$id`, `$members` | See below |
 | `builtin:flow` | `nodes`: `$id`, optional `label`, `summary`; optional `edges`: `$source`, `$target`, `label` | Svelte Flow + automatic layout; field mappings below |
 | `builtin:timeline` | `items`: `$id`, optional `label`, `summary`, `start`, `end` | Flowbite Svelte Timeline; field mappings below |
+| `builtin:kanban` | `items`: `$id` and desired card fields; optional `statuses`: `$id`, optional `label`, `order`, `wipLimit`, `color`, `description` | Column mapping, status map, expressions; see [Kanban](#kanban) |
 | `builtin:table` | `rows`: any projected table | `labels`: column labels in projection order; `pageSize` 50–200 (default: the dataset's `limit`); `density`: `comfortable` (default) or `compact`; `columnWidths`: per column, in pixels (`320`) or percent (`"24%"`); `searchPlaceholder`; `caption`: the toolbar's explanation line, where the `.cepv` caption arrives |
 | `builtin:card` | `records`: `$id` and desired fields | `id`: initial identity, `hideMissing`: omit missing fields |
 | `builtin:map` | `places`: `$id`, numeric latitude/longitude and optional label/note/sources | See [Map](#map) |
@@ -372,6 +373,71 @@ timeline's `groupField`. Selecting an event highlights its overview phase;
 selecting a phase highlights its events. This uses supplied references, not a
 renderer-inferred grouping. Content updates preserve valid selection; deleting
 the selected record clears it. Disposal releases the component and subscription.
+
+### Kanban
+
+`builtin:kanban` is a read-only, horizontally scrollable board. It groups the
+bound `items` into status columns. Each card shows label, summary, type, progress,
+due date and an expandable detail area; selecting a card reveals configured
+details and HTTP(S) links. Search narrows visible cards. The view never writes
+status, progress or order back to the model.
+
+| Option | Meaning |
+| --- | --- |
+| `itemAliases`, `statusAliases` | Defaults `["items"]`, `["statuses"]`; merge additional datasets by role |
+| `statusField`, `progressField`, `dueField`, `orderField` | Defaults `status`, `progress`, `due`, `order` |
+| `labelField`, `summaryField`, `detailFields`, `linkField` | Same meaning as other built-ins; defaults `label`, `summary` |
+| `columns` | Mapping keyed by column ID; each value is a string label or an object with `label`, `values`, `when`, `wipLimit`, `color`, `order`, `default`, `description` |
+| `statusMap` | Mapping from original status values to column IDs |
+| `defaultColumn`, `unmappedColumn` | Fallbacks for unmatched cards; `showUnmapped` keeps the latter visible |
+| `inferColumns` | Add undeclared status values as columns; default false |
+| `reverse` | Reverse column order; default false |
+| `progressMax` | Progress scale denominator; default 100 |
+| `showProgress` | Show card progress bars; default true |
+| `columnLabelField`, `columnOrderField`, `columnLimitField`, `columnColorField`, `columnSummaryField` | Status catalog mappings; defaults `label`, `order`, `wipLimit`, `color`, `description` |
+| `compact` | Hide the exploration toolbar; default true in ViewModels |
+| `locale` | `en` by default; `zh` / `zh-CN` for Chinese control labels |
+
+`columns` is a mapping, not a list: CEP list items are scalars, so write
+`columns:` then `todo:` and its definition. A column's `values` may be a scalar
+or a list of scalars, written inline (`[0, "待办"]`) or as an indented list.
+`wipLimit` marks a column over capacity; cards stay visible and the count is
+labelled.
+
+Cards resolve in this order:
+
+1. A status reference or raw value equal to a column ID.
+2. `statusMap`, matching a reference ID first, then display text.
+3. A column's `values`, exact scalar or list match.
+4. A raw value equal to a column label.
+5. The first column whose `when` expression is true, in declared column order.
+6. `defaultColumn`, then a column with `default: true`, then `unmappedColumn`.
+7. Without declared columns, unique status values become columns; with no status
+   field at all, one All column renders every card.
+
+`when` uses a deterministic expression language implemented in the view module;
+it never uses `eval`, `new Function` or network access. Supported syntax:
+
+- comparison `==`, `!=`, `>`, `<`, `>=`, `<=` and membership `in` / `not in`;
+- boolean `&&`, `||`, `!`, plus `and`, `or`, `not`;
+- arithmetic `+`, `-`, `*`, `/`, `%`; parentheses; numbers, strings, booleans,
+  null and array literals;
+- metadata fields `$id`, `$type`, and object fields by name;
+- `empty()`, `missing()`, `contains()`, `startsWith()`, `endsWith()`, `length()`,
+  `field("a field with spaces")`.
+
+Limits are 512 characters, 256 tokens and 32 nesting levels. Strings and numbers
+compare loosely (`0 == "0"`), booleans compare as 1/0 in relational operators,
+and null means missing. `in` tests array membership or string containment.
+Arithmetic with a non-number yields null. A malformed rule is reported in the
+column header and does not remove the other columns.
+
+The built-in accepts status records directly: the optional `statuses` dataset
+supplies column IDs and display metadata, so a model can own its workflow instead
+of repeating it in every ViewModel. A catalog above 32 columns is rejected. The
+runnable example is `examples/kanban/任务看板.cepv`; `tool/fixtures/kanban-views.html`
+covers real mounting, escaping, WIP, rule assignment, search, selection and
+subscription cleanup.
 
 ### Map
 

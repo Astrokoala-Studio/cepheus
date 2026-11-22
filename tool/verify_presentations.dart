@@ -188,6 +188,7 @@ Future<void> main() async {
         'client.js',
         'views/flow.js',
         'views/timeline.js',
+        'views/kanban.js',
         for (final name in (manifest['files'] as Map).keys)
           'views/compiled/$name'
       ]) {

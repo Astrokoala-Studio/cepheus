@@ -1,9 +1,9 @@
 # Cepheus component views
 
-The reusable `builtin:flow` and `builtin:timeline` views implement the same
-`mount(element, props) → {update, dispose}` contract as the hand-authored views.
-Their inputs are scene datasets, field mappings and shared local selection.
-The views do not query the model or write back facts.
+The reusable `builtin:flow`, `builtin:timeline` and `builtin:kanban` views
+implement the same `mount(element, props) → {update, dispose}` contract as the
+hand-authored views. Their inputs are scene datasets, field mappings and shared
+local selection. The views do not query the model or write back facts.
 
 Typed reference values use the shared `Value` component. It marks references
 for the browser SDK's automatic hover/focus info inspector; requests and type
@@ -11,8 +11,9 @@ defaults belong to the runtime/SDK. Individual ViewModels need no hover setup.
 
 Normal communication needs only a `.cepv` ViewModel. The runtime-owned shell
 uses compact mode: flow fills its embed container; timeline expands detail on
-selection. Toolbars and surrounding site framing take no space. `compact:false`
-preserves full exploration controls for advanced HTML compositions.
+selection; kanban uses dense lanes and hides the exploration toolbar. Toolbars
+and surrounding site framing take no space. `compact:false` preserves full
+exploration controls for advanced HTML compositions.
 Flow details appear in a node-anchored popup that follows pan/zoom and stays within
 the canvas. The popup reuses `summary`, `details` and `links` bindings and the shared
 reference inspector; no per-ViewModel popup code is needed.
@@ -24,6 +25,9 @@ keyboard selection. Edge popups bind `edgeSummaryField`, `edgeDetailFields` and
 - Timeline: Flowbite Svelte Timeline 1.33.1, with text-first event cards and
   generated Tailwind styles. Dates/period labels remain exactly as supplied;
   the adapter does not let the vendor component guess calendar precision.
+- Kanban: Svelte 5 lanes and cards, with a deterministic expression evaluator
+  for column rules. Column values, status maps, catalog order and WIP limits are
+  data-driven; the view is read-only.
 
 ## Develop
 
@@ -67,8 +71,14 @@ of the two Flowbite components avoid bundling unrelated UI components or charts.
 
 ```sh
 npm test --prefix ui
+dart run tool/verify_kanban.dart
 dart run tool/verify_presentations.dart
 ```
+
+`tool/fixtures/kanban-views.html` is a real-browser fixture for the kanban
+component. It checks catalog order, text escaping, WIP over-limit, rule-based
+assignment, progress, search, selection retention, disposal and malformed rules.
+`tool/verify_kanban.dart` checks the Dart-side binding and validation contract.
 
 `tool/fixtures/presentation-views.html` is a real-browser integration fixture.
 Serve a temporary project containing that file with `CEPHEUS_WEB_DIR` pointing

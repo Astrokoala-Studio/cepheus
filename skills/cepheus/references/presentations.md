@@ -18,6 +18,7 @@ renderer and carries presentation settings and saved layout. `validate
 | --- | --- | --- |
 | Explicit steps or dependencies | `flow` | `nodes`, optional `edges` |
 | Ordered events or steps | `timeline` | `items` |
+| Track work by state | `kanban` | `items`, optional `statuses` |
 | Compare properties | `table` | `rows` |
 | Inspect a record | `card` | `records` |
 | Locate places spatially | `map` | `places` |
@@ -73,6 +74,7 @@ added when a selector sort has room within the runtime's four-field limit.
 | `details` | `detailFields`; list of names or mapping from field to display label |
 | `latitude`, `longitude` | `latitudeField`, `longitudeField`; numeric WGS84 coordinates |
 | `note`, `sources` | `noteField`, `sourceField`; location uncertainty and evidence for maps |
+| `status`, `progress`, `due` | `statusField`, `progressField`, `dueField`; kanban card state, progress and deadline |
 
 The compiler automatically selects identities, mapped fields, configured
 reference fields and renderer defaults. Add extra fields with `fields: [...]`.
@@ -174,6 +176,82 @@ Edges carry domain meaning; the renderer only draws them.
 5. Passing `validate` is not acceptance. Acceptance walks every edge for meaning,
    direction and source, then inspects the rendered view. One generic label
    standing over distinct relations is a defect, not a style choice.
+
+## Kanban
+
+`presentation: kanban` reads `items` as cards and places each card in a status
+column. It is a read-only view: it never writes status, progress or order back to
+the model. `statuses` is an optional catalog dataset whose records supply column
+IDs, labels, order, WIP limits, colors and descriptions; map those through
+`columnLabelField`, `columnOrderField`, `columnLimitField`, `columnColorField`
+and `columnSummaryField` (defaults `label`, `order`, `wipLimit`, `color`,
+`description`).
+
+`options.columns` is a **mapping keyed by column ID**. CEP list items are scalars,
+so a YAML-style list of column mappings is not valid CEP:
+
+```cep
+ViewModel 任务看板
+  presentation: kanban
+  items:
+    type: Task
+    sort: order
+  statuses:
+    type: 状态
+    sort: order
+  status: status
+  progress: progress
+  label: label
+  summary: summary
+  due: due
+  options:
+    columns:
+      todo:
+        values: [0, "待办"]
+      doing:
+        when: "progress > 0 && progress < 100"
+        wipLimit: 2
+      done:
+        when: "progress >= 100"
+    statusMap:
+      待办: todo
+```
+
+A card resolves to a column in this order:
+
+1. A status reference or raw value equal to a column ID.
+2. `statusMap`, matching a reference ID first and then display text.
+3. A column's `values`, comparing scalars or lists exactly.
+4. A raw value equal to a column label.
+5. The first column whose `when` expression is true, in column order.
+6. `defaultColumn`, a column with `default: true`, then `unmappedColumn`.
+7. When no columns are declared, unique card status values become columns; if no
+   status field exists, the board falls back to one All column.
+
+`inferColumns: true` adds undeclared status values as columns. `showUnmapped`
+keeps an explicit Unmapped column. `statusMap` is a mapping from original status
+values to column IDs (`待办: todo`). Column `values` accept inline lists such as
+`[0, "待办"]` or indented scalar lists.
+
+`when` uses a small, side-effect-free expression language; the runtime and view
+never call `eval` or `new Function`. It supports `&&`, `||`, `!` (also `and`,
+`or`, `not`), `==`, `!=`, `>`, `<`, `>=`, `<=`, `in` / `not in`, arithmetic
+`+ - * / %`, parentheses, numbers, strings, booleans, null, array literals,
+`$id` / `$type`, and the functions `empty()`, `missing()`, `contains()`,
+`startsWith()`, `endsWith()`, `length()` and `field("a field with spaces")`.
+Expressions are limited to 512 characters, 256 tokens and 32 nesting levels.
+`values` and `statusMap` still cover ordinary mappings; use `when` only when the
+state genuinely depends on more than one field.
+
+`progress` is a 0–100 reading by default; `progressMax` rescales it. WIP limits
+mark a column over capacity without hiding cards. `reverse` reverses column order,
+`showProgress: false` hides bars, `compact` hides the exploration toolbar and
+`locale` selects Chinese or English control labels.
+
+`validate` checks option shape and expression syntax. `scene` additionally checks
+column references, mappings, default/unmapped columns, field names and expression
+fields against the bound items type. A status catalog above 32 columns is
+rejected. The runnable example is `examples/kanban/任务看板.cepv`.
 
 ## Saved layout
 

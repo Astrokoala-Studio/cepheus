@@ -1,0 +1,63 @@
+# A small task board used to demonstrate generic kanban bindings.
+Task 写规格
+  label: 写规格
+  summary: 说清读者、范围与验收标准。
+  status: @todo
+  progress: 0
+  order: 1
+  due: "2026-12-01"
+  验收标准: 一段可执行的规格和明确的边界
+  链接: ["https://example.org/spec"]
+
+Task 实现
+  label: 实现
+  summary: 按规格完成主体实现。
+  status: doing
+  progress: 40
+  order: 2
+
+Task 验收
+  label: 验收
+  summary: 对照规格逐项验收。
+  status: @done
+  progress: 100
+  order: 3
+
+Task 补测
+  label: 补测
+  summary: 补一个之前遗漏的边界。
+  status: 待办
+  progress: 0
+  order: 4
+
+Task 联调
+  label: 联调
+  summary: 没有显式状态，但仍可按进度归入进行中。
+  progress: 60
+  order: 5
+
+Task 回归
+  label: 回归
+  summary: 没有显式状态，进度已满。
+  progress: 100
+  order: 6
+
+Task 阻塞项
+  label: 阻塞项
+  summary: 外部状态未识别；代码规则仍把进行中的工作放进 WIP 列。
+  status: blocked
+  progress: 20
+  order: 7
+
+状态 todo
+  label: 未开始
+  order: 1
+
+状态 doing
+  label: 进行中
+  order: 2
+  wipLimit: 2
+
+状态 done
+  label: 已完成
+  order: 3
