@@ -327,13 +327,19 @@ class PresentationViewModel {
             'QUERY_BUDGET_EXCEEDED', 'Scene exceeded its execution budget.');
       }
       final definition = entry.value as Map;
-      datasets[entry.key] =
-          ModelQuery(model, budget: remaining).run('model_query', {
+      final result = ModelQuery(model, budget: remaining).run('model_query', {
         'project': project,
         'requireFresh': requireFresh,
         'query': definition['query'],
         'limit': definition['limit'] ?? 200,
       });
+      // Views that page, sort or filter re-run this same query against the
+      // runtime. Ship the evaluated spec with the data so they never guess it.
+      datasets[entry.key] = {
+        ...result,
+        'query': definition['query'],
+        'limit': definition['limit'] ?? 200,
+      };
     }
     return datasets;
   }

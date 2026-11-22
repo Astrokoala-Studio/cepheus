@@ -304,6 +304,14 @@ class ModelQuery {
       );
     }
     for (final entry in spec.entries) {
+      if (entry.key == r'$search') {
+        final needle = entry.value;
+        if (needle is! String || needle.trim().isEmpty || needle.length > 128)
+          invalid(r'$search needs 1–128 characters of text.');
+        if (++count[0] > 64) invalid('Filter is too complex.');
+        tests.add(searchTest(needle.trim()));
+        continue;
+      }
       if ([r'$and', r'$or'].contains(entry.key)) {
         final values = entry.value;
         if (values is! List || values.isEmpty || values.length > 32)
@@ -417,6 +425,43 @@ class ModelQuery {
         _ => false,
       };
     };
+  }
+
+  /// `$search` keeps records whose identity, category, member list, edge
+  /// endpoints or property *values* contain the needle. Property names stay
+  /// out: matching a declared field name would return every record that
+  /// declares it, which is noise for someone looking for content.
+  /// It filters; it never ranks. Sort stays explicit and independent.
+  Predicate searchTest(String needle) {
+    final folded = normalizeNfc(needle).toLowerCase();
+    return (record) {
+      tick();
+      final text = [
+        record['id'],
+        record['type'],
+        record['source'],
+        record['target'],
+        textOfValues(record['props']),
+        textOfValues(record['members']),
+      ].join('\n');
+      return text.toLowerCase().contains(folded);
+    };
+  }
+
+  /// Flattens property values into searchable text, keeping every value
+  /// (including reference identities) and dropping mapping keys.
+  String textOfValues(Object? value, [int depth = 0]) {
+    if (value == null) return '';
+    if (value is String) return value;
+    if (value is num || value is bool) return '$value';
+    if (depth > 8) return '';
+    if (value is List)
+      return value.map((item) => textOfValues(item, depth + 1)).join('\n');
+    if (value is Map)
+      return value.values
+          .map((item) => textOfValues(item, depth + 1))
+          .join('\n');
+    return '';
   }
 
   Iterable<Json> collection(String recordKind, dynamic type) sync* {

@@ -258,10 +258,22 @@ class PresentationServer {
         final decoded = jsonDecode(utf8.decode(bytes));
         if (decoded is! Map)
           throw ModelError('INVALID_QUERY', 'Expected a JSON object.');
+        final body = Map<String, dynamic>.from(decoded);
+        // A bare query keeps the historical fixed 200-row page. A wrapper adds
+        // the paging controls a view needs to continue a bounded table.
+        final paged = body['query'] is Map;
+        if (paged &&
+            body.keys.any((key) =>
+                !const ['query', 'limit', 'cursor', 'sources'].contains(key))) {
+          throw ModelError(
+              'INVALID_QUERY',
+              'A paged query request accepts query, limit, cursor and sources.');
+        }
         await _json(request, {
           'ok': true,
-          'result':
-              host.query(Map<String, dynamic>.from(decoded), project: project)
+          'result': paged
+              ? host.run('model_query', body, project: project)
+              : host.query(body, project: project)
         });
       default:
         await _json(request, {'ok': false, 'error': 'Unknown API route.'}, 404);

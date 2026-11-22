@@ -102,7 +102,7 @@ export async function connect(options = {}) {
     mounts = [];
   }
   function payload(view, scene) {
-    return { scene, options: view.options ?? {}, context,
+    return { scene, options: view.options ?? {}, context, project: settings.project,
       data: Object.fromEntries(Object.entries(view.data).map(([alias, dataset]) => [alias, scene.datasets[dataset]])) };
   }
   async function refresh() {
@@ -119,7 +119,7 @@ export async function connect(options = {}) {
         const scene = body.scene;
         if (disposed) return;
         const nextSignature = JSON.stringify([scene.model, scene.presentation.revision]);
-        report(`${scene.model.stale ? 'Source errors · showing ' : ''}revision ${scene.model.revision ?? 'unavailable'}${Object.values(scene.datasets).some((d) => d.truncated) ? ' · partial data' : ''}`, scene.model.stale);
+        report(`${scene.model.stale ? 'Source errors · showing ' : ''}revision ${scene.model.revision ?? 'unavailable'}${Object.values(scene.datasets).some((d) => d.truncated && !d.nextCursor) ? ' · partial data' : ''}`, scene.model.stale);
         if (nextSignature === signature) { context.refreshReferences(scene); return; }
         if (!current || (current.presentation.definitionRevision ?? current.presentation.revision)
             !== (scene.presentation.definitionRevision ?? scene.presentation.revision)) {

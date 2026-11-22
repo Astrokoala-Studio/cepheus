@@ -92,8 +92,9 @@ the same schema statistics.
 Example `cepheus_query` arguments:
 
 MCP and `call --method model_query` use the wrapper below. HTTP `POST /api/query`
-accepts the bare query object (the inner `query` value), with a fixed 200-row limit.
-Use MCP or CLI `call` for full pagination/freshness/source controls.
+also accepts the wrapper — `{query, limit, cursor, sources}` — for paged reads, and
+still accepts the bare query object with a fixed 200-row limit. Prefer the wrapper
+when a view follows `nextCursor`; any other key is rejected.
 
 ```json
 {
@@ -120,6 +121,16 @@ Filters support equality shorthand and `$exists`, `$eq`, `$ne`, `$in`, `$lt`, `$
 `$gt`, `$gte`, `$contains`, `$and`, `$or`. Ranges require numbers. `contains` tests
 substring membership on text or exact element membership on lists. Missing fields
 do not match comparisons, including `$ne`; use `$exists` explicitly when needed.
+
+`$search` is a top-level filter that matches a lowercased substring against the
+record's identity, type, member list, edge endpoints and property *values* —
+including long text a record embeds. Declared field names are not matched, so
+searching a parameter name does not return every record that declares it:
+`{"$search": "arcane"}`. It is 1–128 characters, counts against the same filter
+complexity budget as any other operator, only filters (it never sorts), and
+combines with `$and` for a filtered search. It is what a table's search box
+sends. A common word can still match most records when it appears in embedded
+documents; narrow the query or the type instead of treating it as a ranking.
 
 For property names containing a literal dot or beginning with `$`, use field
 descriptors, e.g. `{"property":["external.url"]}` in `select`, or

@@ -80,7 +80,10 @@ Table/card selectors can retrieve complete bounded records when fields are
 omitted. Use `rows.fields` for a deliberate table projection.
 
 `locale`, `caption`, `compact`, `showTitle` are optional root properties.
-Other [renderer options](views.md) go in an `options` mapping. Optional metadata:
+Other [renderer options](views.md) go in an `options` mapping. For `table`,
+`rows.limit` is the first page and the table continues loading that query as the
+reader scrolls, so set a page size (50–200) instead of the whole result set;
+`caption` becomes the line under its toolbar. Optional metadata:
 `title`, `audience`, `purpose`. Use `audience` and `purpose` to retain who the
 explanation is for and what question it answers; they do not create extra page
 framing.

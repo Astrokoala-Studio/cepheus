@@ -222,16 +222,31 @@ loop inside each view.
 | `builtin:star-map` | `nodes`: `$id`, `$type`; `edges`: `$source`, `$target`; optional `groups`: `$id`, `$members` | See below |
 | `builtin:flow` | `nodes`: `$id`, optional `label`, `summary`; optional `edges`: `$source`, `$target`, `label` | Svelte Flow + automatic layout; field mappings below |
 | `builtin:timeline` | `items`: `$id`, optional `label`, `summary`, `start`, `end` | Flowbite Svelte Timeline; field mappings below |
-| `builtin:table` | `rows`: any projected table | `labels`: column labels in projection order |
+| `builtin:table` | `rows`: any projected table | `labels`: column labels in projection order; `pageSize` 50–200 (default: the dataset's `limit`); `density`: `comfortable` (default) or `compact`; `columnWidths`: per column, in pixels (`320`) or percent (`"24%"`); `searchPlaceholder`; `caption`: the toolbar's explanation line, where the `.cepv` caption arrives |
 | `builtin:card` | `records`: `$id` and desired fields | `id`: initial identity, `hideMissing`: omit missing fields |
 | `builtin:map` | `places`: `$id`, numeric latitude/longitude and optional label/note/sources | See [Map](#map) |
 
 The graph is a lightweight SVG relationship view with directed arrowheads,
 keyboard selection and synchronized detail. It is not a large-graph layout
 engine. Supply all endpoints you want shown; edges with absent endpoints are not
-drawn. Built-ins do not infer pairwise connections from groups. The table exposes
-partial coverage in its caption. Page CSS can style `.cepheus-table`, card `dl`,
+drawn. Built-ins do not infer pairwise connections from groups. Page CSS can style `.cepheus-table`, card `dl`,
 and the mount containers.
+
+The table reads as an index rather than a dumped result set. Column labels stay
+frozen while the body scrolls, only rows near the viewport exist in the DOM, and
+the next page is requested as the reader approaches the end (`pageSize`, with
+`$search` and a re-sorted query on demand). Sorting and search run through the
+runtime's own query, so a `.cepv` or inline `data` dataset that carries its
+evaluated query pages over the whole model instead of one bounded slice. Headers
+expose `aria-sort` and sort ascending then descending; Enter applies a search and
+Escape clears it. A dataset that arrives without its query cannot page: those
+rows render as one bounded page, search and sorting stay hidden, and partial
+coverage appears in the caption. The first page comes from the scene, so the
+initial paint needs no request; a cursor rejected by a changed model revision
+restarts the read from its first page. Search matches identifiers, categories and
+property values (field names excluded) within records and never re-orders them; a
+word that appears in a long embedded document can still match many rows, so treat
+the count as the answer and narrow the box.
 
 ### Flow and timeline: common bindings
 
