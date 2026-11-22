@@ -11,9 +11,9 @@ defaults belong to the runtime/SDK. Individual ViewModels need no hover setup.
 
 Normal communication needs only a `.cepv` ViewModel. The runtime-owned shell
 uses compact mode: flow fills its embed container; timeline expands detail on
-selection; kanban uses dense lanes and hides the exploration toolbar. Toolbars
-and surrounding site framing take no space. `compact:false` preserves full
-exploration controls for advanced HTML compositions.
+selection; kanban tightens its chrome while keeping the title and search strip.
+Toolbars and surrounding site framing take no space. `compact:false` preserves
+full exploration controls for advanced HTML compositions.
 Flow details appear in a node-anchored popup that follows pan/zoom and stays within
 the canvas. The popup reuses `summary`, `details` and `links` bindings and the shared
 reference inspector; no per-ViewModel popup code is needed.
@@ -25,9 +25,10 @@ keyboard selection. Edge popups bind `edgeSummaryField`, `edgeDetailFields` and
 - Timeline: Flowbite Svelte Timeline 1.33.1, with text-first event cards and
   generated Tailwind styles. Dates/period labels remain exactly as supplied;
   the adapter does not let the vendor component guess calendar precision.
-- Kanban: Svelte 5 lanes and cards, with a deterministic expression evaluator
-  for column rules. Column values, status maps, catalog order and WIP limits are
-  data-driven; the view is read-only.
+- Kanban: Svelte 5 lanes and cards, scene identity and counts, search, priority
+  and owner filters, collapsible lanes, local sorting, and a deterministic
+  expression evaluator for column rules. Column values, status maps, catalog
+  order and WIP limits are data-driven; the view is read-only.
 
 ## Develop
 

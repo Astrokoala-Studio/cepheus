@@ -75,6 +75,7 @@ added when a selector sort has room within the runtime's four-field limit.
 | `latitude`, `longitude` | `latitudeField`, `longitudeField`; numeric WGS84 coordinates |
 | `note`, `sources` | `noteField`, `sourceField`; location uncertainty and evidence for maps |
 | `status`, `progress`, `due` | `statusField`, `progressField`, `dueField`; kanban card state, progress and deadline |
+| `assignee`, `priority`, `tags` | `assigneeField`, `priorityField`, `tagField`; kanban card metadata |
 
 The compiler automatically selects identities, mapped fields, configured
 reference fields and renderer defaults. Add extra fields with `fields: [...]`.
@@ -187,6 +188,12 @@ IDs, labels, order, WIP limits, colors and descriptions; map those through
 and `columnSummaryField` (defaults `label`, `order`, `wipLimit`, `color`,
 `description`).
 
+A ViewModel can also bind `assignee`, `priority` and `tags`; the board renders
+an owner avatar, a priority pill and tag chips. `options.badgeFields` adds up to
+eight extra `{field,label}` or field-name pills. The header carries the scene
+title, purpose and counts; search, priority/owner filters, lane collapse and a
+view-local sort control are part of the board. Bindings remain read-only.
+
 `options.columns` is a **mapping keyed by column ID**. CEP list items are scalars,
 so a YAML-style list of column mappings is not valid CEP:
 
@@ -201,6 +208,9 @@ ViewModel 任务看板
     sort: order
   status: status
   progress: progress
+  assignee: assignee
+  priority: priority
+  tags: tags
   label: label
   summary: summary
   due: due

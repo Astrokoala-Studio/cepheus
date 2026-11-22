@@ -13,6 +13,9 @@ ViewModel 任务看板
 
   status: status
   progress: progress
+  assignee: assignee
+  priority: priority
+  tags: tags
   label: label
   summary: summary
   details: [验收标准]

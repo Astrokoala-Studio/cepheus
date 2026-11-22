@@ -387,6 +387,8 @@ status, progress or order back to the model.
 | `itemAliases`, `statusAliases` | Defaults `["items"]`, `["statuses"]`; merge additional datasets by role |
 | `statusField`, `progressField`, `dueField`, `orderField` | Defaults `status`, `progress`, `due`, `order` |
 | `labelField`, `summaryField`, `detailFields`, `linkField` | Same meaning as other built-ins; defaults `label`, `summary` |
+| `assigneeField`, `priorityField`, `tagField` | Optional card metadata: owner avatar, priority pill, tags |
+| `badgeFields` | Up to 8 strings or `{field,label}` entries; extra card badges |
 | `columns` | Mapping keyed by column ID; each value is a string label or an object with `label`, `values`, `when`, `wipLimit`, `color`, `order`, `default`, `description` |
 | `statusMap` | Mapping from original status values to column IDs |
 | `defaultColumn`, `unmappedColumn` | Fallbacks for unmatched cards; `showUnmapped` keeps the latter visible |
@@ -395,7 +397,10 @@ status, progress or order back to the model.
 | `progressMax` | Progress scale denominator; default 100 |
 | `showProgress` | Show card progress bars; default true |
 | `columnLabelField`, `columnOrderField`, `columnLimitField`, `columnColorField`, `columnSummaryField` | Status catalog mappings; defaults `label`, `order`, `wipLimit`, `color`, `description` |
-| `compact` | Hide the exploration toolbar; default true in ViewModels |
+| `showHeader`, `showStats`, `showFilters`, `collapsible` | Board title/search strip, summary counts, priority and owner filters, collapsible lanes; all default true |
+| `title`, `purpose`, `searchPlaceholder` | Visible board identity and search wording |
+| `sort` | Initial card order: `order` (default), `due`, `progress` or `label`; the toolbar can override it |
+| `compact` | Tight chrome and dense cards; the identity/search strip stays visible |
 | `locale` | `en` by default; `zh` / `zh-CN` for Chinese control labels |
 
 `columns` is a mapping, not a list: CEP list items are scalars, so write
@@ -414,6 +419,15 @@ Cards resolve in this order:
 6. `defaultColumn`, then a column with `default: true`, then `unmappedColumn`.
 7. Without declared columns, unique status values become columns; with no status
    field at all, one All column renders every card.
+
+The visible board carries scene identity (`title`, `purpose`) and counts cards,
+columns and over-limit lanes. The search strip filters cards by label, summary,
+status, due date, type, tags, owner and details. When `assigneeField` or
+`priorityField` is bound, the toolbar also offers priority chips and an owner
+selector; `badgeFields` adds labeled value pills to cards. Lanes can collapse
+into a vertical rail without losing their count or WIP warning. The toolbar sort
+is local to the view; the model's `orderField` remains authoritative for the
+initial order.
 
 `when` uses a deterministic expression language implemented in the view module;
 it never uses `eval`, `new Function` or network access. Supported syntax:
@@ -436,8 +450,8 @@ The built-in accepts status records directly: the optional `statuses` dataset
 supplies column IDs and display metadata, so a model can own its workflow instead
 of repeating it in every ViewModel. A catalog above 32 columns is rejected. The
 runnable example is `examples/kanban/任务看板.cepv`; `tool/fixtures/kanban-views.html`
-covers real mounting, escaping, WIP, rule assignment, search, selection and
-subscription cleanup.
+covers real mounting, escaping, WIP, rule assignment, metadata, filters,
+lane collapse, selection and subscription cleanup.
 
 ### Map
 

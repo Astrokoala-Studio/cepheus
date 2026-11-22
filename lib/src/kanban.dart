@@ -45,12 +45,21 @@ void validateKanbanOptions(Json options, {String path = ''}) {
     'columnLimitField',
     'columnColorField',
     'columnSummaryField',
+    'assigneeField',
+    'priorityField',
+    'tagField',
+    'searchPlaceholder',
+    'purpose',
   ]) {
     text(field);
   }
   for (final field in [
     'compact',
     'showTitle',
+    'showHeader',
+    'showStats',
+    'showFilters',
+    'collapsible',
     'showUnmapped',
     'inferColumns',
     'reverse',
@@ -59,6 +68,11 @@ void validateKanbanOptions(Json options, {String path = ''}) {
     final value = options[field];
     if (value != null && value is! bool)
       invalid('$field must be a boolean.', field);
+  }
+  final sort = options['sort'];
+  if (sort != null &&
+      (sort is! String || !['order', 'due', 'progress', 'label'].contains(sort))) {
+    invalid('sort must be order, due, progress or label.', 'sort');
   }
   for (final field in ['defaultColumn', 'unmappedColumn']) {
     final value = options[field];
@@ -108,6 +122,33 @@ void validateKanbanOptions(Json options, {String path = ''}) {
       } else {
         invalid('detailFields entries must be field names or mappings.',
             'detailFields');
+      }
+    }
+  }
+  final badges = options['badgeFields'];
+  if (badges != null) {
+    if (badges is! List || badges.length > 8) {
+      invalid('badgeFields must be a list of at most 8 fields.', 'badgeFields');
+    }
+    for (final badge in badges) {
+      if (badge is String) {
+        if (badge.isEmpty)
+          invalid('Badge field names must be nonempty text.', 'badgeFields');
+      } else if (badge is Map) {
+        final field = badge['field'], label = badge['label'];
+        if (badge.keys.any((key) => key != 'field' && key != 'label')) {
+          invalid('badgeFields entries accept only field and label.',
+              'badgeFields');
+        }
+        if (field is! String || field.isEmpty) {
+          invalid('Badge field entries need a field name.', 'badgeFields');
+        }
+        if (label != null && (label is! String || label.isEmpty)) {
+          invalid('Badge labels must be nonempty text.', 'badgeFields');
+        }
+      } else {
+        invalid('badgeFields entries must be field names or mappings.',
+            'badgeFields');
       }
     }
   }
@@ -311,6 +352,9 @@ void checkKanbanScene(
     'summaryField',
     'dueField',
     'linkField',
+    'assigneeField',
+    'priorityField',
+    'tagField',
   ]) {
     final value = options[field];
     if (value is String) fields.add(value);
@@ -321,6 +365,15 @@ void checkKanbanScene(
       if (detail is String) fields.add(detail);
       if (detail is Map && detail['field'] is String) {
         fields.add(detail['field'] as String);
+      }
+    }
+  }
+  final badges = options['badgeFields'];
+  if (badges is List) {
+    for (final badge in badges) {
+      if (badge is String) fields.add(badge);
+      if (badge is Map && badge['field'] is String) {
+        fields.add(badge['field'] as String);
       }
     }
   }

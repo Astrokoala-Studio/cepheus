@@ -501,6 +501,38 @@ function rawStatus(record, field) {
   };
 }
 
+function badgeSpecs(value) {
+  if (!Array.isArray(value)) return [];
+  return value.slice(0, 8).flatMap((entry) => {
+    if (typeof entry === 'string' && entry) return [{ field: entry, label: entry }];
+    if (entry && typeof entry === 'object' && typeof entry.field === 'string' && entry.field) {
+      return [{ field: entry.field, label: typeof entry.label === 'string' && entry.label.trim() ? entry.label : entry.field }];
+    }
+    return [];
+  });
+}
+
+function initials(value) {
+  const text = valueText(value).trim();
+  if (!text) return '';
+  const words = text.split(/\s+/).filter(Boolean);
+  if (words.length > 1) return words.slice(0, 2).map((word) => Array.from(word)[0]).join('').toUpperCase();
+  return Array.from(text).slice(0, 2).join('').toUpperCase();
+}
+
+function tagValues(value) {
+  if (Array.isArray(value)) return value.map((entry) => valueText(entry)).filter(Boolean);
+  const text = valueText(value);
+  return text ? [text] : [];
+}
+
+function priorityTone(value) {
+  const text = valueText(value).toLowerCase();
+  if (/^(p0|p1|high|urgent|critical|blocker)$|^(高|紧急|阻塞|急)/.test(text)) return 'high';
+  if (/^(p2|p3|low|minor)$|^(低|次要)/.test(text)) return 'low';
+  return 'normal';
+}
+
 export function kanbanData(data, options = {}) {
   const itemAliases = aliases(options.itemAliases, 'items');
   const statusAliases = aliases(options.statusAliases, 'statuses');
@@ -515,6 +547,10 @@ export function kanbanData(data, options = {}) {
   const labelField = options.labelField ?? 'label';
   const summaryField = options.summaryField ?? 'summary';
   const dueField = options.dueField ?? 'due';
+  const assigneeField = options.assigneeField;
+  const priorityField = options.priorityField;
+  const tagField = options.tagField;
+  const badgeFields = badgeSpecs(options.badgeFields);
   const linkField = options.linkField;
   const columnLabelField = options.columnLabelField ?? 'label';
   const columnOrderField = options.columnOrderField ?? 'order';
@@ -665,6 +701,12 @@ export function kanbanData(data, options = {}) {
       raw: record[typeof field === 'string' ? field : field.field],
       value: valueText(record[typeof field === 'string' ? field : field.field]),
     })).filter((detail) => detail.value);
+    const assigneeName = assigneeField ? valueText(record[assigneeField]) : '';
+    const priority = priorityField ? valueText(record[priorityField]) : '';
+    const tags = tagField ? tagValues(record[tagField]).slice(0, 8) : [];
+    const badges = badgeFields.map((badge) => ({
+      field: badge.field, label: badge.label, value: valueText(record[badge.field]),
+    })).filter((badge) => badge.value);
     const card = {
       id, record, members: [], groupId: null,
       label: valueText(record[labelField], id) || id,
@@ -673,6 +715,9 @@ export function kanbanData(data, options = {}) {
       statusText: raw.missing ? '' : raw.id ?? raw.text,
       statusLabel: displayStatus(raw),
       due: valueText(record[dueField]),
+      assignee: assigneeName ? { name: assigneeName, initials: initials(assigneeName) } : null,
+      priority, priorityTone: priority ? priorityTone(priority) : '',
+      tags, badges,
       progress: progressValue == null ? null : {
         value: progressValue,
         percent: progressMax <= 0 ? 0 : Math.max(0, Math.min(100, progressValue / progressMax * 100)),

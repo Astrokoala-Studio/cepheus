@@ -211,7 +211,9 @@ Timeline 使用 Flowbite Svelte Timeline；库与样式已经内嵌，呈现不�
 `options.columns` 中声明；卡片状态按列 ID、`statusMap`、`values`、列标签或 `when`
 表达式依次归列。`when` 使用视图内自带的受限表达式语言，不执行 `eval`：
 `progress > 0 && progress < 100` 就能表达“未开始 / 进行中 / 已完成”。WIP 上限只会标红，
-不会隐藏卡片；列、状态和进度都只读，不回写模型。
+不会隐藏卡片；列、状态和进度都只读，不回写模型。看板自带场景标题与统计、搜索、优先级/负责人
+筛选、列折叠和视图内排序；`assignee`、`priority`、`tags` 绑定负责人、优先级与标签，
+`badgeFields` 可再加自定义信息。
 [看板示例](examples/kanban/README.md) 用七个任务和三个状态对象演示全部绑定方式。
 
 Flow 连线可 hover 高亮并预览端点，点击线或标签可选择关系、展开解释与引用。

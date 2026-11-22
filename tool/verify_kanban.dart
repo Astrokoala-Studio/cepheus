@@ -44,6 +44,9 @@ Future<void> main() async {
           '验收标准'
         ]),
         'Kanban infers item fields from the view: $itemSelect');
+    check(
+        itemSelect.containsAll(['status', 'progress', 'assignee', 'priority', 'tags']),
+        'Kanban infers card metadata and state fields: $itemSelect');
     final statusSelect =
         (document.viewModel.data['statuses']['query']['select'] as List)
             .whereType<String>()
@@ -70,6 +73,11 @@ Future<void> main() async {
         'Mixed scalar values survive compilation');
     check(options['statusMap']['待办'] == 'todo' && options['locale'] == 'zh',
         'Status map and locale reach the view');
+    check(
+        options['assigneeField'] == 'assignee' &&
+            options['priorityField'] == 'priority' &&
+            options['tagField'] == 'tags',
+        'Card metadata bindings reach the view');
 
     check(items.every((item) => item['label'] != null),
         'Kanban items expose labels');

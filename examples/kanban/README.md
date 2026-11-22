@@ -1,7 +1,11 @@
 # Kanban example
 
 `board.cep` owns seven tasks and three status records. `任务看板.cepv` binds them
-as `items` and `statuses`; there is no board-specific hard-coded workflow.
+as `items` and `statuses`; there is no board-specific hard-coded workflow. Tasks
+also bind `assignee`, `priority` and `tags`, so cards show a small owner avatar,
+a priority pill and tag chips. The board header shows the scene title and counts;
+search, priority/owner filters, lane collapse and local sorting need no extra
+configuration.
 
 Expected result:
 

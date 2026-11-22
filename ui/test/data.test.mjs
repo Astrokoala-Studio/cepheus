@@ -135,6 +135,27 @@ test('kanban binds an arbitrary item type with a status catalog and card fields'
   assert.equal(model.partial, false);
 });
 
+test('kanban exposes assignee, priority, tags and generic badges', () => {
+  const model = kanbanData({
+    items: set(['$id', 'label', 'owner', 'priority', 'labels', 'estimate', 'area', 'status'], [
+      ['a', 'A', 'Ada Lovelace', 'P0', ['spec', 'ui'], 'S', 'core', 'todo'],
+      ['b', 'B', '林', 'P2', [], 'M', '', 'todo'],
+    ]),
+  }, {
+    assigneeField: 'owner', priorityField: 'priority', tagField: 'labels',
+    badgeFields: ['estimate', { field: 'area', label: 'Area' }],
+    columns: { todo: '待办' },
+  });
+  assert.equal(model.items[0].assignee.name, 'Ada Lovelace');
+  assert.equal(model.items[0].assignee.initials, 'AL');
+  assert.equal(model.items[1].assignee.initials, '林');
+  assert.equal(model.items[0].priorityTone, 'high');
+  assert.equal(model.items[1].priorityTone, 'low');
+  assert.deepEqual(model.items[0].tags, ['spec', 'ui']);
+  assert.deepEqual(model.items[0].badges.map((badge) => [badge.label, badge.value]), [['estimate', 'S'], ['Area', 'core']]);
+  assert.deepEqual(model.items[1].badges.map((badge) => [badge.label, badge.value]), [['estimate', 'M']]);
+});
+
 test('kanban supports exact values, ordered code rules and a mapped default column', () => {
   const model = kanbanData({
     items: set(['$id', 'label', 'progress', '状态'], [

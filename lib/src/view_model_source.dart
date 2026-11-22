@@ -105,6 +105,9 @@ Json _compileViewModel(Json declaration) {
     'summary': 'summaryField',
     'status': 'statusField',
     'progress': 'progressField',
+    'assignee': 'assigneeField',
+    'priority': 'priorityField',
+    'tags': 'tagField',
     'date': 'dateField',
     'end': 'endField',
     'order': 'orderField',
@@ -438,6 +441,14 @@ Set<String> _inferredFields(
       add(options['progressField'] ?? 'progress');
       add(options['dueField'] ?? 'due');
       add(options['orderField'] ?? 'order');
+      add(options['assigneeField']);
+      add(options['priorityField']);
+      add(options['tagField']);
+      final badges = options['badgeFields'];
+      if (badges is List) {
+        for (final badge in badges)
+          add(badge is Map ? badge['field'] : badge);
+      }
     }
     if (role == 'items') {
       add(options['dateField'] ?? 'start');

@@ -8,13 +8,13 @@ const assert=(value,label)=>{if(!value)throw new Error(label);checks.push(label)
 const settle=()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
 const set=(keys,rows,truncated=false)=>({columns:keys.map(key=>key.startsWith('$')?{meta:key.slice(1)}:{property:[key]}),rows,truncated});
 const context=()=>{const listeners=new Set();return{selection:null,select(value){this.selection=value;for(const fn of listeners)fn(value)},subscribe(fn){listeners.add(fn);return()=>listeners.delete(fn)},get size(){return listeners.size}}};
-const props=(ctx,data,options)=>({scene:{presentation:{title:'Tasks'}},context:ctx,data,options});
+const props=(ctx,data,options)=>({scene:{presentation:{title:'Tasks',purpose:'A small read-only board'}},context:ctx,data,options});
 const statuses=set(['$id','label','order','wipLimit'],[['todo','Not started',1,null],['doing','In progress',2,1],['done','Done',3,null]]);
-const items=set(['$id','$type','label','summary','status','progress','order'],[
-  ['a','Task','Alpha <img src=x onerror="throw 1">','First task',{$ref:'todo'},0,1],
-  ['b','Task','Beta','Second task',{$ref:'doing'},40,2],
-  ['c','Task','Gamma','No explicit status',null,60,3],
-  ['d','Task','Delta','Finished through a rule','blocked',100,4],
+const items=set(['$id','$type','label','summary','status','progress','order','assignee','priority','tags','estimate'],[
+  ['a','Task','Alpha <img src=x onerror="throw 1">','First task',{$ref:'todo'},0,1,'Ada','P0',['spec'],'S'],
+  ['b','Task','Beta','Second task',{$ref:'doing'},40,2,'Lin','P1',['api'],'M'],
+  ['c','Task','Gamma','No explicit status',null,60,3,'Lin','P1',[],'S'],
+  ['d','Task','Delta','Finished through a rule','blocked',100,4,'Ada','P0',['done'],'L'],
 ]);
 const boardContext=context(),boardHost=document.getElementById('board'),invalidContext=context(),invalidHost=document.getElementById('invalid');
 let board, invalid;
@@ -22,34 +22,52 @@ try{
   window.fetch=()=>{throw new Error('A view tried to query a model')};
   board=kanban(boardHost,props(boardContext,{statuses,items},{
     compact:false,statusField:'status',progressField:'progress',orderField:'order',locale:'en',
+    assigneeField:'assignee',priorityField:'priority',tagField:'tags',badgeFields:['estimate'],
     columns:{todo:{values:['todo']},doing:{when:'progress > 0 && progress < 100',wipLimit:1},done:{when:'progress >= 100'}},
   }));
   await settle();
   const lanes=boardHost.shadowRoot.querySelectorAll('.lane');
+  const root=boardHost.shadowRoot;
   assert(lanes.length===3,'Three catalog columns mount as lanes');
   assert([...lanes].map(lane=>lane.dataset.column).join(',')==='todo,doing,done','Status catalog order controls the board');
-  assert(boardHost.shadowRoot.querySelectorAll('[data-id=a] .card-label')[0].textContent.includes('<img'),'Untrusted labels render as text');
-  assert(boardHost.shadowRoot.querySelector('[data-column=doing] .wip').classList.contains('over'),'WIP over-limit is visible');
-  assert(boardHost.shadowRoot.querySelectorAll('[data-column=doing] .card').length===2,'A code rule places cards without an explicit status');
-  assert(boardHost.shadowRoot.querySelector('[data-id=c] .progress-text').textContent==='60','Progress values retain their supplied reading');
-  const search=boardHost.shadowRoot.querySelector('input');
+  assert(root.querySelector('.board-head h2').textContent==='Tasks','The board header carries scene identity');
+  assert(root.querySelector('[data-id=a] .card-label').textContent.includes('<img'),'Untrusted labels render as text');
+  assert(root.querySelector('[data-id=a] .avatar').textContent==='AD','Assignee initials render');
+  assert(root.querySelector('[data-id=a] .priority').textContent==='P0'&&root.querySelector('[data-id=a] .tags .tag').textContent==='spec','Priority and tags render');
+  assert(root.querySelector('[data-id=a] .pill.badge').textContent.includes('S'),'Generic badge fields render');
+  assert(root.querySelector('[data-column=doing] .wip').classList.contains('over'),'WIP over-limit is visible');
+  assert(root.querySelectorAll('[data-column=doing] .card').length===2,'A code rule places cards without an explicit status');
+  assert(root.querySelector('[data-id=c] .progress-text').textContent==='60','Progress values retain their supplied reading');
+  const search=root.querySelector('input');
   search.value='Alpha';search.dispatchEvent(new Event('input',{bubbles:true}));await settle();
-  assert(boardHost.shadowRoot.querySelectorAll('.card').length===1,'Search narrows visible cards');
-  assert(boardHost.shadowRoot.querySelector('.count').textContent.startsWith('1'),'Search updates the visible count');
+  assert(root.querySelectorAll('.card').length===1,'Search narrows visible cards');
+  assert(root.querySelector('.stat strong').textContent==='1','Search updates the visible count');
   search.value='';search.dispatchEvent(new Event('input',{bubbles:true}));await settle();
+  const p0=[...root.querySelectorAll('.filter-chip')].find(button=>button.textContent==='P0');
+  p0.click();await settle();
+  assert(root.querySelectorAll('.card').length===2,'Priority filters narrow visible cards');
+  const clear=root.querySelector('.clear-filters');clear.click();await settle();
+  assert(root.querySelectorAll('.card').length===4,'Clearing filters restores all cards');
+  const assignee=root.querySelector('select[aria-label=Owner]');assignee.value='Lin';assignee.dispatchEvent(new Event('change',{bubbles:true}));await settle();
+  assert(root.querySelectorAll('.card').length===2,'Assignee filters narrow visible cards');
+  root.querySelector('.clear-filters').click();await settle();
+  const collapse=root.querySelector('[data-column=todo] .collapse');collapse.click();await settle();
+  assert(root.querySelector('[data-column=todo].collapsed')&&!root.querySelector('[data-column=todo] .card'),'A lane collapses into a readable rail');
+  root.querySelector('[data-column=todo] .collapsed-lane').click();await settle();
+  assert(!root.querySelector('[data-column=todo].collapsed'),'A collapsed lane expands again');
   boardHost.shadowRoot.querySelector('[data-id=b] .card-main').click();await settle();
-  assert(boardContext.selection.id==='b'&&boardHost.shadowRoot.querySelector('[data-id=b] .card-details'),'Card selection expands details');
+  assert(boardContext.selection.id==='b'&&root.querySelector('[data-id=b] .card-details'),'Card selection expands details');
   boardHost.shadowRoot.querySelector('[data-id=b] .card-main').click();await settle();
   assert(boardContext.selection===null,'Clicking a selected card clears selection');
   boardContext.select({id:'b'});await settle();
   board.update(props(boardContext,{statuses,items:set(['$id','label','status','progress'],[['b','Beta revised','doing',70]])},{}));await settle();
-  assert(boardHost.shadowRoot.querySelector('[data-id=b] .card-label').textContent==='Beta revised'&&boardContext.selection.id==='b','Updates replace content and preserve valid selection');
+  assert(root.querySelector('[data-id=b] .card-label').textContent==='Beta revised'&&boardContext.selection.id==='b','Updates replace content and preserve valid selection');
   board.update(props(boardContext,{statuses,items:set(['$id'],[['a']])},{}));await settle();
-  assert(boardContext.selection===null&&boardHost.shadowRoot.querySelector('.card'),'Removing the selected record clears selection');
+  assert(boardContext.selection===null&&root.querySelector('.card'),'Removing the selected record clears selection');
   board.dispose();board.dispose();await settle();
   assert(boardContext.size===0&&!boardHost.shadowRoot.children.length,'Disposal releases subscriptions and DOM');
   board=kanban(boardHost,props(boardContext,{statuses,items},{compact:true,statusField:'status',progressField:'progress'}));await settle();
-  assert(!boardHost.shadowRoot.querySelector('.toolbar')||getComputedStyle(boardHost.shadowRoot.querySelector('.toolbar')).display==='none','Compact mode hides exploration controls');
+  assert(root.querySelector('.toolbar')&&getComputedStyle(root.querySelector('.toolbar')).display!=='none','Compact mode keeps the identity and search strip');
   board.dispose();await settle();
 
   invalid=kanban(invalidHost,props(invalidContext,{items:set(['$id','progress'],[['x',10]])},{columns:{broken:{label:'Broken',when:'progress >'},ok:{label:'OK',when:'progress == 10'}}}));await settle();

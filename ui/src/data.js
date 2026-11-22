@@ -115,8 +115,11 @@ export function messages(options = {}) {
     zoomIn: '放大', zoomOut: '缩小', minimap: '流程缩略图', details: '详情', close: '关闭详情', type: '类型',
     board: '看板', cards: '张卡片', noCards: '暂无卡片', noMatch: '当前范围没有匹配卡片',
     omittedCards: '张卡片未归类，未显示', status: '状态', progress: '进度', due: '截止',
-    wipLimit: 'WIP 上限', overLimit: '超出 WIP 上限', unmapped: '未归类', ruleInvalid: '状态规则无效',
-    column: '列', rules: '规则',
+    wipLimit: 'WIP 上限', overLimit: '超限', unmapped: '未归类', ruleInvalid: '状态规则无效',
+    column: '列', rules: '规则', items: '项', lanes: '列', assignee: '负责人', priority: '优先级', tags: '标签',
+    sort: '排序', sortOrder: '默认顺序', sortDue: '截止日期', sortProgress: '进度', sortLabel: '标题',
+    allAssignees: '全部负责人', clearFilters: '清除筛选', clearSearch: '清除搜索',
+    collapse: '折叠', expand: '展开',
   } : {
     search: 'Search this view', all: 'All groups', empty: 'No matching items in this scene', clear: 'Clear selection',
     partial: 'Some query results are truncated', invalid: 'records without identity omitted', omitted: 'links have unloaded endpoints',
@@ -127,7 +130,10 @@ export function messages(options = {}) {
     zoomIn: 'Zoom in', zoomOut: 'Zoom out', minimap: 'Flow minimap', details: 'Details', close: 'Close details', type: 'Type',
     board: 'Board', cards: 'cards', noCards: 'No cards', noMatch: 'No matching cards in this scene',
     omittedCards: 'cards without a column omitted', status: 'Status', progress: 'Progress', due: 'Due',
-    wipLimit: 'WIP limit', overLimit: 'over WIP limit', unmapped: 'Unmapped', ruleInvalid: 'Invalid status rule',
-    column: 'Column', rules: 'Rules',
+    wipLimit: 'WIP limit', overLimit: 'over limit', unmapped: 'Unmapped', ruleInvalid: 'Invalid status rule',
+    column: 'Column', rules: 'Rules', items: 'items', lanes: 'columns', assignee: 'Owner', priority: 'Priority', tags: 'Tags',
+    sort: 'Sort', sortOrder: 'Query order', sortDue: 'Due date', sortProgress: 'Progress', sortLabel: 'Title',
+    allAssignees: 'All owners', clearFilters: 'Clear filters', clearSearch: 'Clear search',
+    collapse: 'Collapse', expand: 'Expand',
   };
 }
