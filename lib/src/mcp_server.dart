@@ -156,6 +156,7 @@ class McpServer {
           input,
           project: project,
         ),
+      'cepheus_create' => host.run('model_create', input, project: project),
       'cepheus_update' => host.run('model_update', input, project: project),
       'cepheus_scene' => PresentationService(host).scene(
           arguments['presentation'] as String,
@@ -221,6 +222,42 @@ class McpServer {
       ];
 
   static const List<Json> _definitions = [
+    {
+      'name': 'cepheus_create',
+      'description':
+          'Create one object in an existing category. A category cannot be invented; fields already observed on that category keep their value type, while new fields may be added. The declaration is appended to a discovered .cep source and a new revision is published.',
+      'annotations': {
+        'readOnlyHint': false,
+        'destructiveHint': true,
+        'idempotentHint': false,
+        'openWorldHint': false
+      },
+      'inputSchema': {
+        'type': 'object',
+        'additionalProperties': false,
+        'properties': {
+          'project': _project,
+          'type': {
+            'type': 'string',
+            'description': 'Existing object category, for example 人物.'
+          },
+          'id': {'type': 'string'},
+          'set': {
+            'type': 'object',
+            'description':
+                'Initial properties. New fields are allowed; existing field types are enforced.'
+          },
+          'source': {
+            'type': 'string',
+            'description':
+                'Optional discovered .cep source. Defaults to the file declaring most records of this category.'
+          },
+          'preview': {'type': 'boolean'},
+          'atRevision': _revision,
+        },
+        'required': ['type', 'id']
+      },
+    },
     {
       'name': 'cepheus_update',
       'description':

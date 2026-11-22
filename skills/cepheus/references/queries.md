@@ -42,7 +42,9 @@ Send this to `cepheus_describe`, followed by:
 {"section":"schema","from":"objects","type":"人物"}
 ```
 
-Schema is observed, not enforced. `presenceRate` counts any present field;
+Schema is observed. Reads and projections treat it as descriptive; create and
+update enforce observed value kinds for existing object fields. `presenceRate`
+counts any present field;
 `coverageRate` counts present, non-null, nonempty values. Profiles describe value
 kinds, reference targets, and list shapes. Missing a field differs from null,
 empty text, or an empty list. No field profile is evidence of a required property.

@@ -150,9 +150,10 @@ Text results default to CEP; `--json` or `--format json` on CLI, `format:"json"`
 
 Update
 
-`update` / `cepheus_update`: set or add fields, unset fields, validate, write back to the owning `.cep`. Take `expectedSourceHash` from sources or preview, and name `source` when several files contribute. New definitions and bulk authoring can still use harness file tools.
+`update` / `cepheus_update`: set or add fields, unset fields, validate, write back to the owning `.cep`. Take `expectedSourceHash` from sources or preview, and name `source` when several files contribute. New objects use `cepheus_create` (CLI `create`); the category must already exist, new fields are allowed, and observed field value kinds cannot change. Bulk authoring can still use harness file tools.
 
 see: references/model.md#update-a-definition
+see: references/model.md#create-a-definition
 
 Watch
 

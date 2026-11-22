@@ -3,7 +3,9 @@ import 'dart:convert';
 import 'parser.dart';
 import 'store.dart';
 
-/// Observed data statistics, not a schema registry or validation contract.
+/// Observed data statistics. Reads and presentation planning treat them as
+/// descriptive; write paths enforce the observed value kinds through
+/// [ModelContract].
 class ModelSchema {
   ModelSchema(this.store, this.tick);
   final ModelStore store;
@@ -239,6 +241,110 @@ class _FieldProfile {
           'examplesTruncated': examplesTruncated,
         },
     };
+  }
+}
+
+/// Conservative write-side contract derived from observed object values.
+/// [ModelSchema] stays descriptive; only creating or changing objects consults
+/// this guard. A field's observed kinds form a closed set, while a path that was
+/// never observed is a new field and may be introduced.
+class ModelContract {
+  ModelContract(this.store);
+  final ModelStore store;
+  final _schemas = <String, ModelSchema>{};
+
+  ModelSchema schemaFor(String type) => _schemas.putIfAbsent(type, () {
+        final schema = ModelSchema(store, () {});
+        schema.scan([
+          for (final key in store.byType[type] ?? const <String>{})
+            if (store.record(key) != null) store.record(key)!,
+        ]);
+        return schema;
+      });
+
+  void checkObject(String type, Json props) {
+    for (final entry in props.entries) {
+      _check(type, [entry.key], entry.value);
+    }
+  }
+
+  void _check(String type, List<String> path, dynamic value) {
+    final schema = schemaFor(type);
+    final key = canonical(path);
+    if (schema.fields.containsKey(key)) {
+      final field = schema.field(key);
+      final observed = <String>{
+        for (final kind in (field['valueKinds'] as Map).keys)
+          if (kind != 'null') kind as String,
+      };
+      final actual = valueKind(value);
+      if (actual != 'null' &&
+          observed.isNotEmpty &&
+          !observed.contains(actual)) {
+        _mismatch(type, path, observed, actual);
+      }
+      if (value is List && value.isNotEmpty) {
+        final list = field['list'] as Map?;
+        final itemKinds = <String>{
+          for (final kind in ((list?['itemKinds'] as Map?) ?? const {}).keys)
+            if (kind != 'null') kind as String,
+        };
+        for (final item in value) {
+          final itemKind = valueKind(item);
+          if (itemKind != 'null' &&
+              itemKinds.isNotEmpty &&
+              !itemKinds.contains(itemKind)) {
+            _mismatch(type, path, itemKinds, itemKind);
+          }
+          if (itemKind == 'reference') _reference(type, path, field, item);
+        }
+      }
+      if (actual == 'reference') _reference(type, path, field, value);
+    }
+    if (value is Map && !value.containsKey(r'$ref')) {
+      final contents = value[r'$map'] as Map? ?? value;
+      for (final entry in contents.entries)
+        _check(type, [...path, entry.key as String], entry.value);
+    }
+  }
+
+  void _reference(String type, List<String> path, Json field, Map value) {
+    final id = value[r'$ref'];
+    if (id is! String) return;
+    final target = store.record(entityKey(id));
+    if (target == null) return;
+    final references = field['references'] as Map?;
+    if (references == null || references['targetsTruncated'] == true) return;
+    final targets = references['targets'] as List? ?? const [];
+    if (targets.isEmpty) return;
+    final targetKind = target['kind'] as String;
+    final targetType = target['type'] as String? ?? targetKind;
+    if (!targets.any(
+        (item) => item['kind'] == targetKind && item['type'] == targetType)) {
+      throw ModelError(
+          'FIELD_TYPE_MISMATCH',
+          'Field ${path.join('.')} on type $type refers to a different category.',
+          {
+            'type': type,
+            'property': path,
+            'expectedTargets': targets,
+            'actualTarget': {'kind': targetKind, 'type': targetType},
+          });
+    }
+  }
+
+  Never _mismatch(
+      String type, List<String> path, Set<String> expected, String actual) {
+    final sorted = expected.toList()..sort();
+    throw ModelError(
+        'FIELD_TYPE_MISMATCH',
+        'Field ${path.join('.')} on type $type already uses ${sorted.join(' / ')}.',
+        {
+          'type': type,
+          'property': path,
+          'expected': sorted,
+          'actual': actual,
+        });
   }
 }
 

@@ -119,8 +119,10 @@ class PresentationServer {
 
   Future<void> _api(HttpRequest request) async {
     final path = request.uri.path;
-    final post =
-        path == '/api/query' || path == '/api/layout' || path == '/api/update';
+    final post = path == '/api/query' ||
+        path == '/api/layout' ||
+        path == '/api/update' ||
+        path == '/api/create';
     if (request.method != (post ? 'POST' : 'GET')) {
       await _json(request,
           {'ok': false, 'error': post ? 'Use POST.' : 'Use GET.'}, 405);
@@ -131,7 +133,10 @@ class PresentationServer {
     switch (path) {
       case '/api/layout':
       case '/api/update':
+      case '/api/create':
         final updating = path == '/api/update';
+        final creating = path == '/api/create';
+        final changing = updating || creating;
         final origin = request.headers.value('origin');
         final authority = request.headers.value('host');
         if (request.headers.value('sec-fetch-site') == 'cross-site' ||
@@ -141,14 +146,18 @@ class PresentationServer {
               {
                 'ok': false,
                 'error': {
-                  'code': updating ? 'UPDATE_ORIGIN' : 'LAYOUT_ORIGIN',
+                  'code': creating
+                      ? 'CREATE_ORIGIN'
+                      : updating
+                          ? 'UPDATE_ORIGIN'
+                          : 'LAYOUT_ORIGIN',
                   'message': 'Save changes from this presentation server.'
                 }
               },
               403);
           return;
         }
-        if (!(updating
+        if (!(changing
             ? ['application/json', 'text/plain', 'text/cep']
                 .contains(request.headers.contentType?.mimeType)
             : request.headers.contentType?.mimeType == 'application/json')) {
@@ -165,24 +174,35 @@ class PresentationServer {
           }
           bytes.addAll(chunk);
         }
-        final input = updating
+        final input = changing
             ? decodeDocument(utf8.decode(bytes))
             : jsonDecode(utf8.decode(bytes));
         if (input is! Map<String, dynamic>)
-          throw ModelError(updating ? 'INVALID_UPDATE' : 'INVALID_LAYOUT',
-              'Expected an update object.');
-        if (updating &&
+          throw ModelError(
+              creating
+                  ? 'INVALID_CREATE'
+                  : updating
+                      ? 'INVALID_UPDATE'
+                      : 'INVALID_LAYOUT',
+              changing
+                  ? 'Expected a change object.'
+                  : 'Expected a layout object.');
+        if (changing &&
             input.containsKey('project') &&
             input['project'] != (project ?? host.defaultProject)) {
           throw ModelError('PROJECT_SCOPE',
-              'Update project must match the selected project.');
+              'Change project must match the selected project.');
         }
         await _json(request, {
           'ok': true,
-          'result': updating
-              ? host.run('model_update', {...input}..remove('project'),
+          'result': creating
+              ? host.run('model_create', {...input}..remove('project'),
                   project: project)
-              : savePresentationLayout(host.projectDirectory(project), input)
+              : updating
+                  ? host.run('model_update', {...input}..remove('project'),
+                      project: project)
+                  : savePresentationLayout(
+                      host.projectDirectory(project), input)
         });
       case '/api/health':
         await _json(request,
@@ -265,8 +285,7 @@ class PresentationServer {
         if (paged &&
             body.keys.any((key) =>
                 !const ['query', 'limit', 'cursor', 'sources'].contains(key))) {
-          throw ModelError(
-              'INVALID_QUERY',
+          throw ModelError('INVALID_QUERY',
               'A paged query request accepts query, limit, cursor and sources.');
         }
         await _json(request, {

@@ -139,11 +139,11 @@ Future<void> main(List<String> args) async {
       await rpc.call('initialize');
       final listed = (await rpc.call('tools/list'))['result']['tools'] as List;
       check(
-          listed.length == 8 &&
+          listed.length == 9 &&
               listed.every((tool) =>
                   tool['inputSchema']['properties']['format']['default'] ==
                   'cep'),
-          'MCP declares CEP defaults and update');
+          'MCP declares CEP defaults, create and update');
       final result = (await rpc.call('tools/call', {
         'name': 'cepheus_query',
         'arguments': {'input': 'query:\n  from: objects\n  type: Person'}
@@ -213,9 +213,33 @@ Future<void> main(List<String> args) async {
       });
       check(reads['rows'][0][1] == 'MCP',
           'JSON compatibility path sees the committed data');
+      final made = await rpc.tool('cepheus_create', {
+        'type': 'Person',
+        'id': 'Cara',
+        'set': {'label': 'Cara'}
+      });
+      check(
+          made['ok'] == true &&
+              made['changed'] == true &&
+              made['stale'] == false,
+          'MCP create appends an object and publishes');
     } finally {
       await rpc.close();
     }
+    final createRequest = File(p.join(temporary.path, 'create.txt'))
+      ..writeAsStringSync('Create Person\n  id: Bob\n  set:\n    label: Bob\n');
+    final created = await cli([
+      'create',
+      '--root',
+      temporary.path,
+      '--input',
+      '@${createRequest.path}'
+    ]);
+    check(
+        created.exitCode == 0 &&
+            decodeDocument(created.stdout)['id'] == 'Bob' &&
+            decodeDocument(created.stdout)['changed'] == true,
+        'CLI create writes a CEP declaration');
     final lock = File(p.join(temporary.path, '.cepheus-update.lock'))
         .openSync(mode: FileMode.append);
     lock.lockSync(FileLock.exclusive);
@@ -246,7 +270,7 @@ Future<void> main(List<String> args) async {
       lock.closeSync();
     }
     stdout.writeln(
-        'Wire verification: OK (lossless CEP values, automatic input detection, default CEP, optional JSON, CLI, MCP and write-through updates)');
+        'Wire verification: OK (lossless CEP values, automatic input detection, default CEP, optional JSON, CLI, MCP and write-through updates and creates)');
   } finally {
     check(
         p.isWithin(Directory.systemTemp.resolveSymbolicLinksSync(),

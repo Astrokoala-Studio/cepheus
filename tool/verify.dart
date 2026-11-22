@@ -209,7 +209,8 @@ Future<void> main(List<String> args) async {
               'cepheus',
           'MCP initialize');
       final tools = (await rpc.call('tools/list'))['result']['tools'] as List;
-      check(tools.length == 8, 'MCP model, update, scene and guide tools');
+      check(tools.length == 9,
+          'MCP model, create, update, scene and guide tools');
       final noArguments =
           await rpc.call('tools/call', {'name': 'cepheus_status'});
       check(noArguments['result']['isError'] == false,

@@ -8,6 +8,7 @@ import 'discovery.dart';
 import 'query.dart';
 import 'store.dart';
 import 'ignore.dart';
+import 'create.dart';
 import 'update.dart';
 
 /// One explicitly selected project. Source files are the only persistent state.
@@ -393,6 +394,9 @@ class ModelRuntime {
     if (method == 'model_update')
       return ModelEditor(root, store, refresh, sourcePrefix: sourcePrefix)
           .update(input);
+    if (method == 'model_create')
+      return ModelCreator(root, store, refresh, sourcePrefix: sourcePrefix)
+          .create(input);
     try {
       // Requests read the published model. Live watchers report every change
       // and reconciliation covers what they miss, so scanning the whole project

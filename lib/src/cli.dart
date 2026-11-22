@@ -27,6 +27,7 @@ Usage: cepheus COMMAND [OPTIONS]
   query           --query CEP|JSON|@FILE [--limit N] [--cursor TOKEN]
   get             --targets CEP|JSON|@FILE [--sources]
   update          --input CEP|JSON|@FILE [--dry-run] (write one definition)
+  create          --input CEP|JSON|@FILE [--source FILE] [--dry-run] (add one object)
   describe        [--section types|properties|schema] [--type TYPE]
   neighbors       --ids ID1,ID2 [--depth 1..3]
   call            --method model_METHOD --input CEP|JSON|@FILE (full model API)
@@ -168,6 +169,7 @@ Future<void> runCli(List<String> args) async {
     'neighbors': ['ids', 'depth', 'direction', 'require-fresh', 'at-revision'],
     'call': ['method', 'input'],
     'update': ['input', 'dry-run'],
+    'create': ['input', 'source', 'dry-run'],
     'scene': ['presentation', 'viewmodel', 'require-fresh'],
     'serve': ['port', 'address', 'presentation', 'viewmodel'],
     'mcp': [],
@@ -310,6 +312,12 @@ Future<void> runCli(List<String> args) async {
       if (flags.containsKey('dry-run'))
         input['preview'] = flags['dry-run'] == 'true';
       output(host.run('model_update', input, project: project));
+    case 'create':
+      final input = jsonObject(await readJson(requiredFlag(flags, 'input')));
+      if (flags.containsKey('source')) input['source'] = flags['source'];
+      if (flags.containsKey('dry-run'))
+        input['preview'] = flags['dry-run'] == 'true';
+      output(host.run('model_create', input, project: project));
     case 'scene':
       output(PresentationService(host).scene(
           requiredFlag(flags, 'presentation'),

@@ -111,9 +111,25 @@ Update ModelRuntime
   unset: [旧字段]
 ```
 
-`set` 同时支持新增字段，`unset` 与设为 null 不同。runtime 按来源写回 `.cep`，保留
-未修改文本、注释、缩进、BOM 与换行；先验证再写入，hash 过期或模型无效时拒绝修改。
-多来源定义需指定 `source`。详细约定见 [模型更新](skills/cepheus/references/model.md#update-a-definition)。
+`set` 同时支持新增字段，`unset` 与设为 null 不同；但对象已有字段的值形态不能改。runtime
+按来源写回 `.cep`，保留未修改文本、注释、缩进、BOM 与换行；先验证再写入，hash 过期或模型
+无效时拒绝修改。多来源定义需指定 `source`。详细约定见
+[模型更新](skills/cepheus/references/model.md#update-a-definition)。
+
+新增一条已存在类型的条目用 `create`。类型集合是封闭的，不能借 create 定义新类型；字段可以
+新增，但该类型已有的字段必须保持观测到的值形态（null 除外）：
+
+```cep
+Create 人物
+  id: 关羽
+  set:
+    字: 云长
+```
+
+JSON 等价于 `{"type":"人物","id":"关羽","set":{"字":"云长"}}`。默认写入该类型记录最多的
+`.cep`，可用 `--source` 指定已有来源；只允许写已发现的文件。写入复用 update 的锁与隔离
+校验，成功才发布。详细约定见
+[创建条目](skills/cepheus/references/model.md#create-a-definition)。
 
 `call --method model_query --input @request.json` 提供完整 model 请求接口，包括分页、
 来源、revision 和图过滤条件。交互式 cursor 绑定常驻进程的 session/revision，不能在
@@ -303,6 +319,7 @@ cepheus mcp --root /absolute/path/to/knowledge
 | `cepheus_neighbors` | 有向关系与群体成员邻域 |
 | `cepheus_scene` | 求值 presentation spec，不执行网页代码 |
 | `cepheus_guide` | 给 Agent 的模型、查询、信息呈现与 view authoring context |
+| `cepheus_create` | 向已有类型追加一个条目，检查字段值形态并发布增量模型 |
 | `cepheus_update` | 预览或写回定义属性，检查来源 hash 并发布增量模型 |
 
 MCP 工具的文本结果同样默认 CEP，可传 `format:"json"` 选择 JSON。参数可使用结构化
@@ -322,8 +339,8 @@ cepheus guide --topic presentations
 
 将完整 skill 文件夹放到 harness 的 skill 目录即可。没有 skill discovery 的 harness
 可以将 `SKILL.md` 作为指令，或通过 CLI/MCP guide 取得相同 context。导出不会静默覆盖
-修改过的文件；显式 `--force` 才会覆盖。属性编辑可直接调用 CLI/MCP update；新增定义
-与批量源文件编写继续使用 harness 的文件工具。
+修改过的文件；显式 `--force` 才会覆盖。属性编辑可直接调用 CLI/MCP update；新增条目用
+create（类型须已存在，已有字段遵守观测值形态）；批量源文件编写继续使用 harness 的文件工具。
 
 ## HTTP API
 
@@ -349,6 +366,7 @@ cepheus guide --topic presentations
 | `GET /api/schema?section=schema&type=人物` | observed schema |
 | `GET /api/graph` | 有向边、对象、独立群体、revision 和截断状态 |
 | `POST /api/query` | body 为 query object |
+| `POST /api/create` | CEP/JSON 新增条目；类型须已存在，检查已有字段值形态 |
 | `POST /api/update` | CEP/JSON 定义更新；使用来源 hash 校验并写回 `.cep` |
 | `POST /api/layout` | 按文件 revision 保存或清除 `.cepv` 节点位置 |
 | `GET /api/scene?presentation=overview.presentation.html` | 一致 revision 的 scene |

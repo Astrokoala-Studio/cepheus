@@ -3,8 +3,10 @@
 Files are UTF-8 `.cep`. Discovery is recursive within the selected project,
 respecting `.cepignore` and excluding `.git`, `.dart_tool`, and `node_modules`;
 source links are not followed.
-The model has objects, directed relations, and groups. There is no required field
-schema and no executable expression language.
+The model has objects, directed relations, and groups. Authoring needs no
+declared field schema and there is no executable expression language; writes
+derive a conservative value-kind contract from existing object records (see
+[Create a definition](#create-a-definition)).
 
 Presentation ViewModels use the same syntax in `.cepv` files, beginning with
 `ViewModel NAME`. They are compiled separately and never enter this fact model.
@@ -120,12 +122,45 @@ cepheus validate --root /path/to/project
 Status and validation exit nonzero for invalid source. Diagnostics contain paths,
 source hashes, line/column and UTF-16 ranges, excerpts, and repair hints.
 
+## Create a definition
+
+Use CLI `create --input @request.txt`, MCP `cepheus_create`, or HTTP
+`POST /api/create` to add one object to an existing category. The category set is
+closed: `type` must already have at least one object record. Fields are open: a
+path never observed on that category may be introduced. A path that already
+exists keeps the value kinds observed on the category; `null` is always allowed
+and adds no type evidence.
+
+```cep
+Create 人物
+  id: 关羽
+  set:
+    字: 云长
+    阵营: @蜀汉
+```
+
+JSON and structured MCP arguments use
+`{"type":"人物","id":"关羽","set":{"字":"云长"}}`; a reference is
+`{"$ref":"蜀汉"}` rather than the `@蜀汉` CEP shorthand. The declaration is
+appended to a discovered `.cep` source: by default the file declaring most
+records of the category, or the optional `source` when supplied. Only discovered
+project files are writable. The write takes the same project lock, validates an
+isolated store, and publishes a new revision; `preview` returns the declaration
+and hashes without writing.
+
+Fields added this way join the category's contract for later creates and updates.
+Existing references also fix the target category when that evidence is complete;
+lists check observed item kinds. A conflicting value is rejected with
+`FIELD_TYPE_MISMATCH`.
+
 ## Update a definition
 
 Use CLI `update --input @change.txt` or MCP `cepheus_update` to edit properties on
 an existing definition. Inputs detect CEP/JSON automatically; output defaults to
 CEP. `set` adds or replaces complete field values; `unset` removes fields and
 differs from setting null. Maps and lists are replaced as complete values.
+`set` may add a field, but it cannot change the observed value kind of an
+existing object field.
 
 ```cep
 Update 曹操

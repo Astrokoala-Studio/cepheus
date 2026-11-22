@@ -6,6 +6,7 @@ import 'package:path/path.dart' as p;
 
 import '../codec.dart';
 import 'parser.dart';
+import 'schema.dart';
 import 'store.dart';
 import 'unicode.dart';
 
@@ -194,6 +195,9 @@ class ModelEditor {
               replacement.substring(0, replacement.length - newline.length);
         edits.add(
             (start, endWithNewline, '${comments(start, end)}$replacement'));
+      }
+      if (record['kind'] == 'object' && typedSet.isNotEmpty) {
+        ModelContract(store).checkObject(record['type'] as String, typedSet);
       }
       for (final field in unset) {
         final other = (record['origins'][field] as List? ?? [])

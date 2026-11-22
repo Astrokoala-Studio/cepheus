@@ -53,6 +53,9 @@ dynamic decodeDocument(String source, {String path = '<input>'}) {
       entry.key: plainCepValue(entry.value)
   };
   if (declaration['type'] == 'Value') return result['value'];
+  if (declaration['type'] == 'Create') {
+    result['type'] = declaration['id'];
+  }
   if (declaration['type'] == 'Update') {
     if (result.containsKey('target')) {
       throw ModelError(
@@ -62,7 +65,7 @@ dynamic decodeDocument(String source, {String path = '<input>'}) {
   }
   // Both Update headers and request mappings with an explicit target carry
   // model values. Preserve literal maps whose keys look like reference tags.
-  if (result.containsKey('target')) {
+  if (result.containsKey('target') || declaration['type'] == 'Create') {
     final values = declaration['props']['set'];
     if (values is Map && values[r'$map'] is Map)
       result['set'] = values[r'$map'];
