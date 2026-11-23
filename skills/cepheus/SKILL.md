@@ -62,9 +62,19 @@ Step 5 — validate, then embed
 
 2. inspect `scene` for query coverage or bindings
 
-3. open through the runtime and inspect the intended embed size; for a custom HTML page, run references/presentation-craft.md#verify-before-delivering
+3. open through the runtime and inspect the intended embed size; for a custom HTML page, run references/presentation-craft.md (quality gate and verification)
 
 4. offer the key explanation or decision in the surrounding conversation
+
+Presentation quality
+
+Every presentation, builtin or custom, passes these before embedding:
+
+1. five-second test: title, one claim line and the shape of the content visible first;
+2. one page, one claim; detail on selection, not on the surface;
+3. numbers and labels come from bound datasets, with units, sources and coverage where they change the reading;
+4. at most two strong emphases, and color only where it carries meaning;
+5. for custom HTML, read references/presentation-craft.md and run its quality gate and verification.
 
 Not — never build a website
 
@@ -161,7 +171,7 @@ Resident MCP and web runtimes track `.cep` creation, edits, deletion, renames an
 
 Reference — read only what this step needs
 
-model.md → facts; queries.md → schema, projections, sources, pagination; presentations.md → ViewModels; views.md → renderer inputs and field mapping; html-presentations.md → only when no single presentation expresses the interaction; presentation-craft.md → page design, infographic composition, charts, diagrams and verification for that custom HTML path.
+model.md → facts; queries.md → schema, projections, sources, pagination; presentations.md → ViewModels; views.md → renderer inputs and field mapping; html-presentations.md → only when no single presentation expresses the interaction; presentation-craft.md → page forms, infographic blocks, typography, charts, diagrams, quality gate and verification for that custom HTML path.
 
 Guide
 

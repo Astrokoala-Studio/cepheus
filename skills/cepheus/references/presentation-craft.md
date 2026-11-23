@@ -38,9 +38,31 @@ or `kanban`. Two pages for two claims beat one page that does both.
 - Navigation only for a page the reader returns to; then a jump list, not
   site chrome.
 
+## Page forms
+
+Three forms cover most custom HTML pages. Pick one; a page that mixes them
+usually holds two claims.
+
+| Form | Shape | Caps |
+| --- | --- | --- |
+| Poster | Header, one centerpiece at 60–70% of the height, quieter supports, legend, footer takeaway | 1 centerpiece, 4 supports, 18-word tagline |
+| Editorial | Claim line, 60–75ch prose column, one or two exhibits, margin notes or glossary | 2 exhibits, 1 sidebar |
+| Compact card | Hook line, two or three blocks, source | 3 blocks, 50 words, 5-second read |
+
+- **Poster.** The centerpiece is the thing; supports use hairline panels and
+  never accent fills. Put the legend below the stage, not inside the figure.
+  The footer states the so-what in one line. Two centerpieces is a different
+  page.
+- **Editorial.** The argument is the spine. Place each exhibit inside the
+  column at the point it is used, and prefer a marginal glossary to a bottom
+  one. No cards.
+- **Compact card.** The right form when the reader needs one takeaway. If it
+  needs a fourth block, it is no longer compact.
+
 ## Type and tokens
 
-Documents: serif body at 17px/1.55, 60–75 characters per line, one accent.
+Documents: serif body at 17px, 60–75 characters per line, one accent; line
+height 1.7 by default, 1.75–1.9 for CJK prose.
 Dense tools and tables: sans at 14px/1.4, full width, tighter spacing.
 Chinese and Latin need their own fallbacks in both stacks.
 
@@ -66,10 +88,10 @@ Chinese and Latin need their own fallbacks in both stacks.
   --ink-soft: #a8a8b3; --rule: #2a2a32; --accent: #a78bfa;
 }
 html { background: var(--bg); color: var(--ink); }
-body { font: 17px/1.55 var(--serif); max-width: 70ch; margin: 3rem auto;
-       padding: 0 1.25rem; }
+body { font: 17px/1.7 var(--serif); max-width: 70ch; margin: 3rem auto;
+       padding: 0 1.25rem; text-wrap: pretty; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-h1 { font-size: 2.1rem; line-height: 1.15; letter-spacing: -0.01em; }
+h1 { font-size: 2.1rem; line-height: 1.2; }
 h2 { font-size: 1.35rem; margin-top: 2.2em; }
 table { border-collapse: collapse; width: 100%; }
 th, td { padding: .5rem .75rem; border-bottom: 1px solid var(--rule);
@@ -82,7 +104,30 @@ carries no meaning is decoration and should be removed. Body text keeps 4.5:1
 contrast in both themes; "muted" means lighter weight or size, not gray on
 gray. Labels name the entity and the unit.
 
-## Composition patterns
+CJK rules:
+
+- Body text sets 1.75–1.9 line height (Latin 1.55–1.65); left-align, never
+  justify Chinese, and never letter-space it.
+- Closing punctuation never starts a line: keep `line-break: strict` and let
+  `。、）」` hang. When hand-tuning, break at phrase boundaries, not inside a
+  term.
+- Keep a space between Chinese and Latin or numeric tokens in authored copy,
+  and use it consistently.
+- No synthetic bold for CJK; use a real weight or a size step.
+
+## Emphasis and ink
+
+Emphasis is ranked: solid fill > outline > accent text > bold > regular.
+Reserve the strongest rung for the one element that carries the claim; cap
+strong emphasis at one or two elements per page; never stack rungs on the same
+element.
+
+Every mark carries information. No decorative bars — no kicker stroke above a
+headline, no left-edge accent bar on a card. No fill plus border on one box.
+No vertical rule between columns where whitespace separates them. No legend
+where a direct label works. No icon that does not encode a category.
+
+## Content compositions
 
 Pick the composition from the reader's task before styling anything.
 
@@ -110,7 +155,7 @@ binding, not aspirational.
 | Annotated figure | One SVG, annotations pinned to what they explain | 2–4 notes |
 | Small multiples | Same axes and scale across panels | 6 panels |
 | Detail table | Sort, filter, row count, export | 15+ rows only |
-| Callout | One sentence that changes the reading | 2 per page |
+| Callout | One sentence, no card | 2 per page |
 
 ### Infographic page
 
@@ -150,7 +195,30 @@ One happy path in a distinct treatment, exceptions collapsed into a single
 labelled branch, a legend, and arrows whose verbs match the relation. A
 flowchart that needs forty nodes needs a different page.
 
+## Copy budget
+
+- Headline: one proposition, about 20 Chinese characters or 40 Latin
+  characters. Never two claims joined by "and".
+- Body: one or two lines per block; sub-items one line.
+- Compact page: 50 words total; each block at most 12 words.
+- When copy does not fit, cut words or split the page. Never shrink reading
+  text below 14px or chrome below 12px.
+
 ## Charts
+
+Name the comparison before choosing a form. If the reader is not comparing
+components, items, time, a distribution or a correlation, a chart is probably
+not the answer.
+
+| Comparison | Question |
+| --- | --- |
+| Component | What makes up the whole? |
+| Item | Which is larger? |
+| Time series | What changed? |
+| Distribution | How is it spread? |
+| Correlation | Do two variables move together? |
+
+Then pick the form:
 
 | Data | Form |
 | --- | --- |
@@ -165,13 +233,19 @@ flowchart that needs forty nodes needs a different page.
 
 - If the message cannot be stated in one sentence, the chart is not ready.
   Put that sentence in the caption.
-- Bars start at zero and the unit is stated; no truncated axis, no gradient
-  fill, no shadow, no rainbow palette.
+- Bars start at zero, with an explicit `0` tick and the unit stated; no
+  truncated axis, no gradient fill, no shadow, no rainbow palette.
+- Accent carries the argument, grey carries context, red only loss or risk.
+  Signed data uses a diverging ramp anchored at zero.
 - Label series directly where possible. Six series maximum; vary lightness as
   well as hue. Grid lines stay lighter than the data.
 - Draw it as inline SVG: a bar is a `<rect>`, a line is a `<path>`. Include a
   `<title>`, theme ink via `currentColor` or tokens, and a hidden `<table>`
   with the same data.
+- Truncated labels end in an ellipsis and keep the full string in a `<title>`.
+  Put the source and period under the chart.
+- Small multiples repeat one chart across panels with shared axes and scale;
+  highlight one panel, not every panel.
 - Missing is missing: show gaps or "unknown", never convert a null to zero.
 - A chart never restates values that the dataset does not contain. Bind the
   dataset; do not type numbers into the page.
@@ -218,6 +292,30 @@ Three of these in one page: restart the layout.
   with `<th scope>` and a `<caption>`; collapsibles use `<details>`.
 - Print: white background, 11pt, hide controls, avoid breaks inside figures
   and rows, print link targets, and open every `<details>` on `beforeprint`.
+
+## Quality gate
+
+Score each page out of 12, two points per dimension. Below 10, revise before
+delivering.
+
+| Dimension | Two points when |
+| --- | --- |
+| Message | The headline answers a decision question and the visual supports one implication. |
+| Data integrity | Values, units, sources and assumptions are explicit; missing data is marked. |
+| Hierarchy | The eye lands on the claim, the key number, then the implication; at most two strong emphases. |
+| Data-ink | Removing any mark would lose information; proportions match the data; zero is marked. |
+| Portability | It renders at the embed size with no external CDN or build dependency and no implied feature. |
+| Safety | No invented fact, no color-only meaning, no claim of verification that did not happen. |
+
+Blocking gates; fix any regardless of score:
+
+- a number or label that is not from the bound dataset;
+- a proportion that contradicts the data — a truncated axis, an area that is
+  not proportional, a part-to-whole that does not sum;
+- meaning that depends on color alone;
+- truncated text without an ellipsis and the full value in a title;
+- a chart or table that implies more coverage than the dataset has, without
+  saying so.
 
 ## Verify before delivering
 
