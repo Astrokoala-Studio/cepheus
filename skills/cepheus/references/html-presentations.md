@@ -52,6 +52,10 @@ scrolling HTML article, an interactive canvas, a report, a walkthrough, or a mix
 Avoid turning simple explanations into dashboards or putting every fact into a
 node. A graph is useful only when the relationships help answer the question.
 
+For page-level craft — typography, infographic composition, charts, diagrams,
+accessibility, print and the pre-delivery render check — read
+[presentation craft](presentation-craft.md).
+
 Lead with the main idea in human language. Group related information, use a clear
 reading order, and place explanations near their visuals. Prefer a small useful
 overview with selection or drill-down over showing every property at once.
@@ -237,3 +241,6 @@ or navigation page is generated. Project-scoped URLs preserve relative HTML asse
 and module imports. A presentation is a served web document; opening via `file://` cannot
 evaluate live model data. Server validation checks the spec, bindings, project
 paths and queries; it does not execute HTML or prove custom JS renders correctly.
+Run the visual and interaction check in
+[presentation craft](presentation-craft.md#verify-before-delivering) before
+delivering.

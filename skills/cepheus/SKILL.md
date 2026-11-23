@@ -62,7 +62,7 @@ Step 5 — validate, then embed
 
 2. inspect `scene` for query coverage or bindings
 
-3. open through the runtime and check the intended embed size
+3. open through the runtime and inspect the intended embed size; for a custom HTML page, run references/presentation-craft.md#verify-before-delivering
 
 4. offer the key explanation or decision in the surrounding conversation
 
@@ -161,7 +161,7 @@ Resident MCP and web runtimes track `.cep` creation, edits, deletion, renames an
 
 Reference — read only what this step needs
 
-model.md → facts; queries.md → schema, projections, sources, pagination; presentations.md → ViewModels; views.md → renderer inputs and field mapping; html-presentations.md → only when no single presentation expresses the interaction.
+model.md → facts; queries.md → schema, projections, sources, pagination; presentations.md → ViewModels; views.md → renderer inputs and field mapping; html-presentations.md → only when no single presentation expresses the interaction; presentation-craft.md → page design, infographic composition, charts, diagrams and verification for that custom HTML path.
 
 Guide
 
