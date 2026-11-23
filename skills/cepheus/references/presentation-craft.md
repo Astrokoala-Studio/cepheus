@@ -28,6 +28,8 @@ or `kanban`. Two pages for two claims beat one page that does both.
   should know what the page argues before any detail.
 - One page, one claim. Sections, annotations and sources serve that claim; a
   second claim gets its own presentation or a `<details>`.
+- Across a set of pages, the titles alone should form one argument; a repeated
+  or contradictory claim means the set needs work, not the styling.
 - Reading order: claim → dominant visual → annotations → evidence. Detail on
   selection, not on the surface.
 - Keep the explanation beside the visual it explains. A caption states the
@@ -139,6 +141,21 @@ Pick the composition from the reader's task before styling anything.
 | Timeline | A real spine with timestamps, detail beside the selected event |
 | Status | 3–5 measures, one chart, a detail table, asks separated |
 | Explainer | TL;DR, one figure or demo, comparison against the naive approach |
+
+### Analytical forms
+
+Use one only when it answers a question that a table or timeline cannot. Caps
+keep the form readable.
+
+| Form | Answers | Cap |
+| --- | --- | --- |
+| Waterfall | What moved the total, and by how much | 5–7 steps |
+| Gap | How far the current state is from the target | 1 measure, 2 markers |
+| Before / after | What changed between two states | 2 states, 4 dimensions |
+| 2×2 | Which options to prioritize on two criteria | 6 items |
+| Gantt | What happens when, and for how long | 8 rows |
+| Fishbone | What could cause one effect | 5 branches |
+| Funnel | Where stages lose volume | 5 stages |
 
 ### Infographic blocks
 
@@ -315,7 +332,8 @@ Blocking gates; fix any regardless of score:
 - meaning that depends on color alone;
 - truncated text without an ellipsis and the full value in a title;
 - a chart or table that implies more coverage than the dataset has, without
-  saying so.
+  saying so;
+- the reader or decision is not named; put it in `audience` and `purpose`.
 
 ## Verify before delivering
 
