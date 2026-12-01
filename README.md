@@ -1,5 +1,8 @@
 # Cepheus
 
+[![CI](https://github.com/Astrokoala-Studio/cepheus/actions/workflows/ci.yml/badge.svg)](https://github.com/Astrokoala-Studio/cepheus/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
 Cepheus 是一个“知识即程序”的独立 Dart runtime。`.cep` 文件记录事实、对象、属性、
 有向关系和群体；runtime 在内存中增量编译，为 CLI、MCP 和 presentation web server
 提供同一个查询模型。Cepheus 用于快速跟用户沟通、交换信息和对齐，呈现经常嵌入
