@@ -36,7 +36,7 @@ jobs:
       - name: Tag matches pubspec version
         shell: bash
         run: |
-          version="$(sed -n 's/^version:\s*//p' pubspec.yaml)"
+          version="$(awk '/^version:/{print $2; exit}' pubspec.yaml)"
           test "v$version" = "$GITHUB_REF_NAME" || {
             echo "tag $GITHUB_REF_NAME does not match pubspec version $version"
             exit 1
