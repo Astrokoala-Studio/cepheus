@@ -6,7 +6,7 @@ Cepheus 是一个“知识即程序”的独立 Dart runtime。`.cep` 文件记�
 其他产品或对话。Agent 读相关的极简 CEP、查询 runtime、选择已有 presentation，
 只写一个 `.cepv` ViewModel 就能连接数据和视图；runtime 提供紧凑布局与交互。
 
-项目最初从 Crux2 的 declarative runtime 独立出来；运行和构建都不需要 Crux。
+Cepheus 自成一体：运行、查询、构建和发布都不依赖其他应用或运行环境。
 
 完整内容示例见 [三国演义全书模型](examples/三国演义/README.md)：120 回全文、人物、
 阵营、地点、战役、事件、物品与有来源的语义关系。`examples/三国` 继续作为小型语法与
@@ -446,3 +446,10 @@ node tool/verify_reference_surfaces.mjs
 
 自定义 view 还需要浏览器检查。内置 views 是轻量实现，不是大规模图布局引擎；scene
 每 dataset 最大 200 条，整体最大 1 MiB，不是持久化历史快照。Exporter 当前只预留接口。
+
+## 许可证
+
+MIT，见 [LICENSE](LICENSE)。内置 views 用到的第三方代码及其许可证列在
+[web/views/compiled/THIRD-PARTY-NOTICES.txt](web/views/compiled/THIRD-PARTY-NOTICES.txt)；
+`examples/map-styles` 的底图数据来自 Natural Earth（公有领域），在线地图数据与署名由
+OpenFreeMap、OpenMapTiles 与 OpenStreetMap 提供。
