@@ -177,6 +177,22 @@ Guide
 
 `cepheus guide --topic presentations` or `cepheus_guide` gives the same context without skill discovery; other topics are model, queries and views.
 
+## Related skills
+
+Two public skills cover work this skill deliberately leaves out. They are separate installs, not dependencies, and neither replaces a presentation or renders a view.
+
+html-artifact (Apache-2.0) → https://github.com/MVPavan/via/tree/main/.claude/skills/html-artifact
+
+use: a standalone long-form HTML document read outside the conversation — report, plan, comparison, status page — when no existing presentation expresses the interaction.
+
+rule: facts still live in `.cep`; the document is the exception, not the default deliverable. `references/html-presentations.md` stays the path for an interaction a presentation cannot express.
+
+frontend-design (Apache-2.0, Anthropic) → https://github.com/anthropics/skills/tree/main/skills/frontend-design
+
+use: the surrounding product UI, or one custom view added through `references/views.md`, needs a deliberate visual direction and a type/palette plan.
+
+not: a license to build a landing page, dashboard or website inside a presentation; the view still reuses renderers and stays inside the compact layout.
+
 ## Other harnesses
 
 Copy this folder into the harness's skill directory or export it with `cepheus skill --output /path/to/skills/cepheus`. Without skill support, provide this file as instructions or use the guide. No Codex API or vendor SDK is required, and presentation authors need no frontend build.
