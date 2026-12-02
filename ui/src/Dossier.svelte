@@ -1,12 +1,16 @@
 <script>
   import { isMissing } from '../../web/client.js';
   import Value from './Value.svelte';
-  import TemplateHeading from './TemplateHeading.svelte';
   let { state: view } = $props();
   let query=$state(''), comparison=$state(null), compareMode=$state(null), differences=$state(false);
   const options=$derived(view.props.options ?? {});
   const zh=$derived((options.locale ?? document.documentElement.lang).startsWith('zh'));
   const items=$derived(view.model.items);
+  const presentation=$derived(view.props.scene?.views?.length===1 ? view.props.scene.presentation : {});
+  const title=$derived(options.title || presentation?.title || (zh?'对象档案':'Record files'));
+  const purpose=$derived(options.purpose || presentation?.purpose);
+  const mixedTypes=$derived(new Set(items.map(item=>item.type)).size>1);
+  const missing=value=>value===undefined || isMissing(value);
   const comparing=$derived(items.length>1 && (compareMode ?? (options.cardMode==='compare')));
   const active=$derived(items.find(item=>item.id===(view.selection?.id ?? options.id ?? items[0]?.id)));
   const choices=$derived(items.filter(item=>item.id!==active?.id));
@@ -28,7 +32,6 @@
   }
   const rows=$derived(fields(active,comparing?other:null).map(field=>{
     const a=active.record[field.field], b=other?.record[field.field];
-    const missing=value=>value===undefined || isMissing(value);
     const changed=comparing && (missing(a)||missing(b) ? missing(a)!==missing(b) : signature(a)!==signature(b));
     return {...field,a,b,changed};
   }));
@@ -37,56 +40,94 @@
 </script>
 
 {#snippet value(raw)}
-  {#if raw===undefined || isMissing(raw)}<span class="unknown">{zh?'未填写':'Missing'}</span>
+  {#if missing(raw)}<span class="unknown">{zh?'未填写':'Missing'}</span>
   {:else if raw===null}<span class="unknown">{zh?'空值':'Null'}</span>
-  {:else}<Value value={raw}/>{/if}
+  {:else if Array.isArray(raw) && raw.length}
+    <ul class="values">{#each raw as part}<li><Value value={part}/></li>{/each}</ul>
+  {:else if raw?.$map}
+    <dl class="structured">{#each Object.entries(raw.$map) as [key,part]}<div><dt>{key}</dt><dd><Value value={part}/></dd></div>{/each}</dl>
+  {:else}<span class:fixed={typeof raw==='number' || typeof raw==='string' && /^\d{4}-\d\d-\d\d$/.test(raw)}><Value value={raw}/></span>{/if}
 {/snippet}
+
 <section class="work files" class:small>
-  {#if !small}<TemplateHeading {view} fallback={zh?'对象档案':'Record files'}>
+  {#if !small}
+    <header class="file-toolbar"><div class="toolbar-name">
+      <svg class="file-mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 6V4h5l2 2H17v9.5H3.5z"/><path d="M4 8h12"/></svg>
+      <div><h2>{title}</h2>{#if purpose}<p>{purpose}</p>{/if}</div>
+    </div>
     {#if items.length>1}<div class="segmented"><button aria-pressed={!comparing} onclick={()=>compareMode=false}>{zh?'档案':'Record'}</button>
-      <button aria-pressed={comparing} onclick={()=>compareMode=true}>{zh?'并排对比':'Compare'}</button></div>{/if}
-  </TemplateHeading>{/if}
+      <button aria-pressed={comparing} onclick={()=>compareMode=true}>{zh?'并排对比':'Compare'}</button></div>{/if}</header>
+  {/if}
   <div class="cabinet" class:indexed={items.length>1}>
     {#if items.length>1}<nav aria-label={zh?'对象目录':'Record index'}>
-      <div class="index-head"><h3>{zh?'对象索引':'Index'}</h3><span>{items.length}</span></div>
-      <input type="search" bind:value={query} aria-label={zh?'搜索档案':'Search records'} placeholder={zh?'搜索档案':'Find a record'}/>
+      <div class="index-head"><h3>{zh?'对象索引':'Records'}</h3><span>{items.length}</span></div>
+      <label class="file-search"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.7" cy="8.7" r="5.7"/><path d="m13 13 4 4"/></svg>
+        <input type="search" bind:value={query} aria-label={zh?'搜索档案':'Search records'} placeholder={zh?'搜索档案':'Search records'}/></label>
       <div class="index-list">{#each matches as item}<button class="file-tab" aria-pressed={item.id===active?.id} onclick={()=>view.select(item.id)}>
-        <i aria-hidden="true"></i><span>{item.label}</span><small>{item.type}</small>
-      </button>{:else}<p>{zh?'无匹配档案':'No matches'}</p>{/each}</div>
+        <svg viewBox="0 0 18 18" aria-hidden="true"><path d="M4.5 2.5h6l3 3v10h-9zM10 3v3h3M7 9h4m-4 3h3"/></svg>
+        <span>{item.label}</span>{#if mixedTypes}<small>{item.type}</small>{/if}
+      </button>{:else}<p class="empty">{zh?'无匹配档案':'No matches'}</p>{/each}</div>
     </nav>{/if}
-    {#if active}<article>
-      <div class="covers" class:double={comparing}>
-        {#each (comparing ? [active,other] : [active]) as item,i}
-          <div class="cover" class:second={i===1}>
-            <div class="kind">{item.type}{#if i===1}<select aria-label={zh?'对比对象':'Comparison record'} value={other.id} onchange={e=>comparison=e.currentTarget.value}>{#each choices as candidate}<option value={candidate.id}>{candidate.label}</option>{/each}</select>{/if}</div>
-            <h3>{item.label}</h3>{#if item.id!==item.label}<code>{item.id}</code>{/if}
-            {#if item.summary}<p>{item.summary}</p>{/if}
-          </div>
-        {/each}
+    {#if active}<article class:paired={comparing}>
+      <div class="record-sheet">
+        <div class="covers" class:double={comparing}>
+          {#each (comparing ? [active,other] : [active]) as item,i}
+            <div class="cover" class:second={i===1}>
+              <div class="kind">
+                {#if item.type}<span class="type-name"><i></i>{item.type}</span>{/if}
+                {#if i===1}<select aria-label={zh?'对比对象':'Comparison record'} value={other.id} onchange={e=>comparison=e.currentTarget.value}>
+                  {#each choices as candidate}<option value={candidate.id}>{candidate.label}</option>{/each}
+                </select>{/if}
+              </div>
+              <h3>{item.label}</h3>{#if item.id!==item.label}<code>{item.id}</code>{/if}
+              {#if item.summary}<p>{item.summary}</p>{/if}
+            </div>
+          {/each}
+        </div>
+        <div class="field-bar"><h4>{zh?'字段':'Properties'} <span>{rows.length}</span></h4>
+          {#if comparing}<label><input type="checkbox" bind:checked={differences}/> {zh?'只看差异':'Differences only'} <b>{rows.filter(r=>r.changed).length}</b></label>{/if}
+        </div>
+        {#if comparing}
+          <div class="field-scroll"><table class="comparison">
+            <thead><tr><th scope="col">{zh?'字段名':'Field'}</th><th scope="col">{active.label}</th><th scope="col">{other.label}</th></tr></thead>
+            <tbody>{#each visible as row}<tr class:changed={row.changed}>
+              <th scope="row">{row.label}</th><td>{@render value(row.a)}</td><td>{@render value(row.b)}</td>
+            </tr>{/each}</tbody>
+          </table></div>
+        {:else}
+          <dl class="properties">{#each visible as row}<div><dt>{row.label}</dt><dd>{@render value(row.a)}</dd></div>{/each}</dl>
+        {/if}
+        {#if !visible.length}<p class="empty">{comparing && differences?(zh?'绑定字段的值一致':'All bound field values match'):(zh?'没有可显示的字段':'No fields to display')}</p>{/if}
       </div>
-      <div class="field-bar"><h4>{zh?'字段':'Fields'} <span>{rows.length}</span></h4>
-        {#if comparing}<label><input type="checkbox" bind:checked={differences}/> {zh?'只看差异':'Differences only'} · {rows.filter(r=>r.changed).length}</label>{/if}
-      </div>
-      <div class="field-scroll"><table class:comparison={comparing}>
-        {#if comparing}<thead><tr><th scope="col">{zh?'字段名':'Field'}</th><th scope="col">{active.label}</th><th scope="col">{other.label}</th></tr></thead>{/if}
-        <tbody>{#each visible as row}<tr class:changed={row.changed}>
-          <th scope="row">{row.label}</th><td>{@render value(row.a)}</td>{#if comparing}<td>{@render value(row.b)}</td>{/if}
-        </tr>{/each}</tbody>
-      </table></div>
-      {#if !visible.length}<p class="empty">{comparing && differences?(zh?'绑定字段的值一致':'All bound field values match'):(zh?'没有可显示的字段':'No fields to display')}</p>{/if}
     </article>{:else}<p class="empty">{zh?'当前查询中没有对应档案':'No matching record in this query'}</p>{/if}
   </div>
 </section>
 
 <style>
-  .cabinet{display:grid;grid-template-columns:minmax(0,1fr);border:1px solid var(--cp-line);border-radius:8px;overflow:hidden;background:var(--cp-surface)}.cabinet.indexed{grid-template-columns:clamp(190px,21cqw,290px) minmax(0,1fr)}
-  nav{background:var(--cp-panel);color:var(--cp-fg);padding:18px 12px}.index-head{display:flex;align-items:center;justify-content:space-between;margin:0 3px 13px}.index-head h3{font-size:14px}.index-head span{font:12px var(--mono);color:var(--cp-muted)}
-  nav input[type=search]{width:100%;padding:7px 9px;background:var(--cp-surface);border-color:var(--cp-line-strong);color:var(--cp-fg)}nav input::placeholder{color:var(--cp-muted)}.index-list{margin-top:10px;max-height:52vh;overflow:auto}.index-list p{padding:8px;font-size:12px}
-  .file-tab{display:flex;align-items:center;gap:9px;width:100%;padding:9px 7px;border:0;border-bottom:1px solid var(--cp-line-strong);border-radius:2px;background:transparent;color:var(--cp-fg);text-align:left}.file-tab i{display:block;width:9px;height:12px;flex:none;border:1px solid currentColor;border-radius:1px}.file-tab span{font-size:13px;overflow-wrap:anywhere}.file-tab small{margin-left:auto;white-space:nowrap;font-size:10px;opacity:.8}.file-tab[aria-pressed=true]{background:var(--cp-selected);color:var(--cp-accent-ink)}.file-tab:hover:not([aria-pressed=true]){background:var(--cp-selected)}
-  article{min-width:0}.covers{display:grid;grid-template-columns:1fr}.covers.double{grid-template-columns:1fr 1fr}.cover{padding:clamp(15px,2.4cqw,36px);background:var(--cp-hover);border-top:4px solid var(--cp-series-1);min-width:0}.cover.second{background:var(--cp-emphasis);border-color:var(--cp-series-2);border-left:1px solid var(--cp-line)}
-  .cover h3{font:650 clamp(23px,3.2cqw,45px)/1.3 var(--serif);overflow-wrap:anywhere}.kind{display:flex;align-items:center;justify-content:space-between;gap:5px;min-height:28px;margin-bottom:5px;color:var(--cp-muted);font-size:12px}.kind select{max-width:80%;padding:3px 4px;background:var(--cp-hover)}
-  .cover p{margin-top:9px;color:var(--cp-muted);line-height:1.8;font-size:13px;white-space:pre-line;overflow-wrap:anywhere}.cover code{font:11px var(--mono);color:var(--cp-muted);overflow-wrap:anywhere}
-  .field-bar{padding:12px 18px;display:flex;align-items:center;justify-content:space-between;gap:6px;border-block:1px solid var(--cp-line)}.field-bar h4{font-size:14px}.field-bar span,.field-bar label{color:var(--cp-muted);font-size:11px}.field-bar input{accent-color:var(--cp-accent)}
-  .field-scroll{overflow:auto;padding:0 16px}table{width:100%;border-collapse:collapse;font-size:13px;table-layout:fixed}th,td{padding:11px 9px;text-align:left;border-bottom:1px solid var(--cp-line);overflow-wrap:anywhere}th{width:25%;color:var(--cp-muted);font-weight:550}td{white-space:pre-wrap}.comparison th:not(:first-child){width:38%}thead th{font-size:11px}.changed td{background:var(--cp-warning-soft)}.changed th:first-child{box-shadow:inset 3px 0 var(--cp-warning)}.unknown{color:var(--cp-muted);font-size:12px}.small{padding:0}.small .cabinet{border:0}.small .cover{padding:12px}.small .field-bar{padding:8px 12px}
-  @container(max-width:650px){.cabinet.indexed{grid-template-columns:1fr}nav{padding:10px}.index-head{display:none}.index-list{display:flex;gap:6px;max-height:none;overflow:auto;margin-top:6px}.file-tab{width:auto;flex:none;max-width:180px;gap:4px;padding:4px 7px}.file-tab small,.file-tab i{display:none}.cover{padding:12px}.covers.double{grid-template-columns:1fr 1fr}.kind{display:block}.kind select{max-width:100%}.field-scroll{padding:0 5px}th,td{padding:8px 5px}}
+  .work.files{display:flex;flex-direction:column;min-height:100%;padding:0;background:var(--cp-surface);color:var(--cp-fg);font-family:Inter,"Noto Sans CJK SC",system-ui,sans-serif}
+  .file-toolbar,.toolbar-name,.index-head,.field-bar,.kind,.file-tab,.file-search,.type-name{display:flex;align-items:center}
+  .file-toolbar{flex:none;justify-content:space-between;gap:12px;padding:13px clamp(15px,2.4cqw,34px);border-bottom:1px solid var(--cp-line)}
+  .toolbar-name{min-width:0;gap:12px}.toolbar-name h2{font-size:clamp(17px,1.65cqw,22px);font-weight:650;letter-spacing:-.025em;line-height:1.35}.toolbar-name p{margin-top:3px;color:var(--cp-muted);font-size:12px}
+  .file-mark,.file-search svg,.file-tab svg{width:17px;height:17px;flex:none;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+  .file-mark{width:31px;height:31px;padding:5px;border:1px solid var(--cp-line);border-radius:7px;color:var(--cp-accent-ink)}
+  .segmented{flex:none;flex-wrap:nowrap;background:var(--cp-bg);border-color:var(--cp-line)}.segmented button{font-size:12px;font-weight:550}.segmented button[aria-pressed=true]{background:var(--cp-surface);color:var(--cp-fg);box-shadow:0 1px 3px var(--cp-shadow)}
+  .cabinet{display:grid;grid-template-columns:minmax(0,1fr);flex:1;min-height:0}.cabinet.indexed{grid-template-columns:clamp(206px,19cqw,290px) minmax(0,1fr)}
+  nav{min-width:0;background:var(--cp-bg);border-inline-end:1px solid var(--cp-line);padding:20px 11px}.index-head{justify-content:space-between;padding:0 8px 12px}.index-head h3{font-size:13px;font-weight:620}.index-head span{color:var(--cp-muted);font:11px var(--mono)}
+  .file-search{gap:7px;background:var(--cp-surface);border:1px solid var(--cp-line);border-radius:6px;padding:0 9px;color:var(--cp-muted)}.file-search:focus-within{outline:2px solid var(--cp-accent-ink);outline-offset:1px}
+  .file-search input[type=search]{height:32px;min-width:0;width:100%;border:0;padding:0;background:transparent;outline:none;font-size:12px}
+  .index-list{margin-top:10px;max-height:calc(100dvh - 195px);overflow:auto}.file-tab{gap:9px;width:100%;min-height:36px;padding:6px 9px;border:1px solid transparent;border-radius:6px;background:transparent;color:var(--cp-fg);text-align:left;font-size:13px}
+  .file-tab svg{width:15px;height:15px;color:var(--cp-muted)}.file-tab span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.file-tab small{margin-left:auto;font-size:10px;color:var(--cp-muted)}.file-tab[aria-pressed=true]{background:var(--cp-selected);color:var(--cp-accent-ink);font-weight:650}.file-tab[aria-pressed=true] svg{color:inherit}.file-tab:hover:not([aria-pressed=true]){background:var(--cp-hover)}
+  article{min-width:0}.record-sheet{width:100%;max-width:1000px;margin:0 auto;padding:clamp(25px,4.6cqw,68px) clamp(20px,5.8cqw,82px) 36px}.paired .record-sheet{max-width:1280px}
+  .covers{display:grid;grid-template-columns:minmax(0,1fr)}.covers.double{grid-template-columns:1fr 1fr;gap:clamp(12px,2.2cqw,32px)}
+  .cover{min-width:0;color:var(--cp-fg)}.kind{gap:8px;min-height:20px;flex-wrap:wrap;margin-bottom:12px}.type-name{gap:6px;font-size:12px;font-weight:580;color:var(--cp-muted)}.type-name i{width:7px;height:7px;border:1.5px solid var(--cp-accent-ink);border-radius:2px;transform:rotate(45deg)}
+  .kind select{max-width:100%;padding:3px 6px;font-size:11px}.cover h3{font:660 clamp(27px,3.25cqw,44px)/1.22 Inter,"Noto Sans CJK SC",system-ui,sans-serif;letter-spacing:-.045em;overflow-wrap:anywhere}.covers.double h3{font-size:clamp(21px,2.5cqw,34px)}
+  .cover code,.fixed{font:12px/1.6 var(--mono);font-variant-numeric:tabular-nums}.cover code{color:var(--cp-muted)}.cover p{margin-top:10px;max-width:66ch;color:var(--cp-muted);font-size:14px;line-height:1.7;white-space:pre-line;overflow-wrap:anywhere}
+  .field-bar{justify-content:space-between;gap:9px;margin-top:clamp(24px,3.8cqw,50px);padding:0 0 10px;border-bottom:1px solid var(--cp-line-strong)}.field-bar h4{font-size:14px;font-weight:650}.field-bar h4 span,.field-bar b{margin-left:4px;color:var(--cp-muted);font:11px var(--mono)}.field-bar label{display:flex;gap:4px;align-items:center;color:var(--cp-muted);font-size:12px}.field-bar input{accent-color:var(--cp-accent)}
+  .properties>div{display:grid;grid-template-columns:minmax(110px,29%) minmax(0,1fr);gap:12px;align-items:baseline;padding:13px 2px;border-bottom:1px solid var(--cp-line-soft)}
+  .properties dt,th{font-size:12px;font-weight:550;color:var(--cp-muted)}.properties dd,td{font-size:14px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}.properties dt,.comparison th{overflow-wrap:anywhere}
+  .field-scroll{overflow:auto}.comparison{width:100%;border-spacing:0;table-layout:fixed;font-size:13px}.comparison th,.comparison td{text-align:start;vertical-align:top;padding:10px 9px;border-bottom:1px solid var(--cp-line-soft)}.comparison thead th{font-size:11px;background:var(--cp-bg)}.comparison th:first-child{width:26%}.comparison .changed th{color:var(--cp-fg);box-shadow:inset 2px 0 var(--cp-accent-ink)}.comparison .changed td{background:var(--cp-hover)}
+  .unknown{color:var(--cp-muted);font-size:12px}.values{display:flex;flex-wrap:wrap;gap:4px;list-style:none;margin:0;padding:0}.values li{max-width:100%;padding:1px 6px;border:1px solid var(--cp-line);border-radius:4px;font-size:12px}.structured>div{display:grid;grid-template-columns:minmax(50px,auto) 1fr;align-items:baseline;gap:10px}.structured dd,.structured dt{margin:0}
+  .files{--cepheus-reference-color:var(--cp-accent-ink)}
+  .small .record-sheet{padding:16px;max-width:none}.small .cover h3{font-size:23px}.small .field-bar{margin-top:16px}.small .properties>div{padding-block:7px}
+  @container(max-width:650px){.file-toolbar{padding:9px 12px;align-items:flex-start}.file-mark,.toolbar-name p{display:none}.segmented button{padding:4px 8px}.cabinet.indexed{grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr}.index-head{display:none}nav{padding:9px 12px;border-inline-end:0;border-bottom:1px solid var(--cp-line)}.index-list{display:flex;gap:4px;max-height:none;overflow-x:auto;margin-top:6px}.file-tab{width:auto;flex:none;max-width:180px;min-height:30px;padding:4px 8px}.file-tab small,.file-tab svg{display:none}.record-sheet{padding:24px 17px}.properties>div{grid-template-columns:minmax(82px,30%) minmax(0,1fr)}.covers.double{gap:10px}.field-bar{margin-top:23px}.comparison th,.comparison td{padding:7px 5px}.file-search input[type=search]{height:29px}}
 </style>

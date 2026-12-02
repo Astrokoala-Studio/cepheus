@@ -64,7 +64,7 @@ From the repository root, serve the return-and-refund model and open the first l
 cepheus serve --root examples/returns --viewmodel return-flow.cepv
 ```
 
-To explore the same return process from ten perspectives, open the refund project in Home and choose a view. The swimlanes show who can release a refund, the handoff diagram shows which systems exchange work, and the schedule shows when integration tasks overlap.
+Open the refund project in Home to explore the ten view templates or the searchable register of process steps. The swimlanes show who can release a refund, the handoff diagram shows which systems exchange work, and the schedule shows when integration tasks overlap.
 
 ```sh
 cepheus serve --root examples/退货退款

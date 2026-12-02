@@ -1,0 +1,11 @@
+ViewModel 环节清单
+  presentation: table
+  title: 退款环节清单
+  purpose: 按流程顺序核对责任方、验证状态和联调日期。
+  locale: zh-CN
+  rows:
+    type: 节点
+    sort: 顺序
+    fields: [角色, 验证状态, 联调开始, 联调结束, 说明]
+  options:
+    labels: [环节, 责任方, 验证状态, 开始日期, 结束日期, 操作说明]

@@ -1,4 +1,4 @@
-import{A as x,E as h,G as e,M as p,Q as s,S as u,T as y,W as m,f as i,o as b,p as $,q as a,x as n,z as f}from"./shared-MH7RMOH5.js";var B=`:host {
+var r=`:host {
   --mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,monospace;
   --serif:"Noto Serif CJK SC","Songti SC",Georgia,serif;
   font-family:Inter,"Noto Sans CJK SC","Microsoft YaHei",system-ui,sans-serif;color:var(--cp-fg);
@@ -35,4 +35,4 @@ import{A as x,E as h,G as e,M as p,Q as s,S as u,T as y,W as m,f as i,o as b,p a
 .work dt{color:var(--cp-muted)}.work dd{margin:0;overflow-wrap:anywhere}
 .work .facts a {color:var(--cp-accent-ink);font-size:12px;margin-right:12px}
 @container(max-width:620px){.work-heading{align-items:flex-start;gap:12px}.heading-copy{flex-basis:100%}.panel-bar{padding:10px 12px}.work-heading p{margin-top:5px}}
-`;var H=p("<p> </p>"),I=p('<div class="heading-tools"><!></div>'),J=p('<div class="work-heading"><div class="heading-copy"><h2> </h2> <!></div> <!></div>');function K(_,o){b(o,!0);let c=a(()=>o.view.props.options??{}),v=a(()=>o.view.props.scene),d=a(()=>(e(v)?.views?.length??1)===1?e(v)?.presentation??{}:{});var l=J(),g=n(l),k=n(g),z=f(k,!0),q=x(k,2);{var S=r=>{var t=H(),w=f(t,!0);h(()=>u(w,e(c).purpose||e(d).purpose)),s(r,t)};m(q,r=>{(e(c).purpose||e(d).purpose)&&r(S)})}i(g);var C=x(g,2);{var M=r=>{var t=I(),w=n(t);y(w,()=>o.children),i(t),s(r,t)};m(C,r=>{o.children&&r(M)})}i(l),h(()=>u(z,e(c).title||e(d).title||o.fallback)),s(_,l),$()}export{K as a,B as b};
+`;export{r as a};

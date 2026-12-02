@@ -60,14 +60,35 @@ export function createReferenceInspector({ project, context, accept = () => true
   host.dataset.phase = 'closed';
   host.style.cssText = 'position:fixed;z-index:2147483000;display:none';
   const shadow = host.attachShadow({mode:'open'}), style = document.createElement('style');
-  style.textContent = `:host{font:12px/1.6 system-ui,-apple-system,"Microsoft YaHei",sans-serif;color:var(--cp-fg)}*{box-sizing:border-box}.panel{display:flex;flex-direction:column;max-height:inherit;background:var(--cp-surface);border:1px solid var(--cp-line);border-radius:8px;box-shadow:0 6px 24px var(--cp-shadow);overflow:hidden}header{display:flex;align-items:center;gap:8px;padding:9px 12px;border-bottom:1px solid var(--cp-line)}strong{font-size:14px}small{color:var(--cp-muted)}header button{margin-left:auto;background:none;border:0;color:var(--cp-muted);font:18px system-ui;cursor:pointer}main{padding:10px 12px;overflow:auto;min-height:0}.message{margin:0;padding:4px 12px;font-size:11px;color:var(--cp-warning-ink)}.message:empty{display:none}p{margin:0 0 9px}dl{margin:0;display:grid;grid-template-columns:minmax(55px,auto) 1fr;gap:5px 12px}dt{color:var(--cp-muted)}dd{margin:0;overflow-wrap:anywhere}a,.cepheus-reference{color:var(--cp-accent-ink)}a{margin-right:10px}.cepheus-reference{font:inherit;border:0;padding:0;background:none;text-decoration:underline;text-decoration-style:dotted;text-underline-offset:3px;cursor:pointer}button:focus-visible,a:focus-visible{outline:2px solid var(--cp-accent);outline-offset:2px}[hidden]{display:none!important}`;
-  style.textContent += `.panel{opacity:0;transform:translateY(4px);transition:opacity ${enterDuration}ms ease,transform ${enterDuration}ms cubic-bezier(.2,.7,.2,1)}:host([data-phase="open"]) .panel{opacity:1;transform:translateY(0)}:host([data-phase="closing"]) .panel{transition-duration:${exitDuration}ms}header button{width:24px;height:24px;display:grid;place-items:center;padding:0;border-radius:4px;transition:background-color 120ms,color 120ms}header button:hover{background:var(--cp-hover);color:var(--cp-accent-ink)}@media(prefers-reduced-motion:reduce){.panel,header button{transition:none}.panel{transform:none}}`;
+  style.textContent = `
+    :host{font:13px/1.55 Inter,"Noto Sans CJK SC",system-ui,sans-serif;color:var(--cp-fg);--cepheus-reference-color:var(--cp-accent-ink)}
+    *{box-sizing:border-box}[hidden]{display:none!important}
+    .panel{display:flex;flex-direction:column;max-height:inherit;overflow:hidden;border:1px solid var(--cp-line-strong);border-radius:11px;background:var(--cp-surface);box-shadow:0 9px 30px var(--cp-shadow);opacity:0;transform:translateY(4px);transition:opacity ${enterDuration}ms ease,transform ${enterDuration}ms ease}
+    :host([data-phase="open"]) .panel{opacity:1;transform:none}:host([data-phase="closing"]) .panel{transition-duration:${exitDuration}ms}
+    header{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--cp-line);background:var(--cp-surface)}
+    .record-mark{display:grid;place-items:center;flex:none;width:31px;height:33px;color:var(--cp-accent-ink);background:var(--cp-hover);border:1px solid var(--cp-line);border-radius:6px}
+    .record-mark svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linejoin:round;stroke-linecap:round}
+    .identity{display:grid;flex:1;min-width:0;gap:1px}strong{overflow-wrap:anywhere;font-size:16px;font-weight:650;line-height:1.3;letter-spacing:-.025em}
+    small,dt{color:var(--cp-muted)}.identity small,.pinned{font-size:10px;font-weight:550}.identity small:empty{display:none}
+    header button{display:grid;place-items:center;flex:none;width:25px;height:25px;padding:0;border:0;border-radius:4px;background:none;color:var(--cp-muted);font:18px/1 system-ui;cursor:pointer}
+    header button:hover{background:var(--cp-hover);color:var(--cp-accent-ink)}main{overflow:auto;min-height:0;padding:0 14px}
+    main p{margin:0;padding:10px 0;color:var(--cp-fg);font-size:13px;line-height:1.65;overflow-wrap:anywhere}
+    dl{margin:0;padding:2px 0 6px}dl>div{display:grid;grid-template-columns:minmax(58px,32%) minmax(0,1fr);gap:10px;align-items:baseline;padding:7px 0;border-bottom:1px solid var(--cp-line-soft)}dl>div:last-child{border-bottom:0}
+    dt{font-size:11px}dd{margin:0;font-size:12.5px;white-space:pre-wrap}dd,dt{overflow-wrap:anywhere}.fixed{font:12px/1.6 "IBM Plex Mono",ui-monospace,monospace;font-variant-numeric:tabular-nums}
+    a,.cepheus-reference{color:var(--cp-accent-ink)}.sources{display:flex;gap:10px;flex-wrap:wrap;padding:7px 0 11px;font-size:12px}
+    .message{margin:0;padding:4px 14px;color:var(--cp-warning-ink);font-size:11px}.message:empty{display:none}
+    button:focus-visible,a:focus-visible{outline:2px solid var(--cp-accent-ink);outline-offset:2px}
+    @media(prefers-reduced-motion:reduce){.panel{transition:none;transform:none}}`;
   const panel = document.createElement('section'); panel.className = 'panel'; panel.setAttribute('role','tooltip');
   const header = document.createElement('header'), title = document.createElement('strong'), category = document.createElement('small');
   const pinState = document.createElement('small'); pinState.hidden = true;
   const dismiss = document.createElement('button'); dismiss.type = 'button'; dismiss.textContent = '×'; dismiss.hidden = true;
   const body = document.createElement('main'), message = document.createElement('p'); message.className = 'message'; message.setAttribute('role','status');
-  header.append(title, category, pinState, dismiss); panel.append(header, body, message); shadow.append(style, panel);
+  const mark = document.createElement('span'); mark.className = 'record-mark'; mark.setAttribute('aria-hidden','true');
+  mark.innerHTML = '<svg viewBox="0 0 20 20"><path d="M5 2.5h6.5l3.5 3.7v11.3H5zM11 3v4h4M8 11h4"/></svg>';
+  const identity = document.createElement('div'); identity.className = 'identity';
+  identity.append(category, title); pinState.className = 'pinned';
+  header.append(mark, identity, pinState, dismiss); panel.append(header, body, message); shadow.append(style, panel);
   const zh = () => String(locale).startsWith('zh');
   const ref = (event) => accept(event) ? event.composedPath().find((node) => node?.dataset?.cepheusRef) : null;
   const inside = (node) => node && (node === host || host.contains(node) || shadow.contains(node) || node === active?.anchor || active?.anchor?.contains(node));
@@ -84,7 +105,7 @@ export function createReferenceInspector({ project, context, accept = () => true
   }
   function position() {
     if (!active) return;
-    const width = Math.max(100, Math.min(340, innerWidth - 16));
+    const width = Math.max(100, Math.min(368, innerWidth - 16));
     host.style.width = `${width}px`; host.style.maxHeight = `${Math.max(60, innerHeight - 16)}px`;
     const rect = !pinned && active.anchor?.isConnected ? active.anchor.getBoundingClientRect() : active.rect;
     const height = panel.offsetHeight;

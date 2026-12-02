@@ -42,8 +42,8 @@
 </div>
 
 <style>
-  .matrix-panel{background:var(--cp-surface);border:1px solid var(--cp-line);border-radius:8px;overflow:hidden}
-  .matrix-scroll{overflow:auto;max-height:65vh}table{border-collapse:separate;border-spacing:0;min-width:100%;font-size:12px}
+  .matrix-panel{display:flex;flex-direction:column;flex:1 1 auto;min-height:0;background:var(--cp-surface)}
+  .matrix-scroll{flex:1 1 auto;min-height:0;overflow:auto}table{border-collapse:separate;border-spacing:0;min-width:100%;font-size:12px}
   th,td{border-right:1px solid var(--cp-line);border-bottom:1px solid var(--cp-line);padding:6px 8px;text-align:center}
   thead th{position:sticky;top:0;z-index:2;background:var(--cp-hover);min-width:73px;max-width:140px;overflow-wrap:anywhere;color:var(--cp-muted)}
   tr th:first-child{position:sticky;left:0;text-align:left;z-index:1;background:var(--cp-surface);min-width:120px}thead tr th:first-child{z-index:3}

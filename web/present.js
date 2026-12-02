@@ -35,9 +35,9 @@ await connect({
     header.querySelector('small').textContent = preset?.[zh ? 'zh' : 'en'] ?? '';
     const mode = view?.module?.replace('builtin:', '');
     const options = view?.options ?? {};
-    const hasHeading = ['gantt','infographic','graph','star-map'].includes(mode)
+    const hasHeading = ['gantt','infographic','graph','star-map','table'].includes(mode)
       || (mode === 'flow' && options.flowMode === 'swimlanes')
-      || (mode === 'card' && !options.compact)
+      || (mode === 'card' && (!options.compact || (scene.datasets[view.data.records]?.rows?.length ?? 0) > 1))
       || (mode === 'kanban' && options.showHeader !== false)
       || (mode === 'timeline' && options.timelineMode === 'agenda' && options.orientation !== 'horizontal');
     header.classList.toggle('has-view-heading', hasHeading);

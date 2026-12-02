@@ -18,7 +18,7 @@ const cases = [
   ['联调排期', '.bar', 'borderLeftColor'],
   ['联调验证看板', '.lane', 'backgroundColor', '::before'],
   ['联调里程碑', '.date-block strong', 'color'],
-  ['环节档案', '.cover', 'borderTopColor'],
+  ['环节档案', '.cover h3', 'color'],
   ['角色工作量分布', '.arc', 'stroke'],
   ['售后协作全景', 'canvas', 'pixel'],
 ];

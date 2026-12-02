@@ -3,7 +3,7 @@
   let { view, zh, nodes, go } = $props();
   let internal=$state(false), selected=$state(null);
   let available=$state(680);
-  const width=$derived(Math.max(300,Math.min(680,available)));
+  const width=$derived(Math.max(240,available));
   const margin=$derived(Math.min(155,width*.25));
   const field=$derived(view.props.options?.groupField);
   const group=id=>nodes.get(id)?.group || (zh?'未分组':'Ungrouped');
@@ -93,9 +93,9 @@
 </div>
 
 <style>
-  .handoff{background:var(--cp-surface);border:1px solid var(--cp-line);border-radius:8px;overflow:hidden}.panel-bar{background:var(--cp-bg);color:var(--cp-fg);border-color:var(--cp-line)}.panel-bar label{font-size:12px;cursor:pointer}.panel-bar input{accent-color:var(--cp-accent)}
-  .map-grid{display:grid;grid-template-columns:minmax(0,1fr) clamp(210px,23cqw,320px)}.stream{padding:15px 12px;min-width:0}.endpoints{display:flex;justify-content:space-between;padding:0 14px 8px;color:var(--cp-muted);font-size:12px;font-weight:600}
-  .stream-scroll{overflow:auto;max-height:62vh}.stream svg{display:block;width:100%;min-width:0}
+  .handoff{display:flex;flex:1 0 auto;flex-direction:column;min-height:100%;background:var(--cp-surface)}.panel-bar{background:var(--cp-bg);color:var(--cp-fg);border-color:var(--cp-line)}.panel-bar label{font-size:12px;cursor:pointer}.panel-bar input{accent-color:var(--cp-accent)}
+  .map-grid{flex:1;display:grid;grid-template-columns:minmax(0,1fr) clamp(210px,23cqw,320px)}.stream{display:flex;flex-direction:column;padding:15px 12px;min-width:0}.endpoints{display:flex;justify-content:space-between;padding:0 14px 8px;color:var(--cp-muted);font-size:12px;font-weight:600}
+  .stream-scroll{display:grid;align-items:center;flex:1;overflow:auto}.stream svg{display:block;width:100%;min-width:0}
   .ribbon{opacity:.40;cursor:pointer;stroke:var(--cp-surface);stroke-width:.7;transition:opacity .15s}.ribbon:hover,.ribbon:focus-visible,.ribbon.chosen{opacity:.90}.ribbon:focus-visible{outline:none;stroke:var(--cp-accent);stroke-width:2}
   .endpoint{display:flex;justify-content:center;align-items:flex-start;flex-direction:column;gap:1px;height:100%;font-size:13px;line-height:1.2}.endpoint.left{align-items:flex-end}.endpoint strong{max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.endpoint span{color:var(--cp-muted);font:11px var(--mono)}
   aside{background:var(--cp-panel);padding:clamp(14px,2cqw,26px);color:var(--cp-fg);min-width:0}aside>small,.edge-row small{display:block;color:var(--cp-muted);font-size:11px}aside>select{margin-top:8px;width:100%;background:var(--cp-surface);color:var(--cp-fg);border-color:var(--cp-line-strong)}

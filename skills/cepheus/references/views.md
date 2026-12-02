@@ -231,7 +231,9 @@ loop inside each view.
 
 Select both endpoints of each connection you want to show. The relationship views use explicit edges or mapped references. Group membership determines grouping. Each renderer inherits the reader’s theme from the host. [Template scenarios and examples](presentations.md#reusable-view-templates)
 
-The table reads as an index rather than a dumped result set. Column labels stay
+The dependency trace fills its host. The focus record opens a details panel with downstream distances. Narrow hosts stack neighbors vertically. Give an embed a definite height to set its canvas size. The standalone view also offers full screen.
+
+The table keeps the identity column visible during horizontal scrolling when `$id` is its first column. In a standalone object table, selecting the ID opens its record card. Column widths follow the supplied widths or a sample of the projected values. Column labels stay
 frozen while the body scrolls, only rows near the viewport exist in the DOM, and
 the next page is requested as the reader approaches the end (`pageSize`, with
 `$search` and a re-sorted query on demand). Sorting and search run through the

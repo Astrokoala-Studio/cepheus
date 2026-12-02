@@ -10,10 +10,14 @@ const keyOf = (column) => (column?.meta
   ? `$${column.meta}`
   : (column?.property ?? []).join('.'));
 
-function labelOf(column, labels, index) {
+function labelOf(column, labels, index, zh) {
   const supplied = Array.isArray(labels) ? labels[index] : null;
   if (typeof supplied === 'string' && supplied) return supplied;
-  return column?.meta ? column.meta : (column?.property ?? []).join(' / ');
+  if (!column?.meta) return (column?.property ?? []).join(' / ');
+  const names = zh
+    ? {id:'标识', type:'类型', source:'起点', target:'终点', members:'成员'}
+    : {id:'ID', type:'Type', source:'Source', target:'Target', members:'Members'};
+  return names[column.meta] ?? column.meta;
 }
 
 function plainText(value) {
@@ -27,61 +31,76 @@ function plainText(value) {
 }
 
 const STYLE = `
-:where(.ct-root){--ct-row:54px;--ct-mono:ui-monospace,"Cascadia Mono","JetBrains Mono","SFMono-Regular",Consolas,monospace;--ct-ui:system-ui,-apple-system,"Segoe UI","Microsoft YaHei UI",sans-serif;color-scheme:inherit}
-:where(.ct-root){display:flex;flex-direction:column;height:100%;min-height:0;color:var(--cp-fg);font-family:var(--ct-ui)}
-:where(.ct-root.dense){--ct-row:38px}
-:where(.ct-bar){display:flex;align-items:center;gap:12px;padding:9px 14px;min-height:46px;flex:0 0 auto}
-:where(.ct-search){position:relative;display:flex;align-items:center;flex:1 1 260px;max-width:320px;min-width:160px}
-:where(.ct-search svg){position:absolute;left:9px;width:13px;height:13px;pointer-events:none;opacity:.55;color:var(--cp-muted)}
-:where(.ct-input){width:100%;height:30px;padding:0 26px 0 28px;border:1px solid var(--cp-line-strong);border-radius:7px;background:var(--cp-surface);color:inherit;font:12.5px/1.3 var(--ct-ui);outline:none;transition:border-color .12s ease,box-shadow .12s ease}
-:where(.ct-input)::placeholder{color:var(--cp-muted)}
-:where(.ct-input):focus{border-color:var(--cp-accent-ink);box-shadow:0 0 0 3px var(--cp-selected)}
-:where(.ct-input)::-webkit-search-cancel-button{display:none}
-:where(.ct-clear){position:absolute;right:6px;width:18px;height:18px;display:grid;place-items:center;border:0;border-radius:50%;background:var(--cp-panel);color:var(--cp-muted);font:12px/1 var(--ct-ui);cursor:pointer;padding:0}
-:where(.ct-clear):hover{color:var(--cp-fg);background:var(--cp-selected)}
-:where(.ct-clear[hidden]){display:none!important}
-:where(.ct-subline){margin:0;padding:0 14px 8px;font:11.5px/1.55 var(--ct-ui);color:var(--cp-muted);flex:0 0 auto;overflow:hidden;text-overflow:ellipsis}
-:where(.ct-subline[hidden]){display:none!important}
-:where(.ct-meta){margin-left:auto;display:flex;align-items:baseline;gap:6px;font:11px/1 var(--ct-mono);color:var(--cp-muted);white-space:nowrap}
-:where(.ct-meta strong){font-size:13px;font-weight:600;color:var(--cp-fg)}
-:where(.ct-viewport){flex:1 1 auto;min-height:0;padding:0 12px;overflow:auto;overscroll-behavior:contain;scrollbar-gutter:stable;outline:none;border-top:1px solid var(--cp-line)}
-:where(.ct-viewport):focus-visible{box-shadow:inset 0 0 0 2px var(--cp-selected)}
-:where(.ct-table){width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed;text-align:left}
-:where(.ct-table caption){caption-side:bottom;text-align:left;padding:8px 14px 10px;font:10.5px/1.5 var(--ct-ui);letter-spacing:.02em;color:var(--cp-muted)}
-:where(.ct-table thead th){position:sticky;top:0;z-index:2;padding:0;background:var(--cp-panel);box-shadow:inset 0 -1px 0 var(--cp-line-strong);vertical-align:middle}
-:where(.ct-head){display:flex;align-items:center;gap:6px;width:100%;height:34px;padding:0 14px;border:0;background:none;color:var(--cp-muted);font:600 10.5px/1 var(--ct-ui);letter-spacing:.12em;text-transform:uppercase;text-align:left;cursor:default;overflow:hidden;white-space:nowrap}
-:where(.ct-head.sortable){cursor:pointer}
-:where(.ct-head.sortable):hover{color:var(--cp-accent-ink);background:var(--cp-selected)}
-:where(.ct-head):focus-visible{outline:2px solid var(--cp-accent-ink);outline-offset:-3px}
-:where(.ct-head span){overflow:hidden;text-overflow:ellipsis}
-:where(.ct-arrow){flex:0 0 auto;width:10px;text-align:center;color:var(--cp-muted);font:10px/1 var(--ct-mono);opacity:.4}
-:where(.ct-head[aria-sort]) .ct-arrow{opacity:1;color:var(--cp-accent-ink)}
-:where(.ct-row){height:var(--ct-row)}
-:where(.ct-row td){padding:6px 14px;vertical-align:middle;border-bottom:1px solid var(--cp-line);overflow:hidden;transition:background-color .12s ease}
-:where(.ct-row[data-parity="1"] td){background:var(--cp-bg)}
-:where(.ct-row:hover td){background:var(--cp-hover)}
-:where(.ct-row:hover td:first-child){box-shadow:inset 2px 0 0 var(--cp-accent-ink)}
-:where(.ct-cell){margin:0;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;max-height:calc(var(--ct-row) - 10px);font:12.5px/1.45 var(--ct-ui);color:var(--cp-fg);overflow-wrap:anywhere}
-:where(.ct-cell.empty){color:var(--cp-muted)}
-:where(.ct-cell.token){display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.55;max-height:none}
-:where(.ct-id){display:inline-block;max-width:100%;padding:0;border:0;background:none;color:var(--cp-accent-ink);font:12px/1.4 var(--ct-mono);letter-spacing:-.01em;text-align:left;text-decoration:underline dotted;text-underline-offset:3px;cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:top}
-:where(.ct-id):hover{text-decoration-style:solid}
-:where(.ct-id):focus-visible{outline:2px solid var(--cp-accent-ink);outline-offset:1px;border-radius:3px}
-:where(.ct-cell .cepheus-reference){color:var(--cp-accent-ink);font:inherit;text-decoration:underline dotted;text-underline-offset:3px}
-:where(.ct-pad td){padding:0;border:0;background:none}
-:where(.ct-note){margin:0;padding:0 14px 9px;font:11px/1.6 var(--ct-ui);color:var(--cp-muted);flex:0 0 auto}
-:where(.ct-note[data-error="true"]){color:var(--cp-danger-ink)}
-:where(.ct-note[hidden]){display:none!important}
-:where(.ct-more td){height:var(--ct-row);padding:0 14px;border-bottom:1px solid var(--cp-line);font:10.5px/1 var(--ct-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--cp-muted)}
-:where(.ct-more td)::after{content:"";display:inline-block;width:5px;height:5px;margin-left:8px;border-radius:50%;background:var(--cp-accent-ink);animation:ct-pulse 1.1s ease-in-out infinite}
- .ct-root .ct-bar{padding:14px clamp(10px,2.5%,30px);background:var(--cp-bg);border-bottom:2px solid var(--cp-fg);flex-wrap:wrap}
-.ct-root .ct-viewport{padding:0 clamp(10px,2.5%,30px)}.ct-root .ct-head{letter-spacing:.05em;color:var(--cp-fg);font-size:11px}
-.ct-root .ct-meta strong{font-size:22px}.ct-root .ct-density{border:1px solid var(--cp-line-strong);border-radius:4px;padding:5px 8px;background:var(--cp-panel);color:var(--cp-fg);cursor:pointer}.ct-root .ct-density[aria-pressed=true]{background:var(--cp-fg);color:var(--cp-panel)}
-.ct-root .ct-cell{font-size:13px}.ct-root .ct-id{font-weight:600}
-@keyframes ct-pulse{0%,100%{opacity:.25;transform:scale(.8)}50%{opacity:1;transform:scale(1)}}
-:where(.ct-empty-row td){height:calc(var(--ct-row) * 2);padding:0 14px;border-bottom:1px solid var(--cp-line);font:12px/1.5 var(--ct-ui);color:var(--cp-muted)}
-@media(prefers-reduced-motion:reduce){:where(.ct-more td)::after{animation:none;opacity:.6}}
+:where(.ct-root){--ct-row:46px;--ct-ui:Inter,"Noto Sans CJK SC",system-ui,sans-serif;--ct-mono:"IBM Plex Mono",ui-monospace,monospace;--cepheus-reference-color:var(--cp-accent-ink);display:flex;flex-direction:column;height:100%;min-height:0;min-width:0;container-type:inline-size;color-scheme:inherit;background:var(--cp-surface);color:var(--cp-fg);font:13px/1.5 var(--ct-ui)}
+:where(.ct-root.dense){--ct-row:34px}
+.ct-root *,.ct-root *::before,.ct-root *::after{box-sizing:border-box}
+.ct-root [hidden]{display:none!important}
+.ct-heading,.ct-bar,.ct-search,.ct-meta,.ct-density,.ct-heading-icon{display:flex;align-items:center}
+.ct-heading{gap:12px;padding:18px clamp(14px,2.5%,36px) 13px;background:var(--cp-surface)}
+.ct-heading-icon{justify-content:center;flex:none;width:33px;height:33px;border:1px solid var(--cp-line);border-radius:7px;color:var(--cp-accent-ink)}
+.ct-root svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.55;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.ct-heading h2{margin:0;font:650 clamp(19px,2cqw,27px)/1.22 var(--ct-ui);letter-spacing:-.035em;color:var(--cp-fg)}
+.ct-heading p,.ct-subline{margin:4px 0 0;color:var(--cp-muted);font:12px/1.6 var(--ct-ui)}
+.ct-subline{padding:0 clamp(12px,2.5%,36px) 8px}
+.ct-bar{flex:none;flex-wrap:wrap;gap:8px 12px;padding:9px clamp(12px,2.5%,36px);background:var(--cp-surface);border-bottom:1px solid var(--cp-line)}
+.ct-search{position:relative;flex:0 1 275px;min-width:130px;max-width:100%;color:var(--cp-muted)}
+.ct-search svg{position:absolute;left:10px;pointer-events:none;width:14px;height:14px}
+.ct-input{width:100%;height:32px;padding:0 30px 0 32px;border:1px solid var(--cp-line);border-radius:6px;color:var(--cp-fg);background:var(--cp-bg);font:12px var(--ct-ui)}
+.ct-input::placeholder{color:var(--cp-muted)}.ct-input::-webkit-search-cancel-button{display:none}
+.ct-root button{cursor:pointer}.ct-root :is(button,input,[tabindex]):focus-visible{outline:2px solid var(--cp-accent-ink);outline-offset:1px}
+.ct-root .ct-viewport:focus-visible,.ct-root .ct-head:focus-visible{outline-offset:-2px}
+.ct-clear{position:absolute;right:5px;width:23px;height:23px;padding:0;border:0;border-radius:4px;background:transparent;color:var(--cp-muted);font:16px/1 var(--ct-ui)}
+.ct-clear:hover,.ct-density:hover{background:var(--cp-hover)}
+.ct-meta{gap:4px;margin-left:auto;white-space:nowrap;color:var(--cp-muted);font-size:12px;font-variant-numeric:tabular-nums}
+.ct-meta strong{color:var(--cp-fg);font-weight:630}
+.ct-density{justify-content:center;gap:6px;min-height:30px;padding:4px 9px;border:1px solid var(--cp-line);border-radius:6px;background:var(--cp-surface);color:var(--cp-fg);font:12px var(--ct-ui)}
+.ct-density[aria-pressed=true]{background:var(--cp-selected);color:var(--cp-accent-ink);border-color:var(--cp-accent-ink)}
+.ct-viewport{flex:1 1 auto;min-height:0;min-width:0;overflow:auto;overscroll-behavior:contain;isolation:isolate}
+.ct-table{width:100%;min-width:var(--ct-min-grid,0px);border-spacing:0;border-collapse:separate;table-layout:fixed;text-align:start}
+.ct-table caption{caption-side:bottom;text-align:start;padding:7px 16px;color:var(--cp-muted);font-size:11px}
+.ct-table thead th{position:sticky;top:0;z-index:2;padding:0;vertical-align:middle;border-bottom:1px solid var(--cp-line-strong);background:var(--cp-panel)}
+.ct-head{display:flex;align-items:center;gap:7px;width:100%;height:35px;padding:0 12px;border:0;background:transparent;text-align:start;color:var(--cp-muted);font:580 12px var(--ct-ui);white-space:nowrap;overflow:hidden}
+.ct-head:disabled{opacity:1;cursor:default}.ct-head.sortable:hover{background:var(--cp-hover);color:var(--cp-fg)}
+.ct-head span{overflow:hidden;text-overflow:ellipsis}.ct-head .ct-field-icon{width:13px;height:13px;opacity:.85}.ct-arrow{margin-left:auto;font:13px var(--ct-mono);color:var(--cp-muted);opacity:0}
+th:is([aria-sort=ascending],[aria-sort=descending]) .ct-arrow,.ct-head:hover .ct-arrow,.ct-head:focus-visible .ct-arrow{opacity:1}th:is([aria-sort=ascending],[aria-sort=descending]) .ct-head{color:var(--cp-accent-ink)}
+.ct-row{height:var(--ct-row)}.ct-row td{padding:0 12px;vertical-align:middle;border-bottom:1px solid var(--cp-line-soft);overflow:hidden;background:var(--cp-surface)}
+.ct-row:hover td{background:var(--cp-hover)}.ct-row[data-selected=true] td{background:var(--cp-selected)}
+.ct-table th[data-primary],.ct-table td[data-primary]{position:sticky;left:0;box-shadow:inset -1px 0 var(--cp-line)}.ct-table th[data-primary]{z-index:3}.ct-table td[data-primary]{z-index:1}
+.ct-cell{margin:0;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;max-height:calc(var(--ct-row) - 6px);overflow:hidden;font:13px/1.45 var(--ct-ui);overflow-wrap:anywhere}
+.ct-cell:is(.token,.fixed),.ct-root.dense .ct-cell{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.ct-cell.fixed{font:12px/1.5 var(--ct-mono);font-variant-numeric:tabular-nums}.ct-cell.empty{color:var(--cp-muted)}
+.ct-row td[data-format=number]{text-align:end}.ct-head[data-format=number]{justify-content:flex-end}.ct-head[data-format=number] .ct-arrow{margin-left:0}
+.ct-id{display:inline-flex;align-items:center;gap:7px;max-width:100%;padding:2px 0;border:0;border-radius:3px;background:transparent;color:var(--cp-fg);font:580 13px/1.5 var(--ct-ui);text-align:start}
+.ct-id span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ct-id:hover,.ct-row[data-selected=true] .ct-id{color:var(--cp-accent-ink)}.ct-id svg{width:14px;height:14px;color:var(--cp-muted)}
+.ct-cell .cepheus-reference{color:var(--cp-accent-ink)}
+.ct-pad td{padding:0;border:0}.ct-note,.ct-more td,.ct-empty-row td{margin:0;padding:8px 16px;font:12px/1.6 var(--ct-ui);color:var(--cp-muted)}.ct-note[data-error=true]{color:var(--cp-danger-ink)}
+.ct-empty-row td{height:calc(var(--ct-row)*2);text-align:center}.ct-more td{height:var(--ct-row)}
+@container(max-width:540px){.ct-heading{padding:12px;gap:8px}.ct-heading-icon{width:28px;height:28px}.ct-heading h2{font-size:18px}.ct-bar{padding:7px 10px;gap:6px}.ct-search{flex:1 1 120px}.ct-density{width:32px;padding:5px}.ct-density span{display:none}.ct-heading p{font-size:11px}.ct-head,.ct-row td{padding-inline:9px}}
 `;
+
+const icons = {
+  table: '<rect x="2" y="3" width="16" height="14" rx="2"/><path d="M2 8h16M8 8v9"/>',
+  record: '<path d="M5 2.5h6.5l3.5 3.7v11.3H5zM11 3v4h4M8 11h4"/>',
+  search: '<circle cx="8.5" cy="8.5" r="5.8"/><path d="m13 13 4 4"/>',
+  density: '<path d="M3 5h14M3 10h14M3 15h14"/>',
+  date: '<rect x="2.5" y="4.5" width="15" height="13" rx="2"/><path d="M6.5 2.5v4m7-4v4m-11 3h15"/>',
+  number: '<path d="m8 3-2 14m8-14-2 14M4 8h13M3 12h13"/>',
+  reference: '<path d="m8 12 4-4m-4-1L6 9a3 3 0 0 0 4 4l2-2m0-4 2-2a3 3 0 0 1 4 4l-2 2"/>',
+};
+function icon(name) {
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('viewBox', '0 0 20 20');
+  svg.setAttribute('aria-hidden', 'true');
+  svg.innerHTML = icons[name];
+  return svg;
+}
+
+function valueFormat(value) {
+  if (typeof value === 'number') return 'number';
+  if (typeof value === 'string' && /^\d{4}-\d\d-\d\d$/.test(value)) return 'date';
+  if (value && typeof value.$ref === 'string') return 'reference';
+  return 'text';
+}
 
 export function mount(element, initial) {
   let props = initial;
@@ -97,7 +116,7 @@ export function mount(element, initial) {
   if (options.density === 'compact') root.classList.add('dense');
   const bar = document.createElement('div'); bar.className = 'ct-bar';
   const searchBox = document.createElement('label'); searchBox.className = 'ct-search';
-  searchBox.innerHTML = '<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10.4 10.4 L14 14" stroke="currentColor" stroke-width="1.6"/></svg>';
+  searchBox.append(icon('search'));
   const input = document.createElement('input');
   input.type = 'search'; input.className = 'ct-input'; input.spellcheck = false;
   input.placeholder = options.searchPlaceholder ?? words.search;
@@ -109,7 +128,11 @@ export function mount(element, initial) {
   const meta = document.createElement('div'); meta.className = 'ct-meta';
   const density = document.createElement('button');
   density.type = 'button'; density.className = 'ct-density';
-  density.textContent = zh ? '紧凑行距' : 'Compact rows';
+  const densityText = document.createElement('span');
+  densityText.textContent = zh ? '紧凑行距' : 'Compact rows';
+  density.title = densityText.textContent;
+  density.setAttribute('aria-label', densityText.textContent);
+  density.append(icon('density'), densityText);
   density.setAttribute('aria-pressed', String(root.classList.contains('dense')));
   density.addEventListener('click', () => {
     const dense = root.classList.toggle('dense');
@@ -132,7 +155,28 @@ export function mount(element, initial) {
   const captionText = typeof options.caption === 'string' ? options.caption.trim() : '';
   subline.textContent = captionText;
   subline.hidden = !captionText;
-  root.append(bar, subline, viewport, note);
+  const heading = document.createElement('header');
+  heading.className = 'ct-heading';
+  const standalone = location.pathname === '/present.html' && window.self === window.top;
+  const single = initial.scene?.views?.length === 1 ? initial.scene.presentation : null;
+  const title = options.title || single?.title;
+  heading.hidden = !title || options.showTitle === false || !(standalone || options.showTitle);
+  if (!heading.hidden) {
+    const mark = document.createElement('span'); mark.className = 'ct-heading-icon';
+    mark.append(icon('table'));
+    const copy = document.createElement('div'), titleElement = document.createElement('h2');
+    titleElement.textContent = title;
+    copy.append(titleElement);
+    const description = options.purpose || single?.purpose;
+    if (description) {
+      const subtitle = document.createElement('p');
+      subtitle.textContent = description;
+      copy.append(subtitle);
+      if (description === captionText) subline.hidden = true;
+    }
+    heading.append(mark, copy);
+  }
+  root.append(heading, bar, subline, viewport, note);
   const style = document.createElement('style'); style.textContent = STYLE;
   root.prepend(style);
   element.replaceChildren(root);
@@ -143,13 +187,13 @@ export function mount(element, initial) {
   };
   let pool = [];
   const rendered = new Map();
-  let controller = null, searchTimer = 0, rowHeight = 54, headerHeight = 34, generation = 0, lastFirst = -1;
+  let controller = null, searchTimer = 0, rowHeight = 46, headerHeight = 35, generation = 0, lastFirst = -1;
   let resize = null;
 
   const computed = getComputedStyle(root);
   function measure() {
-    rowHeight = parseFloat(computed.getPropertyValue('--ct-row')) || 54;
-    headerHeight = head.offsetHeight || 34;
+    rowHeight = parseFloat(computed.getPropertyValue('--ct-row')) || 46;
+    headerHeight = head.offsetHeight || 35;
   }
 
   function request(body) {
@@ -160,7 +204,11 @@ export function mount(element, initial) {
       body: JSON.stringify(body), signal: controller?.signal,
     }).then(async (response) => {
       const payload = await response.json();
-      if (!response.ok || !payload.ok) throw new Error(payload.error?.message ?? 'Query failed.');
+      if (!response.ok || !payload.ok) {
+        const error = new Error(payload.error?.message ?? 'Query failed.');
+        error.code = payload.error?.code;
+        throw error;
+      }
       return payload.result;
     });
   }
@@ -169,12 +217,12 @@ export function mount(element, initial) {
     if (!state.queryable) return null;
     // Untouched order reuses the evaluated query verbatim: a cursor is bound to
     // the exact query that produced it, so even an equivalent rewrite breaks it.
-    const query = servedOrder() ? { ...state.origin.query } : { ...state.origin.query };
+    const query = { ...state.origin.query };
     delete query.aggregate;
     if (!servedOrder()) {
       if (state.sort) {
         query.sort = { [state.sort.key]: state.sort.dir };
-        if (state.sort.key !== '$id') query.sort.$id = 1;
+        if (state.sort.key !== '$id' && query.from !== 'relations') query.sort.$id = 1;
       }
       if (state.search) {
         query.where = query.where
@@ -214,12 +262,8 @@ export function mount(element, initial) {
     const strong = document.createElement('strong');
     strong.textContent = String(state.rows.length);
     const rest = document.createElement('span');
-    if (!state.queryable) {
-      rest.textContent = words.rows;
-      meta.append(strong, rest);
-      return;
-    }
-    rest.textContent = state.total == null ? words.rows : `/ ${state.total} ${words.rows}`;
+    const total = state.total;
+    rest.textContent = total == null || total === state.rows.length ? words.rows : `/ ${total} ${words.rows}`;
     meta.append(strong, rest);
   }
 
@@ -227,26 +271,30 @@ export function mount(element, initial) {
   // narrow, prose columns get room. Only a small sample is measured, so a
   // 100k-row model costs the same as a 50-row page.
   function widths() {
-    if (Array.isArray(options.columnWidths) && options.columnWidths.length) {
-      return options.columnWidths.map((width) =>
-        width == null ? null : (typeof width === 'number' ? `${width}px` : String(width)));
-    }
     const sample = state.rows.slice(0, 24);
-    const weights = state.columns.map((_, index) => {
-      const lengths = sample
-        .map((row) => plainText(row?.[index]).length)
-        .filter((length) => length > 0)
-        .sort((a, b) => a - b);
-      const middle = lengths.length ? lengths[Math.floor(lengths.length / 2)] : 10;
-      return Math.max(7, Math.min(46, middle));
+    // A full-width CJK character takes roughly twice the space of a Latin letter.
+    const textWidth = value => Array.from(value).reduce((n, char) => n + (char.codePointAt(0) > 255 ? 13 : 7), 0);
+    const minimums = state.columns.map((column, index) => {
+      const lengths = sample.map(row => textWidth(plainText(row[index]))).sort((a,b) => a-b);
+      const median = lengths[Math.floor(lengths.length / 2)] ?? 0;
+      const heading = textWidth(labelOf(column, state.labels, index, zh)) + 60;
+      return Math.max(column.meta === 'id' ? 144 : 102, Math.min(360, median + 36), heading);
     });
-    const sum = weights.reduce((total, weight) => total + weight, 0) || 1;
-    const raw = weights.map((weight) => (weight / sum) * 100);
-    const first = Math.max(22, Math.min(34, raw[0]));
-    const restSum = raw.slice(1).reduce((total, value) => total + value, 0) || 1;
-    const rest = raw.slice(1).map((value) => Math.max(13, (value / restSum) * (100 - first)));
-    const scale = (100 - first) / (rest.reduce((total, value) => total + value, 0) || 1);
-    return [`${first}%`, ...rest.map((value) => `${value * scale}%`)];
+    const supplied = Array.isArray(options.columnWidths) ? options.columnWidths : [];
+    const fixedWidth = value => typeof value === 'number' ? value : (/^\d+(?:\.\d+)?px$/.test(value) ? parseFloat(value) : null);
+    const minimum = minimums.reduce((sum,w,i) => sum + (fixedWidth(supplied[i]) ?? w), 0);
+    table.style.setProperty('--ct-min-grid', minimum + 'px');
+    if (supplied.length) return state.columns.map((_, i) =>
+      typeof supplied[i] === 'number' ? supplied[i] + 'px' : supplied[i] ?? null);
+    return minimums.map(w => (100 * w / minimum) + '%');
+  }
+
+  function columnFormat(column, index) {
+    if (column.meta === 'id') return 'record';
+    const sample = state.rows.slice(0, 24).map(row => row[index]).filter(value => value != null && !isMissing(value));
+    if (!sample.length) return 'text';
+    const format = valueFormat(sample[0]);
+    return sample.every(value => valueFormat(value) === format) ? format : 'text';
   }
 
   function renderHead() {
@@ -264,7 +312,15 @@ export function mount(element, initial) {
       button.className = sortable ? 'ct-head sortable' : 'ct-head';
       button.disabled = !sortable;
       const text = document.createElement('span');
-      text.textContent = labelOf(column, state.labels, index);
+      text.textContent = labelOf(column, state.labels, index, zh);
+      const format = columnFormat(column, index);
+      if (index === 0 && column.meta === 'id') th.dataset.primary = '';
+      button.dataset.format = format;
+      if (icons[format]) {
+        const mark = icon(format);
+        mark.classList.add('ct-field-icon');
+        button.append(mark);
+      }
       const arrow = document.createElement('i');
       arrow.className = 'ct-arrow'; arrow.setAttribute('aria-hidden', 'true');
       arrow.textContent = '↕';
@@ -300,10 +356,16 @@ export function mount(element, initial) {
 
   function fillRow(tr, index) {
     const row = state.rows[index];
-    tr.dataset.parity = index % 2 ? '1' : '0';
+    const id = row?.[state.idColumn];
+    if (typeof id === 'string') tr.dataset.record = id; else delete tr.dataset.record;
+    tr.dataset.selected = String(typeof id === 'string' && props.context.selection?.id === id);
     tr.ctCells.forEach(({ td, cell }, columnIndex) => {
       const value = row?.[columnIndex];
-      cell.classList.remove('empty');
+      cell.className = 'ct-cell';
+      const format = valueFormat(value);
+      td.dataset.format = format;
+      td.toggleAttribute('data-primary', columnIndex === 0 && state.columns[columnIndex].meta === 'id');
+      cell.classList.toggle('fixed', format === 'number' || format === 'date');
       cell.replaceChildren();
       td.removeAttribute('title');
       if (isMissing(value) || value == null || (Array.isArray(value) && value.length === 0)) {
@@ -313,8 +375,13 @@ export function mount(element, initial) {
       }
       if (state.columns[columnIndex]?.meta === 'id' && typeof value === 'string') {
         const button = document.createElement('button');
-        button.type = 'button'; button.className = 'ct-id'; button.textContent = value;
-        button.addEventListener('click', () => props.context.select({ id: value }));
+        button.type = 'button'; button.className = 'ct-id';
+        const name = document.createElement('span'); name.textContent = value;
+        button.append(icon('record'), name);
+        button.addEventListener('click', () => {
+          props.context.select({ id: value });
+          if (standalone && state.dataset?.query?.from === 'objects') props.context.inspect?.(value, button);
+        });
         cell.append(button);
       } else {
         renderValue(cell, value);
@@ -393,11 +460,22 @@ export function mount(element, initial) {
     note.dataset.error = String(error);
   }
 
-  async function load(reset) {
+  async function load(reset, reusePage = true) {
+    if (!state.queryable) {
+      controller?.abort();
+      generation++;
+      state.rows = state.dataset?.rows ?? [];
+      state.cursor = null; state.loading = false; state.total = null;
+      pool = []; rendered.clear(); setNote('');
+      renderHead(); renderMeta(); renderWindow();
+      return;
+    }
+    if (!reset && state.loading) return;
     const ticket = ++generation;
     controller?.abort();
     controller = new AbortController();
     setNote('');
+    state.loading = true;
     try {
       if (reset) {
         state.rows = [];
@@ -405,20 +483,18 @@ export function mount(element, initial) {
         state.total = null;
         pool = [];
         rendered.clear();
-        state.loading = true;
+        viewport.scrollTop = 0;
         renderWindow();
       }
       let page = null;
-      if (reset && state.origin && servedOrder()) {
+      if (reset && reusePage && state.origin && servedOrder()) {
         // The scene already ran this exact query: reuse its page and its cursor.
         state.rows = state.origin.rows ?? [];
         state.cursor = state.origin.nextCursor ?? null;
-        state.loading = false;
         renderWindow();
       } else {
         page = await request(queryBody(reset ? null : state.cursor));
         if (ticket !== generation) return;
-        state.loading = false;
         state.rows = reset ? (page.rows ?? []) : state.rows.concat(page.rows ?? []);
         // Only a cursor issued for this body may continue it.
         state.cursor = page.nextCursor ?? null;
@@ -428,6 +504,7 @@ export function mount(element, initial) {
         if (ticket !== generation) return;
         if (count && typeof count.count === 'number') state.total = count.count;
       }
+      state.loading = false;
       renderMeta();
       if (reset) renderHead();
       renderWindow();
@@ -440,9 +517,8 @@ export function mount(element, initial) {
       if (ticket !== generation) return;
       state.loading = false;
       // A cursor dies with the model revision; restart from its first page.
-      if (/REVISION_CHANGED|expired/i.test(error.message)) {
-        state.origin = null;
-        return load(true);
+      if (!reset && /REVISION_CHANGED|expired/i.test((error.code ?? '') + ' ' + error.message)) {
+        return load(true, false);
       }
       setNote(error.message, true);
       renderWindow();
@@ -476,6 +552,7 @@ export function mount(element, initial) {
   function adopt(dataset) {
     state.dataset = dataset ?? null;
     state.columns = dataset?.columns ?? [];
+    state.idColumn = state.columns.findIndex(column => column.meta === 'id');
     state.labels = Array.isArray(options.labels) ? options.labels : [];
     state.queryable = Boolean(dataset?.query?.from);
     state.origin = state.queryable ? dataset : null;
@@ -522,6 +599,12 @@ export function mount(element, initial) {
     resize?.disconnect();
   }
 
+  const syncSelection = () => {
+    for (const tr of rendered.values()) {
+      tr.dataset.selected = String(tr.dataset.record != null && tr.dataset.record === props.context.selection?.id);
+    }
+  };
+  let unsubscribe = props.context.subscribe?.(syncSelection);
   adopt(props.data?.rows);
   searchBox.hidden = !state.queryable;
   measure();
@@ -532,7 +615,11 @@ export function mount(element, initial) {
 
   return {
     update(next) {
-      props = next;
+      if (next.context !== props.context) {
+        unsubscribe?.();
+        unsubscribe = next.context.subscribe?.(syncSelection);
+      }
+      props = next; syncSelection();
       const dataset = next.data?.rows;
       if (!dataset || dataset === state.dataset) return;
       adopt(dataset);
@@ -541,7 +628,8 @@ export function mount(element, initial) {
       load(true);
     },
     dispose() {
-      unbind();
+      generation++;
+      unsubscribe?.(); unbind();
       element.replaceChildren();
       rendered.clear();
       pool = [];
