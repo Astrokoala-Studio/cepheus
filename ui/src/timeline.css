@@ -1,9 +1,9 @@
 @import "tailwindcss" source(none);
 @source "../node_modules/flowbite-svelte/dist/timeline";
 @theme {
-  --color-primary-200: #d8ede1;
-  --color-primary-600: #267b69;
-  --color-primary-700: #206554;
-  --color-primary-900: #143c32;
-  --color-buffer: #ffffff;
+  --color-primary-200: var(--cp-selected);
+  --color-primary-600: var(--cp-accent);
+  --color-primary-700: var(--cp-accent-ink);
+  --color-primary-900: var(--cp-fg);
+  --color-buffer: var(--cp-surface);
 }

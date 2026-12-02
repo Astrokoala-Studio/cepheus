@@ -1,0 +1,14 @@
+ViewModel 接口覆盖矩阵
+  presentation: graph
+  title: 接口覆盖矩阵
+  purpose: 逐对检查哪些环节直接相连，并核对每条连接的条件。
+  locale: zh-CN
+  compact: false
+  nodes:
+    type: 节点
+    sort: 顺序
+  summary: 说明
+  group: 角色
+  options:
+    graphMode: matrix
+    relations: [下一步, 签收, 拒收, 通过, 不通过]

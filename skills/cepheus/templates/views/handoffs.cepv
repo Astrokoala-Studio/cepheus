@@ -1,0 +1,15 @@
+ViewModel handoffs
+  presentation: graph
+  title: Team handoffs
+  purpose: Trace the record-level transitions between teams.
+  locale: en
+  compact: false
+  nodes:
+    type: WorkItem
+    sort: rank
+  label: title
+  summary: note
+  group: owner
+  options:
+    graphMode: handoffs
+    relations: [next, approved, rework]

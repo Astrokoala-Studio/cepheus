@@ -1,5 +1,6 @@
 // Presentations compose models, an inline view model and views. The runtime
 // evaluates the spec's data section; this SDK pulls its scene and binds views.
+import { userTheme } from './theme.js';
 import { registerReferenceSurface } from './references.js';
 export const isMissing = (value) => value !== null && typeof value === 'object' && value.$missing === true;
 export function display(value) {
@@ -49,6 +50,7 @@ export function viewModelUrl(path, options = {}) {
 
 // Hosts create a context once; every view inherits the platform's reference UI.
 export function createViewContext({project = '.', root = document} = {}) {
+  userTheme();
   const listeners = new Set(); let disposed = false;
   const context = {
     selection:null,

@@ -1,0 +1,10 @@
+ViewModel 文件格式
+  presentation: card
+  title: 四种项目文件的分工
+  purpose: 对照格式的处理模块、职责边界和代码位置。
+  locale: zh-CN
+  records:
+    type: 文件格式
+  label: 名称
+  summary: 简介
+  details: [处理, 边界, 代码]

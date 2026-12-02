@@ -1,0 +1,17 @@
+ViewModel 退款放行条件
+  presentation: flow
+  title: 退款放行条件
+  purpose: 检查签收、质检与付款的先后关系，以及两条异常出口。
+  locale: zh-CN
+  nodes:
+    type: 节点
+    sort: 顺序
+  summary: 说明
+  group: 角色
+  details: [验证状态]
+  compact: false
+  options:
+    flowMode: swimlanes
+    focusId: 质检
+    exceptionRelations: [拒收, 不通过]
+    relations: [下一步, 签收, 拒收, 通过, 不通过]

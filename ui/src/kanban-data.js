@@ -4,7 +4,6 @@
 import { isMissing } from '../../web/client.js';
 import { mergedRecords, refs, identity, valueText } from './data.js';
 
-const COLUMN_PALETTE = ['#2f7d63', '#4c78a8', '#9a6fb0', '#c98a3a', '#b35c5c', '#5b8fa8', '#83934a', '#8a6d4a'];
 const IDENTIFIER_START = (code) =>
   (code >= 0x41 && code <= 0x5a) || (code >= 0x61 && code <= 0x7a) || code === 0x5f || code === 0x24 || code >= 0x80;
 const IDENTIFIER_PART = (code) => IDENTIFIER_START(code) || (code >= 0x30 && code <= 0x39) || code === 0x2d;
@@ -578,7 +577,6 @@ export function kanbanData(data, options = {}) {
     if (columnById.has(column.id)) return columnById.get(column.id);
     column.rank = rank++;
     column.items = [];
-    if (column.color == null) column.color = COLUMN_PALETTE[column.rank % COLUMN_PALETTE.length];
     columns.push(column);
     columnById.set(column.id, column);
     return column;
@@ -614,8 +612,7 @@ export function kanbanData(data, options = {}) {
     if (typeof spec.order === 'number' && Number.isFinite(spec.order)) column.orderValue = spec.order;
     if (spec.default === true) column.default = true;
   }
-  for (const [index, column] of columns.entries()) {
-    if (column.color == null) column.color = COLUMN_PALETTE[index % COLUMN_PALETTE.length];
+  for (const column of columns) {
     if (column.orderValue == null) column.orderValue = column.rank;
   }
   columns.sort(compareColumns);
@@ -746,7 +743,7 @@ export function kanbanData(data, options = {}) {
   if (unmapped.length && options.showUnmapped !== false) {
     const unmappedColumn = addColumn({
       id: '__unmapped', label: options.unmappedLabel ?? (zh ? '未归类' : 'Unmapped'), description: '',
-      color: '#8b96a0', wipLimit: null,
+      color: null, wipLimit: null,
       orderValue: columns.length, values: [], when: null, default: false, inferred: true, unmapped: true,
     });
     for (const card of unmapped) { card.column = unmappedColumn.id; unmappedColumn.items.push(card); }
@@ -769,5 +766,3 @@ export function kanbanData(data, options = {}) {
     omitted, invalid, partial, ruleErrors,
   };
 }
-
-export { COLUMN_PALETTE };

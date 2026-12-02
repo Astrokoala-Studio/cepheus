@@ -62,4 +62,12 @@ cargo install --locked --path .
 cepheus serve --root examples/returns --viewmodel return-flow.cepv
 ```
 
+要从十个角度看同一套退货业务，可以在 Home 选择视图。职责泳道展示谁决定放行退款，交接图展示哪些系统传递工作，甘特图展示哪些联调任务的日期重叠。
+
+```sh
+cepheus serve --root examples/退货退款
+```
+
+每个模板都能单独复制，绑定到自己项目里的字段。[按使用场景选择模板](skills/cepheus/templates/views/README.md) · [退货退款的十个视图](examples/退货退款/)
+
 [退货示例](examples/returns/) · [流程图预览](docs/returns-inspection.png) · [CLI、MCP 与 HTTP 手册](docs/runtime.md) · [MIT 许可证](LICENSE) · [第三方组件声明](web/views/compiled/THIRD-PARTY-NOTICES.txt)

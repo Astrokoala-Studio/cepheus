@@ -443,7 +443,10 @@ fn compile_spec(declaration: &Value) -> ModelResult<Value> {
                     }
                 }
             }
-            if !["rows", "records"].contains(&role) || selector.contains_key("fields") {
+            if !["rows", "records"].contains(&role)
+                || role == "records" && input["presentation"] == "card"
+                || selector.contains_key("fields")
+            {
                 query.insert("select".into(), json!(fields));
             }
         }
@@ -503,7 +506,7 @@ fn inferred_fields(role: &str, from: &str, preset: &str, options: &Value) -> Vec
             add(opt("edgeLinkField"));
             add_details(&options["edgeDetailFields"], &mut add);
         }
-    } else if !["groups", "rows", "records"].contains(&role) {
+    } else if !["groups", "rows"].contains(&role) {
         if from == "objects" {
             add("$type");
         }
@@ -559,11 +562,17 @@ fn inferred_fields(role: &str, from: &str, preset: &str, options: &Value) -> Vec
             add_details(&options["badgeFields"], &mut add);
         }
         if role == "items" {
+            if preset == "infographic" {
+                add(default("groupField", "$type"));
+                add(opt("breakdownField"));
+            }
             add(default("dateField", "start"));
             add(default("endField", "end"));
             add(opt("orderField"));
         }
-        if role == "items" || preset == "flow" && role == "nodes" {
+        if matches!(role, "items" | "records")
+            || role == "nodes" && matches!(preset, "flow" | "graph" | "star-map")
+        {
             add(opt("linkField"));
             add_details(&options["detailFields"], &mut add);
         }

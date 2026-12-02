@@ -18,6 +18,8 @@ renderer and carries presentation settings and saved layout. `validate
 | --- | --- | --- |
 | Explicit steps or dependencies | `flow` | `nodes`, optional `edges` |
 | Ordered events or steps | `timeline` | `items` |
+| Compare scheduled intervals | `gantt` | `items` |
+| Compare group sizes and inspect records | `infographic` | `items` |
 | Track work by state | `kanban` | `items`, optional `statuses` |
 | Compare properties | `table` | `rows` |
 | Inspect a record | `card` | `records` |
@@ -391,3 +393,25 @@ Examples: `examples/presentation-patterns/flow.cepv`, `timeline.cepv`,
 `examples/三国演义/赤壁之战.cepv`, `曹操平定河北.cepv`.
 For a new renderer or coordinated composition, use [advanced HTML](html-presentations.md)
 and the [view contract](views.md); keep that infrastructure reusable.
+
+## Schedule and distribution
+
+Use `presentation: gantt` with `items`, `date` and optionally `end` (inclusive ISO calendar dates, YYYY-MM-DD). An absent end makes a one-day task. Unknown, invalid and reversed ranges stay in the list for inspection. Bind `group` to an owner and `options.relations` to reference fields for the selected task.
+
+Use `presentation: infographic` with `items` and `group`. Each record contributes once to its group's count and share of the loaded query. Without a grouping field the view uses object type. Select a group to see its records, then select a record to inspect its bound `summary` and `details`.
+
+## Reusable view templates
+
+The [template pack](../templates/views/README.md) ships with the portable skill. Each file is a complete ViewModel with an example query and field bindings. Opening the pack against its release model exercises the same built-ins used for the refund workflow.
+
+| Presentation | Binding or option | Interaction |
+| --- | --- | --- |
+| flow | `group`, `options.flowMode: swimlanes`, `options.relations` | Inspect responsibility lanes, labeled branches and receiving steps. `exceptionRelations` contains authored edge labels that get dashed routes. Switch to Canvas for free positioning. |
+| graph | `options.graphMode: handoffs` and `group` | Inspect directed transitions between groups, optionally include internal transitions, and open either endpoint. Ribbon widths count visible, distinct source–target pairs. |
+| graph | `options.graphMode: matrix` | Inspect a cell in the source-by-target matrix. The trace mode follows direct neighbors and reports shortest downstream distances within the loaded graph. |
+| gantt | `date`, `end`, `group`, `options.relations` | Fit the full date range, page daily or weekly, toggle dependency lines, or follow a predecessor or successor. Model relations run from the source item to the target. |
+| timeline | `options.timelineMode: agenda`, `date` | The calendar selects dates with events. Non-calendar labels remain selectable. The journal retains query order. |
+| kanban | `status`, `assignee`, optional `options.boardMode: owners` | Switch between ordinary status columns and owner swimlanes. Both share the same cards, filters and column definitions. |
+| card | `details`, optional `options.cardMode: compare` | Compare two records, including nested values and references, and filter to changed fields. |
+| infographic | `group`, optional `options.breakdownField` | Inspect group shares or select a cross-tab cell to read its records. |
+| star-map | `options.clusterField`, `options.relations` | Select a cluster in the index to highlight its members or open a member's connections. |

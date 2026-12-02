@@ -1,0 +1,14 @@
+ViewModel matrix
+  presentation: graph
+  title: Dependency matrix
+  purpose: Check direct links between pairs of work items.
+  locale: en
+  compact: false
+  nodes:
+    type: WorkItem
+    sort: rank
+  label: title
+  summary: note
+  options:
+    graphMode: matrix
+    relations: [next, approved, rework]

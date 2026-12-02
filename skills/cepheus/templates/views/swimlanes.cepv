@@ -1,0 +1,17 @@
+ViewModel swimlanes
+  presentation: flow
+  title: Release process
+  purpose: Review the decision gates and handoffs before publishing.
+  locale: en
+  compact: false
+  nodes:
+    type: WorkItem
+    sort: rank
+  label: title
+  summary: note
+  group: owner
+  details: [stage]
+  options:
+    flowMode: swimlanes
+    relations: [next, approved, rework]
+    exceptionRelations: [rework]

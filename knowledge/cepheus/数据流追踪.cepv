@@ -1,0 +1,13 @@
+ViewModel 数据流追踪
+  presentation: graph
+  title: 一份场景从哪里来
+  purpose: 从场景组装追溯输入，沿输出查看下一阶段。
+  locale: zh-CN
+  nodes:
+    type: 数据节点
+    sort: 顺序
+  label: 名称
+  summary: 简介
+  options:
+    focusId: 场景组装
+    relations: [流向]

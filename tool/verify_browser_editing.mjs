@@ -9,7 +9,7 @@ const repo=path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const {chromium}=createRequire(path.join(repo,'target/browser-check/package.json'))('playwright');
 const root=await mkdtemp(path.join(tmpdir(),'cepheus-browser-edit-'));
 const facts=path.join(root,'facts.cep'), extra=path.join(root,'extra.cep');
-await writeFile(facts,'\ufeff# Keep this comment\r\nItem A\r\n  name: Alpha\r\n  score: 1\r\n  active: true\r\n  friend: @B\r\n  tags: [old, @B]\r\n  settings:\r\n    theme: dark\r\n    flags: [one, @B]\r\n  关系\r\n    @B\r\n      weight: 2\r\n\r\nItem B\r\n  name: Beta\r\n  tags: [false, 0]\r\n\r\n关系 Team\r\n  [@A, @B]\r\n\r\nItem A\r\n  secondary: Another declaration\r\n');
+await writeFile(facts,'\ufeff# Keep this comment\r\nItem A\r\n  name: Alpha\r\n  score: 1\r\n  active: true\r\n  friend: @B\r\n  tags: [old, @B, true, 1]\r\n  settings:\r\n    theme: dark\r\n    flags: [one, @B]\r\n  关系\r\n    @B\r\n      weight: 2\r\n\r\nItem B\r\n  name: Beta\r\n  tags: [false, 0]\r\n\r\n关系 Team\r\n  [@A, @B]\r\n\r\nItem A\r\n  secondary: Another declaration\r\n');
 await writeFile(extra,'Item A\n  note: Another definition\n');
 const server=spawn(process.env.CEPHEUS_BIN??path.join(repo,'target','release',process.platform==='win32'?'cepheus.exe':'cepheus'),['serve','--root',root,'--port','0'],{windowsHide:true,env:{...process.env,CEPHEUS_WEB_DIR:path.join(repo,'web')}});
 let browser;
@@ -53,7 +53,7 @@ try {
  assert.equal(await value().inputValue(),'@Missing','Failed edits retain the draft');
  await value().fill('@A');await save();assert.deepEqual((await record()).props.friend,{$ref:'A'});
  await edit('tags');await value().fill('other: map');await editor.getByRole('button',{name:'保存',exact:true}).click();await editor.getByRole('alert').waitFor();
- assert.deepEqual((await record()).props.tags,['old',{$ref:'B'}],'A list edit cannot become a mapping');
+ assert.deepEqual((await record()).props.tags,['old',{$ref:'B'},true,1],'A list edit cannot become a mapping');
  await value().fill('[changed, @B, false, 0]');await save();
  assert.deepEqual((await record()).props.tags,['changed',{$ref:'B'},false,0]);
  const beforeMap=await readFile(facts,'utf8');await edit('settings');const mapText=await value().inputValue();

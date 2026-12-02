@@ -25,6 +25,12 @@ flow → explicit steps/transitions
 
 timeline → ordered account
 
+gantt → calendar schedule (items, date, end)
+
+infographic → grouped record counts with drill-down (items, group)
+
+kanban → work grouped by status
+
 table → comparisons
 
 graph/star-map → relationships
@@ -34,6 +40,8 @@ map → locations
 card → one record
 
 default: one focused view.
+
+Copy a working [view template](templates/views/README.md) for a swimlane, handoff map, dependency trace or matrix, schedule, board, calendar journal, comparison sheet, distribution report or cluster atlas. Bind it to the actual project fields.
 
 Step 4 — write one `*.cepv`
 

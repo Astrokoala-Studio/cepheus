@@ -1,0 +1,23 @@
+ViewModel board
+  presentation: kanban
+  title: Release board
+  purpose: Track work by status or compare queues across owners.
+  locale: en
+  compact: false
+  items:
+    type: WorkItem
+    sort: rank
+  label: title
+  summary: note
+  status: stage
+  assignee: owner
+  due: ends
+  details: [starts]
+  options:
+    columns:
+      Planned:
+        order: 1
+      Reviewing:
+        order: 2
+      Verified:
+        order: 3

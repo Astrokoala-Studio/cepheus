@@ -1,0 +1,15 @@
+ViewModel composition
+  presentation: infographic
+  title: Work by team
+  purpose: Compare each team’s share and drill into the delivery stages.
+  locale: en
+  compact: false
+  items:
+    type: WorkItem
+    sort: rank
+  label: title
+  summary: note
+  group: owner
+  details: [stage, starts, ends]
+  options:
+    breakdownField: stage

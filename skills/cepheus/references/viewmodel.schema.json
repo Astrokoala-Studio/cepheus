@@ -19,7 +19,10 @@
     "presentation": {
       "enum": [
         "flow",
+        "kanban",
         "timeline",
+        "gantt",
+        "infographic",
         "table",
         "card",
         "graph",

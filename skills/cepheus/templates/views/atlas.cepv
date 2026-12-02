@@ -1,0 +1,15 @@
+ViewModel atlas
+  presentation: star-map
+  title: Release atlas
+  purpose: Explore clusters and the connections around each work item.
+  locale: en
+  compact: false
+  nodes:
+    type: WorkItem
+    sort: rank
+  label: title
+  summary: note
+  details: [stage, ends]
+  options:
+    clusterField: owner
+    relations: [next, approved, rework]

@@ -31,6 +31,8 @@ const PRESETS: &[(&str, &str)] = &[
     ("flow", "nodes"),
     ("kanban", "items"),
     ("timeline", "items"),
+    ("gantt", "items"),
+    ("infographic", "items"),
     ("table", "rows"),
     ("graph", "nodes"),
     ("star-map", "nodes"),
@@ -154,7 +156,13 @@ fn from_view_model(input: &Value, path: &str) -> ModelResult<Value> {
         return Err(invalid("Expected format cepheus.viewmodel, version 1."));
     }
     let preset = input["presentation"].as_str().unwrap_or_default();
-    let required = alias_for(preset).ok_or_else(|| invalid("Unknown presentation. Choose flow, timeline, kanban, graph, star-map, table, card or map."))?;
+    let required = alias_for(preset).ok_or_else(|| {
+        let names = PRESETS.iter().map(|(name, _)| *name).collect::<Vec<_>>();
+        invalid(format!(
+            "Unknown presentation. Choose {}.",
+            names.join(", ")
+        ))
+    })?;
     let data = object(&input["data"], "data")?;
     let options = input
         .get("options")
@@ -173,7 +181,7 @@ fn from_view_model(input: &Value, path: &str) -> ModelResult<Value> {
     }
     let default_aliases = json!([required]);
     let configured_aliases = match preset {
-        "timeline" | "kanban" => options.get("itemAliases"),
+        _ if required == "items" => options.get("itemAliases"),
         "flow" | "star-map" => options.get("nodeAliases"),
         _ => None,
     };

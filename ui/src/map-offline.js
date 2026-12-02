@@ -11,7 +11,7 @@ for (const geometry of basemap.land.geometries) {
   }
 }
 const svgNS = 'http://www.w3.org/2000/svg';
-const css = `:host{display:block;min-width:0;font:12px/1.5 system-ui,-apple-system,"Microsoft YaHei",sans-serif;color:#365448}*{box-sizing:border-box}figure{margin:0}svg{display:block;width:100%;height:auto;background:#e6efee;border-radius:6px;overflow:hidden}.land{fill:#f3f2e9;stroke:#bacac3;stroke-width:.7}.river{fill:none;stroke:#a0c2cb;stroke-width:1.2}.grid{fill:none;stroke:#a5beb3;stroke-width:.5;opacity:.18}.pin{fill:#68847a;stroke:#fff;stroke-width:2}.active .pin{fill:#b65c36}.halo{fill:#b65c3615;stroke:#b65c3655}g[role=button]{cursor:pointer;outline:none}g[role=button]:focus-visible .pin{stroke:#b88524;stroke-width:4}.label{font-size:12px;fill:#50665d;paint-order:stroke;stroke:#f5f4eb;stroke-width:4;stroke-linejoin:round}.active .label{fill:#8b4327;font-weight:650}.scale{fill:#61786e;font-size:10px}.scale-line{stroke:#61786e;fill:none}.north{fill:#61786e;font-size:10px}figcaption{display:flex;flex-wrap:wrap;gap:2px 12px;padding:5px 0 0;font-size:10px;color:#7b8d83}a{color:inherit;text-decoration:none}a:hover{text-decoration:underline}.note{margin:5px 0;font-size:11px;color:#72847a;overflow-wrap:anywhere}.empty{margin:8px 0;color:#7b8d83;font-size:11px}.caption{margin:6px 0;font-size:11px}.keys{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}.keys button{font:inherit;border:0;border-bottom:1px dotted #90a79a;color:#496e5b;background:none;padding:0;cursor:pointer}.keys button[aria-pressed=true]{color:#a85532}.keys button:focus-visible,a:focus-visible{outline:2px solid #b88524;outline-offset:2px}`;
+const css = `.place-index{padding:16px clamp(14px,3%,36px);background:var(--cp-bg)}.place-index h3{margin:0 0 12px;color:var(--cp-fg);font:650 18px system-ui}.place-index .keys{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:0 18px}.place-index .keys button{display:flex;flex-direction:column;text-align:left;border:0;border-top:1px solid var(--cp-line);padding:8px 0;color:var(--cp-fg);font-weight:600}.place-index .keys small{font:10px monospace;color:var(--cp-muted)}.place-index .keys button[aria-pressed=true]{color:var(--cp-accent-ink)}:host{display:block;min-width:0;font:12px/1.5 system-ui,-apple-system,"Microsoft YaHei",sans-serif;color:var(--cp-fg)}*{box-sizing:border-box}figure{margin:0}svg{display:block;width:100%;height:auto;background:var(--cp-panel);border-radius:6px;overflow:hidden}.land{fill:var(--cp-surface);stroke:var(--cp-line-strong);stroke-width:.7}.river{fill:none;stroke:var(--cp-series-1);stroke-width:1.2}.grid{fill:none;stroke:var(--cp-muted);stroke-width:.5;opacity:.18}.pin{fill:var(--cp-accent);stroke:var(--cp-surface);stroke-width:2}.active .pin{fill:var(--cp-series-4)}.halo{fill:var(--cp-accent-soft);stroke:var(--cp-accent)}g[role=button]{cursor:pointer;outline:none}g[role=button]:focus-visible .pin{stroke:var(--cp-muted);stroke-width:4}.label{font-size:12px;fill:var(--cp-fg);paint-order:stroke;stroke:var(--cp-surface);stroke-width:4;stroke-linejoin:round}.active .label{fill:var(--cp-accent-ink);font-weight:650}.scale{fill:var(--cp-muted);font-size:10px}.scale-line{stroke:var(--cp-muted);fill:none}.north{fill:var(--cp-muted);font-size:10px}figcaption{display:flex;flex-wrap:wrap;gap:2px 12px;padding:5px 0 0;font-size:10px;color:var(--cp-muted)}a{color:inherit;text-decoration:none}a:hover{text-decoration:underline}.note{margin:5px 0;font-size:11px;color:var(--cp-muted);overflow-wrap:anywhere}.empty{margin:8px 0;color:var(--cp-muted);font-size:11px}.caption{margin:6px 0;font-size:11px}.keys{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}.keys button{font:inherit;border:0;border-bottom:1px dotted var(--cp-line-strong);color:var(--cp-muted);background:none;padding:0;cursor:pointer}.keys button[aria-pressed=true]{color:var(--cp-accent-ink)}.keys button:focus-visible,a:focus-visible{outline:2px solid var(--cp-accent);outline-offset:2px}`;
 function node(name, attributes = {}, text) {
   const element = document.createElementNS(svgNS, name);
   for (const [key, value] of Object.entries(attributes)) element.setAttribute(key, value);
@@ -104,12 +104,18 @@ export function mount(element, initial, hooks = {}) {
     attribution.append(credit); figure.append(svg, attribution); container.append(figure);
     if (!options.info) {
       const keys = document.createElement('div'); keys.className = 'keys';
+      const index = document.createElement('section'); index.className = 'place-index';
+      const heading = document.createElement('h3');
+      heading.textContent = (zh() ? '地点索引' : 'Place index') + ' · ' + visible.length;
+      index.append(heading);
       for (const item of visible) {
         const button = document.createElement('button'); button.type = 'button'; button.textContent = item.label;
+        const coordinates = document.createElement('small');
+        coordinates.textContent = `${item.latitude.toFixed(2)}°, ${item.longitude.toFixed(2)}°`; button.append(coordinates);
         button.dataset.cepheusRef = item.id; button.setAttribute('aria-pressed', String(item.id === focusId));
         button.addEventListener('click', () => queueMicrotask(() => { if (!disposed) props.context.select({ id: item.id }); })); keys.append(button);
       }
-      container.append(keys);
+      index.append(keys); container.append(index);
     }
     if (focus) {
       const note = document.createElement('p'); note.className = 'note';

@@ -1,0 +1,15 @@
+ViewModel 联调排期
+  presentation: gantt
+  title: 联调排期
+  purpose: 查看各环节的计划周期和重叠日期。
+  locale: zh-CN
+  compact: false
+  items:
+    type: 节点
+    sort: 顺序
+  summary: 说明
+  date: 联调开始
+  end: 联调结束
+  group: 角色
+  options:
+    relations: [下一步, 签收, 拒收, 通过, 不通过]

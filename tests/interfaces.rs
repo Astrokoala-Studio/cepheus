@@ -1,6 +1,8 @@
 use cepheus::codec::{decode_document, encode_document};
 use cepheus::init::{run_init, run_upgrade, skill_assets};
-use cepheus::presentation::{InfoCardService, PlaceGeocoder, ProjectHost};
+use cepheus::presentation::{
+    InfoCardService, PlaceGeocoder, PresentationIndex, PresentationService, ProjectHost,
+};
 use serde_json::{Value, json};
 use std::fs;
 use std::io::{BufRead, BufReader, Write};
@@ -70,6 +72,50 @@ fn portable_skill_migrates_and_upgrades_independently_of_facts() {
     }
     assert_eq!(run_upgrade(&project, None).unwrap()["state"], "unchanged");
     assert_eq!(fs::read_to_string(&facts).unwrap(), "Thing Custom\n");
+}
+
+#[test]
+fn installed_view_templates_render_the_sample_without_adding_project_facts() {
+    let root = tempfile::tempdir().unwrap();
+    run_init(root.path(), None, false).unwrap();
+    let project = ProjectHost::new(root.path(), None);
+    assert_eq!(project.status(None).unwrap()["recordCount"], 2);
+    let index = PresentationIndex::default();
+    assert_eq!(index.list(&project, None).unwrap()["count"], 0);
+
+    let pack = root.path().join(".agents/skills/cepheus/templates/views");
+    let host = ProjectHost::new(pack, None);
+    let templates = index.list(&host, None).unwrap();
+    assert_eq!(templates["count"], 10);
+    let service = PresentationService::new(host);
+    for (name, preset, dataset, field, value) in [
+        ("swimlanes", "flow", "nodes", "owner", "Product"),
+        ("handoffs", "graph", "nodes", "owner", "Product"),
+        ("dependencies", "graph", "nodes", "stage", "Verified"),
+        ("matrix", "graph", "nodes", "title", "Release brief"),
+        ("schedule", "gantt", "items", "ends", "2027-02-02"),
+        ("board", "kanban", "items", "stage", "Verified"),
+        ("agenda", "timeline", "items", "starts", "2027-02-02"),
+        ("dossier", "card", "records", "owner", "Product"),
+        ("composition", "infographic", "items", "stage", "Verified"),
+        ("atlas", "star-map", "nodes", "owner", "Product"),
+    ] {
+        let scene = service.scene(&format!("{name}.cepv"), None, true).unwrap();
+        assert_eq!(
+            scene["views"][0]["moduleUrl"],
+            format!("/cepheus/views/{preset}.js")
+        );
+        let data = &scene["datasets"][dataset];
+        let rows = data["rows"].as_array().unwrap();
+        assert_eq!(rows.len(), 5, "{name}");
+        let column = data["columns"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .position(|spec| spec["property"] == json!([field]))
+            .unwrap_or_else(|| panic!("{name} must select {field}"));
+        assert_eq!(rows[0][column], value, "{name}");
+    }
 }
 
 #[test]

@@ -2,12 +2,19 @@
 <html lang="en">
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Cepheus</title>
+<link rel="stylesheet" href="/cepheus/theme-picker.css">
 <style>
-  :root{color-scheme:light}*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;font:13px/1.5 system-ui,-apple-system,"Microsoft YaHei",sans-serif;background:#fff;color:#263d35}
-  body{display:flex;flex-direction:column}h1{margin:0;padding:5px 10px;font-size:13px;font-weight:600;border-bottom:1px solid #e3e8e4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;font:14px/1.5 Inter,system-ui,"Microsoft YaHei",sans-serif;background:var(--cp-bg);color:var(--cp-fg)}
+  body{display:flex;flex-direction:column}
+  header{display:flex;align-items:center;gap:clamp(10px,2vw,28px);padding:12px clamp(14px,3.2vw,48px);min-height:60px;background:var(--cp-surface);color:var(--cp-fg);border-bottom:1px solid var(--cp-line)}
+  header a{display:inline-flex;align-items:center;gap:8px;flex:none;color:var(--cp-accent-ink);text-decoration:none;font-size:13px}
+  header a::before{content:'‹';display:grid;place-items:center;width:23px;height:23px;border:1px solid var(--cp-line);border-radius:50%;font:20px/1 Georgia,serif}header a:hover{color:var(--cp-accent-ink)}
+  h1{margin:0;padding-left:clamp(10px,2vw,28px);border-left:1px solid var(--cp-line);font-size:clamp(14px,1.5vw,20px);font-weight:600;letter-spacing:-.035em;line-height:1.35;overflow-wrap:anywhere}header small{margin-left:auto;white-space:nowrap;color:var(--cp-muted);font-size:12px}
+  .has-view-heading{min-height:38px;padding-block:6px;gap:12px}.has-view-heading h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;padding:0;border:0}.has-view-heading small{margin:0;border-left:1px solid var(--cp-line);padding-left:12px}
   main{flex:1;min-height:0;min-width:0;overflow:auto;height:100%}main[data-mode=flow],main[data-mode=star-map]{overflow:hidden}
-  [data-cepheus-status]{margin:0;padding:4px 10px;color:#93652c;background:#fff8e8;font-size:11px}[data-error=true]{color:#a24732}[hidden]{display:none!important}
+  [data-cepheus-status]{margin:0;padding:5px 12px;color:var(--cp-warning-ink);background:var(--cp-warning-soft);font-size:12px}[data-error=true]{color:var(--cp-danger-ink)}[hidden]{display:none!important}
 </style>
-<h1 hidden></h1><main id="cepheus-view" aria-label="Presentation"></main><p data-cepheus-status role="status" hidden></p>
+<header hidden><a href="/" data-catalog></a><h1></h1><small></small><select class="theme-picker" data-theme-picker hidden></select></header>
+<main id="cepheus-view" aria-label="Presentation"></main><p data-cepheus-status role="status" hidden></p>
 <script type="module" src="/cepheus/present.js"></script>
 </html>

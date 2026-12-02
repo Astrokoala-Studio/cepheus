@@ -30,7 +30,7 @@
         "properties": {
           "id": {"$ref": "#/$defs/name"},
           "element": {"$ref": "#/$defs/name"},
-          "module": {"type": "string", "pattern": "^(builtin:(graph|star-map|flow|timeline|table|card)|.+\\.js)$"},
+          "module": {"type": "string", "pattern": "^(builtin:(graph|star-map|flow|kanban|timeline|gantt|infographic|map|table|card)|.+\\.js)$"},
           "data": {"type": "object", "propertyNames": {"$ref": "#/$defs/name"}, "additionalProperties": {"type": "string"}},
           "options": {"type": "object"}
         }
