@@ -132,7 +132,7 @@ fn serve(receiver: mpsc::Receiver<Request>, closed: &AtomicBool, pending: &Atomi
         } else {
             let key = (root, project);
             (|| {
-                if !active.as_ref().is_some_and(|(current, _)| current == &key) {
+                if active.as_ref().is_none_or(|(current, _)| current != &key) {
                     let mut runtime = ModelRuntime::with_prefix(key.0.clone(), key.1.clone());
                     runtime.start_watching()?;
                     active = Some((key, runtime));
@@ -143,5 +143,47 @@ fn serve(receiver: mpsc::Receiver<Request>, closed: &AtomicBool, pending: &Atomi
         last_call = Instant::now();
         pending.fetch_sub(1, Ordering::AcqRel);
         let _ = reply.send(result);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use serde_json::json;
+
+    #[tokio::test]
+    async fn writes_to_the_project_with_namespaced_sources() {
+        let root = tempfile::tempdir().unwrap();
+        let source = root.path().join("facts.cep");
+        std::fs::write(&source, "Thing A\n  value: 1\n").unwrap();
+        let mut worker = ModelWorker::new().unwrap();
+        let update = json!({"target":"A","set":{"value":2}});
+        let mut preview = update.clone();
+        preview["preview"] = json!(true);
+        let planned = worker
+            .call(root.path(), "workspace", "model_update", preview)
+            .await
+            .unwrap();
+        assert_eq!(planned["source"], "workspace/facts.cep");
+        let mut commit = update;
+        commit["expectedSourceHash"] = planned["sourceHash"].clone();
+        let result = worker
+            .call(root.path(), "workspace", "model_update", commit)
+            .await
+            .unwrap();
+        assert_eq!(result["changed"], true);
+        assert_eq!(
+            std::fs::read_to_string(source).unwrap(),
+            "Thing A\n  value: 2\n"
+        );
+        worker.close();
+        assert_eq!(
+            worker
+                .call(root.path(), "workspace", "model_status", json!({}))
+                .await
+                .unwrap_err()
+                .code,
+            "MODEL_UNAVAILABLE"
+        );
     }
 }

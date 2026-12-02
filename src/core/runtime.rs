@@ -259,6 +259,7 @@ struct Watch {
     dirty: bool,
     rules: BTreeMap<PathBuf, Rules>,
     directory_stamps: BTreeMap<PathBuf, Option<SystemTime>>,
+    physical_root: Option<PathBuf>,
     pending: Option<Instant>,
 }
 
@@ -315,6 +316,7 @@ impl ModelRuntime {
             dirty: true,
             rules: BTreeMap::new(),
             directory_stamps: BTreeMap::new(),
+            physical_root: None,
             pending: None,
         });
         self.background_refresh("startup");
@@ -368,6 +370,23 @@ impl ModelRuntime {
                 continue;
             }
             for path in event.paths {
+                // FSEvents reports canonical paths, even when the caller
+                // registered a root through an alias such as macOS /var.
+                let path = if path.starts_with(&self.root) {
+                    path
+                } else if let Some(relative) = watch
+                    .physical_root
+                    .as_ref()
+                    .and_then(|root| path.strip_prefix(root).ok())
+                {
+                    if relative.as_os_str().is_empty() {
+                        self.root.clone()
+                    } else {
+                        self.root.join(relative)
+                    }
+                } else {
+                    continue;
+                };
                 if path == self.root || path == knowledge || path == self.root.join(".cepignore") {
                     changed.push(path);
                     continue;
@@ -524,6 +543,9 @@ impl ModelRuntime {
         if let Some(watch) = &mut self.watch {
             watch.last_scan = Instant::now();
             watch.dirty = !complete;
+            if let Ok(physical_root) = self.root.canonicalize() {
+                watch.physical_root = Some(physical_root);
+            }
             watch.directory_stamps = discovery
                 .directories
                 .keys()

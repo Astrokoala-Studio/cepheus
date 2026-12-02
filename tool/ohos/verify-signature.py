@@ -10,6 +10,7 @@ from pathlib import Path
 
 CERTIFICATE_PEM = rb"-----BEGIN CERTIFICATE-----\s*.+?-----END CERTIFICATE-----"
 CODE_SIGN_SECTION = r"^\s*\[\s*\d+\]\s+\.codesign\s+\S+\s+\S+\s+([0-9a-f]+)\s+([0-9a-f]+)"
+# The pinned signer reserves one 4 KiB page and refuses a larger signature.
 PAGE_SIZE = 4096
 DESCRIPTOR_SIZE = 256
 
@@ -71,17 +72,17 @@ def read_code_signature(path):
 
 def verify(binary, chain, work):
     certificates = re.findall(CERTIFICATE_PEM, chain.read_bytes(), re.DOTALL)
-    require(len(certificates) >= 3, "Expected a PEM leaf, intermediate, and root certificate chain.")
+    require(len(certificates) >= 2, "Expected a PEM leaf and its issuing certificate chain.")
     leaf = work / "leaf.pem"
     leaf.write_bytes(certificates[0] + b"\n")
-    intermediates = work / "intermediates.pem"
-    intermediates.write_bytes(b"\n".join(certificates[1:-1]) + b"\n")
     root = work / "root.pem"
     root.write_bytes(certificates[-1] + b"\n")
-    subprocess.run(
-        ["openssl", "verify", "-trusted", root, "-untrusted", intermediates, leaf],
-        check=True, stdout=subprocess.DEVNULL,
-    )
+    verify_chain = ["openssl", "verify", "-trusted", root]
+    if len(certificates) > 2:
+        intermediates = work / "intermediates.pem"
+        intermediates.write_bytes(b"\n".join(certificates[1:-1]) + b"\n")
+        verify_chain.extend(["-untrusted", intermediates])
+    subprocess.run([*verify_chain, leaf], check=True, stdout=subprocess.DEVNULL)
 
     signature, digest = read_code_signature(binary)
     cms_file = work / "signature.cms"

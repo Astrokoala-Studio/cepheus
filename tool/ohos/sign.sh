@@ -54,6 +54,9 @@ if ! timeout 120 java -jar "$work/binary-sign-tool.jar" sign \
   -keyAlias "$key_alias" -signAlg SHA256withECDSA -appCertFile "$work/chain.cer" \
   -inFile "$input" -keystoreFile "$work/keystore.p12" -outFile "$work/signed.elf" \
   -keyPwd "$key_password" -keystorePwd "$store_password" > "$work/sign.log" 2>&1; then
+  if grep -q 'Code sign block size exceeds 4K' "$work/sign.log"; then
+    fail 'The binary signature exceeds the signing tool limit of 4 KiB.'
+  fi
   fail 'Binary signing failed. Check the PKCS#12, alias, passwords, and certificate chain.'
 fi
 unset key_alias store_password key_password

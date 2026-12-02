@@ -203,3 +203,23 @@ fn bounded_discovery_includes_uppercase_extensions_and_reports_partial_results()
     assert_eq!(files.len(), 1);
     assert!(partial);
 }
+
+#[cfg(unix)]
+#[test]
+fn watching_accepts_native_events_from_a_canonicalized_root_alias() {
+    let temp = tempfile::tempdir().unwrap();
+    let physical = temp.path().join("physical");
+    let alias = temp.path().join("alias");
+    fs::create_dir(&physical).unwrap();
+    std::os::unix::fs::symlink(&physical, &alias).unwrap();
+    let mut runtime = ModelRuntime::new(&alias);
+    runtime.start_watching().unwrap();
+    fs::write(physical.join("facts.cep"), "Thing Alpha\n").unwrap();
+    let deadline = Instant::now() + Duration::from_secs(3);
+    while runtime.store.record("entity:Alpha").is_none() && Instant::now() < deadline {
+        runtime.poll_watcher();
+        thread::sleep(Duration::from_millis(20));
+    }
+    assert_eq!(runtime.watch_status()["lastTrigger"], "fileEvent");
+    assert_eq!(runtime.store.record("entity:Alpha").unwrap()["id"], "Alpha");
+}

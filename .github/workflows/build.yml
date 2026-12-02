@@ -86,6 +86,14 @@ jobs:
       - name: Compile and verify HarmonyOS ARM64 ELF
         if: matrix.platform == 'harmonyos-pc-arm64-unsigned'
         run: OHOS_NATIVE_HOME="$RUNNER_TEMP/ohos-sdk/native" tool/ohos/build.sh
+      - uses: actions/setup-java@v4
+        if: matrix.platform == 'harmonyos-pc-arm64-unsigned'
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Test binary signing and signature verification with a temporary key
+        if: matrix.platform == 'harmonyos-pc-arm64-unsigned'
+        run: tool/ohos/test-sign.sh "target/$TARGET/release/cepheus"
       - name: Package archive
         if: runner.os != 'Windows'
         run: |
