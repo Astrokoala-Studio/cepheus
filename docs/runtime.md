@@ -1,6 +1,6 @@
 # Cepheus 运行与开发手册
 
-[项目介绍与安装](../README.md) · [CLI](#cli) · [MCP](#mcp) · [HTTP API](#http-api) · [自动发布](#自动发布)
+[项目介绍与安装](../README.zh-CN.md) · [CLI](#cli) · [MCP](#mcp) · [HTTP API](#http-api) · [自动发布](#自动发布)
 
 以下开发命令在仓库根目录运行。
 
