@@ -46,6 +46,17 @@ jobs:
         shell: bash
     steps:
       - uses: actions/checkout@v4
+      - name: Test the shell installer
+        if: matrix.platform == 'linux-x64' || matrix.platform == 'macos-arm64'
+        run: sh tool/verify_install_sh.sh
+      - name: Test the installer with Windows PowerShell
+        if: runner.os == 'Windows'
+        shell: powershell
+        run: ./tool/tests/install-windows.ps1
+      - name: Test the installer with PowerShell 7
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: ./tool/tests/install-windows.ps1
       - run: rustup target add "$TARGET"
       - name: Check matching release tag
         if: github.ref_type == 'tag'

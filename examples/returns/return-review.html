@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>退款审核台</title>
+<style>
+  body { max-width: 34rem; margin: 3rem auto; padding: 0 1rem; font: 1rem/1.6 system-ui, sans-serif; }
+  #review { border-inline-start: 3px solid; padding-inline-start: 1rem; }
+  [data-eligible="true"] { color: #1a754f; }
+</style>
+<main>
+  <h1>退款审核台</h1>
+  <p data-cepheus-status role="status">正在读取订单…</p>
+  <section id="review" aria-label="退款资格" aria-live="polite"></section>
+</main>
+<script type="application/cepheus+json">
+{
+  "format": "cepheus.presentation",
+  "version": 1,
+  "id": "return-review",
+  "title": "退款审核台",
+  "data": {
+    "order": {"query": {"from": "objects", "type": "订单", "where": {"$id": "示例订单"},
+                        "select": ["$id", "仓库收货", "质检通过"]}, "limit": 1},
+    "rule": {"query": {"from": "objects", "type": "规则", "where": {"$id": "先质检后退款"},
+                       "select": ["约束"]}, "limit": 1}
+  },
+  "views": [
+    {"id": "review", "element": "review", "module": "return-review.js",
+     "data": {"order": "order", "rule": "rule"}}
+  ]
+}
+</script>
+<script type="module">
+  import { connect } from '/cepheus/client.js';
+  await connect();
+</script>
+</html>
