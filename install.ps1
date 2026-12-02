@@ -95,6 +95,7 @@ namespace CepheusInstaller {
     }
 
     function Save-CepheusExecutable([string] $ArchiveFile, [string] $StageFile) {
+        Add-Type -AssemblyName System.IO.Compression
         Add-Type -AssemblyName System.IO.Compression.FileSystem
         $archive = [IO.Compression.ZipFile]::OpenRead($ArchiveFile)
         try {

@@ -65,6 +65,7 @@ function Invoke-WebRequest {
     }
 }
 
+Add-Type -AssemblyName System.IO.Compression
 Add-Type -AssemblyName System.IO.Compression.FileSystem
 $installer = Join-Path (Join-Path $PSScriptRoot '..\..') 'install.ps1'
 $location = Join-Path ([IO.Path]::GetTempPath()) ('cepheus-installer-test-' + [Guid]::NewGuid().ToString('N'))
