@@ -1,0 +1,22 @@
+{
+  "return-flow.md": {
+    "chars": 860,
+    "tokens": 833
+  },
+  "return-flow.cep": {
+    "chars": 455,
+    "tokens": 414
+  },
+  "return-flow.html": {
+    "chars": 3308,
+    "tokens": 1147
+  },
+  "return-flow.cepv": {
+    "chars": 131,
+    "tokens": 52
+  },
+  "comparison": {
+    "facts_saving_pct": 50.3,
+    "view_saving_pct": 95.5
+  }
+}

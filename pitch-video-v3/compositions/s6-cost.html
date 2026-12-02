@@ -1,0 +1,32 @@
+<template>
+  <style>
+    *{box-sizing:border-box}#root{position:absolute;inset:0;overflow:hidden;background:#111418;color:#F3F5F7;font-family:Inter,Arial,sans-serif}.clip{position:absolute}.kicker{position:absolute;left:110px;top:74px;font:800 20px 'JetBrains Mono',monospace;letter-spacing:.12em;color:#FF7A5C}.title{position:absolute;left:110px;top:126px;width:1700px}.title h1{font-size:104px;line-height:.95;letter-spacing:-.065em;margin:0}.title h1 span{color:#FF5A36}.title p{font-size:28px;color:#9AA1AA;margin:18px 0 0}.compare{position:absolute;left:110px;top:350px;width:1700px;display:grid;gap:34px}.row{background:#1A1E24;border:1px solid #343A42;border-radius:18px;padding:28px 32px}.row-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:24px}.row-head b{font-size:26px}.row-head span{font:16px 'JetBrains Mono',monospace;color:#8F97A2}.bars{display:grid;gap:16px}.bar-row{display:grid;grid-template-columns:150px 1fr 120px;align-items:center;gap:20px}.bar-row .name{font-size:20px;color:#B7BDC5}.bar-track{height:38px;background:#282E36;border-radius:8px;overflow:hidden}.bar-fill{height:100%;border-radius:8px;width:0;background:#69717C}.bar-fill.old{background:#69717C}.bar-fill.new{background:#1F9D68}.bar-row .val{font:900 28px 'JetBrains Mono',monospace;text-align:right}.bar-row .val.green{color:#6ED5A2}.saving{position:absolute;right:150px;top:330px;padding:14px 20px;border-radius:999px;background:#183C2C;color:#7CE0AF;font:800 20px 'JetBrains Mono',monospace}.summary{position:absolute;left:110px;top:850px;width:1700px;display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:24px}.stat{background:#F3F5F7;color:#111418;border-radius:16px;padding:24px 28px}.stat .n{font-size:54px;font-weight:900;letter-spacing:-.05em;line-height:1}.stat .l{font-size:18px;color:#69717C;margin-top:10px}.stat.acc{background:#FF5A36}.stat.acc .l{color:#3A1B13}.foot{position:absolute;left:110px;top:1010px;font:16px 'JetBrains Mono',monospace;color:#7F8791}.end{position:absolute;inset:0;background:#FF5A36;color:#111418;display:flex;align-items:center;padding:140px}.end h2{font-size:122px;line-height:.94;letter-spacing:-.07em;margin:0}.end h2 span{color:#fff}
+    .saving{z-index:10}
+  </style>
+  <div id="root" data-composition-id="s6-cost" data-duration="36">
+    <div class="clip kicker" data-start="0" data-duration="30">REAL SAMPLE / TOKEN + CONTEXT</div>
+    <div class="clip title" data-start="0" data-duration="30"><div id="title"><h1>这次对账，<span>很便宜。</span></h1><p>同一个退货退款案例，真实文件计数。</p></div></div>
+    <div class="clip saving" data-start="2.0" data-duration="28"><div id="saving">事实 −50.3%</div></div>
+    <div class="clip compare" data-start="0.5" data-duration="29.5">
+      <div id="row1" class="row"><div class="row-head"><b>事实层</b><span>Markdown → CEP</span></div><div class="bars"><div class="bar-row"><span class="name">Markdown</span><div class="bar-track"><div id="b1old" class="bar-fill old"></div></div><span class="val">833</span></div><div class="bar-row"><span class="name">CEP</span><div class="bar-track"><div id="b1new" class="bar-fill new"></div></div><span class="val green">414</span></div></div></div>
+      <div id="row2" class="row"><div class="row-head"><b>呈现层</b><span>HTML → CEPV</span></div><div class="bars"><div class="bar-row"><span class="name">HTML</span><div class="bar-track"><div id="b2old" class="bar-fill old"></div></div><span class="val">1,147</span></div><div class="bar-row"><span class="name">CEPV</span><div class="bar-track"><div id="b2new" class="bar-fill new"></div></div><span class="val green">52</span></div></div></div>
+    </div>
+    <div class="clip summary" data-start="8.5" data-duration="21.5"><div id="stat1" class="stat acc"><div class="n">−95.5%</div><div class="l">呈现代码 token</div></div><div id="stat2" class="stat"><div class="n">1,095</div><div class="l">每次少生成的 token</div></div><div id="stat3" class="stat"><div class="n">9.3s</div><div class="l">按 50 tok/s 估算输出时间</div></div></div>
+    <div class="clip foot" data-start="0" data-duration="30">计数：tiktoken cl100k_base · 样例位于 benchmark/ · 非产品性能承诺</div>
+    <div class="clip" style="position:absolute;inset:0" data-start="30" data-duration="6" data-track-index="2"><div id="end" class="end"><h2>布局、样式、交互，<br><span>本来就该内置。</span></h2></div></div>
+  </div>
+  <script>
+    const tl=gsap.timeline({paused:true});
+    tl.fromTo('#title',{opacity:0,y:26},{opacity:1,y:0,duration:.6,ease:'expo.out'},0);
+    tl.fromTo('#row1',{opacity:0,x:-50},{opacity:1,x:0,duration:.6,ease:'expo.out'},.5);
+    tl.fromTo('#row2',{opacity:0,x:50},{opacity:1,x:0,duration:.6,ease:'expo.out'},.8);
+    tl.fromTo('#saving',{opacity:0,scale:.7},{opacity:1,scale:1,duration:.45,ease:'back.out(1.5)'},2.0);
+    tl.to('#b1old',{width:'100%',duration:1.0,ease:'power3.out'},1.2);tl.to('#b1new',{width:'49.7%',duration:1.0,ease:'power3.out'},1.5);
+    tl.to('#b2old',{width:'100%',duration:1.0,ease:'power3.out'},2.0);tl.to('#b2new',{width:'4.5%',duration:1.0,ease:'power3.out'},2.3);
+    tl.fromTo('.stat',{opacity:0,y:40},{opacity:1,y:0,duration:.55,stagger:.14,ease:'expo.out'},8.5);
+    tl.to('#title',{opacity:0,duration:.3},29.65);tl.to('#row1',{opacity:0,duration:.3},29.65);tl.to('#row2',{opacity:0,duration:.3},29.65);tl.to('#saving',{opacity:0,duration:.3},29.65);tl.to('.summary',{opacity:0,duration:.3},29.65);tl.to('.foot',{opacity:0,duration:.3},29.65);
+    tl.fromTo('#end',{clipPath:'inset(0 0 100% 0)'},{clipPath:'inset(0 0 0% 0)',duration:.6,ease:'power3.inOut'},30);
+    tl.fromTo('#end h2',{opacity:0,y:30},{opacity:1,y:0,duration:.6,ease:'expo.out'},30.3);
+    window.__timelines=window.__timelines||{};window.__timelines['s6-cost']=tl;
+  </script>
+</template>

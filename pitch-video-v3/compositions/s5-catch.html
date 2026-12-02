@@ -1,0 +1,43 @@
+<template>
+  <style>
+    *{box-sizing:border-box}#root{position:absolute;inset:0;overflow:hidden;background:#F3F5F7;color:#111418;font-family:Inter,Arial,sans-serif}.clip{position:absolute}.kicker{position:absolute;left:110px;top:74px;font:800 20px 'JetBrains Mono',monospace;letter-spacing:.12em;color:#FF5A36}.title{position:absolute;left:110px;top:126px;width:1700px}.title h1{font-size:104px;line-height:.95;letter-spacing:-.065em;margin:0}.title h1 span{color:#D93838}.title p{font-size:30px;color:#69717C;margin:18px 0 0}.flow-wrap{position:absolute;left:110px;top:360px;width:1700px;height:310px;background:#fff;border:1px solid #D9DDE2;border-radius:18px;box-shadow:0 18px 44px rgba(17,20,24,.1);padding:30px}.flow{position:absolute;left:60px;right:60px;top:92px;height:150px}.flow svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}.flow path{fill:none;stroke:#AAB1BA;stroke-width:3;stroke-linecap:round}.fnode{position:absolute;top:38px;width:220px;padding:24px 12px;border-radius:14px;background:#F8FAFB;border:2px solid #D9DDE2;text-align:center;font-size:26px;font-weight:900;box-shadow:0 8px 18px rgba(17,20,24,.08)}.fnode.bad{background:#FFF0EE;border-color:#D93838;color:#B42323}.fnode.good{background:#EAF7F0;border-color:#1F9D68;color:#136B45}.circle{position:absolute;left:1110px;top:405px;width:250px;height:180px;border:6px solid #D93838;border-radius:50%;transform:rotate(-8deg);box-shadow:0 0 0 10px rgba(217,56,56,.08)}.flag{position:absolute;left:1190px;top:590px;padding:12px 20px;border-radius:10px;background:#D93838;color:#fff;font-size:24px;font-weight:900;transform:rotate(-3deg)}.md-note{position:absolute;left:110px;top:710px;width:720px;background:#111418;color:#F3F5F7;border-radius:16px;padding:26px 30px}.md-note b{font-size:22px;color:#FF7A5C}.md-note p{font-size:23px;line-height:1.45;color:#B7BDC5;margin:10px 0 0}.code-note{position:absolute;left:870px;top:710px;width:940px;background:#111418;color:#D8DEE6;border-radius:16px;padding:26px 30px;font:19px/1.7 'JetBrains Mono',monospace;white-space:pre-wrap}.code-note .k{color:#FF8A70}.code-note .v{color:#9ED7B6}.code-note .old{color:#FF6B6B;text-decoration:line-through}.arch-mini{position:absolute;right:130px;top:250px;width:560px;height:90px;display:flex;align-items:center;gap:14px}.arch-mini .pill{padding:12px 16px;border-radius:999px;background:#fff;border:1px solid #D9DDE2;font-size:17px;font-weight:800}.arch-mini .arr{color:#FF5A36;font-weight:900}.quote{position:absolute;inset:0;background:#FF5A36;color:#111418;display:flex;align-items:center;padding:140px}.quote h2{font-size:126px;line-height:.94;letter-spacing:-.07em;margin:0}.quote h2 span{color:#fff}.quote p{position:absolute;left:140px;bottom:110px;font-size:34px;font-weight:700}.live{position:absolute;left:110px;top:690px;width:1700px;height:280px;display:grid;grid-template-columns:1fr 1fr;gap:26px}.live .card{background:#fff;border:1px solid #D9DDE2;border-radius:16px;padding:24px;box-shadow:0 14px 34px rgba(17,20,24,.08)}.live .card b{font-size:22px}.live .card .big{font-size:44px;font-weight:900;letter-spacing:-.04em;margin-top:18px}.live .card .big span{color:#1F9D68}.live .card p{font-size:20px;color:#69717C;margin:10px 0 0}
+    #flag{opacity:0}
+  </style>
+  <div id="root" data-composition-id="s5-catch" data-duration="40">
+    <div class="clip kicker" data-start="0" data-duration="40">CASE / 现场抓错</div>
+    <div class="clip title" data-start="0" data-duration="18"><div id="title"><h1>等等，<span>这里不对。</span></h1><p>钱还没验货，怎么就退了？</p></div></div>
+    <div class="clip flow-wrap" data-start="0.4" data-duration="17.6"><div id="flowWrap"><div class="flow"><svg viewBox="0 0 1580 150"><path d="M220 75 H310 M440 75 H530 M660 75 H750 M880 75 H970 M1100 75 H1190 M1320 75 H1410"/></svg><div id="n1" class="fnode" style="left:0">提交申请</div><div id="n2" class="fnode" style="left:220px">审核</div><div id="n3" class="fnode" style="left:440px">寄回商品</div><div id="n4" class="fnode" style="left:660px">仓库收货</div><div id="n5" class="fnode bad" style="left:880px">发起退款</div><div id="n6" class="fnode bad" style="left:1100px">质检</div></div></div></div>
+    <div class="clip circle" data-start="5.0" data-duration="12.6"><div id="circle" style="position:absolute;inset:0;border:6px solid #D93838;border-radius:50%;transform:rotate(-8deg)"></div></div>
+    <div class="clip flag" data-start="5.4" data-duration="12.2"><div id="flag" style="position:absolute;inset:0;background:#D93838;color:#fff;border-radius:10px;display:grid;place-items:center;font-size:24px;font-weight:900">退款在质检前</div></div>
+    <div class="clip md-note" data-start="7.0" data-duration="11"><div id="mdNote"><b>如果它给的是一篇 Markdown</b><p>我大概率会扫一眼，<br>觉得结构挺完整，就让它继续。</p></div></div>
+    <div class="clip code-note" data-start="7.3" data-duration="10.7"><div id="codeNote"><span class="k">节点</span> 仓库收货
+  下一节点: <span class="old">@发起退款</span>
+
+<span class="c">// 顺序错了，但文档读起来很顺。</span></div></div>
+
+    <div class="clip live" data-start="18" data-duration="14" data-track-index="2" data-layout-allow-overlap><div id="liveFlow" class="card"><b>流程图 · 现场更新</b><div class="big">收货 → 质检 → <span>退款</span></div><p>节点顺序改变，视图立即重排。</p></div><div id="liveArch" class="card"><b>架构图 · 依赖同步</b><div class="big">支付依赖 <span>质检通过</span></div><p>不是改一句描述，是改事实关系。</p></div></div>
+    <div class="clip arch-mini" data-start="18" data-duration="14"><div id="archMini"><span class="pill">仓储</span><span class="arr">→</span><span class="pill">质检</span><span class="arr">→</span><span class="pill" style="border-color:#1F9D68;color:#136B45">支付</span></div></div>
+
+    <div class="clip" style="position:absolute;inset:0" data-start="32" data-duration="8" data-track-index="3"><div id="quote" class="quote"><h2>视图不是装饰。<br><span>是你和 AI 的一次对账。</span></h2><p>改一处，所有依赖一起变。</p></div></div>
+  </div>
+  <script>
+    const tl=gsap.timeline({paused:true});
+    tl.fromTo('#title',{opacity:0,y:26},{opacity:1,y:0,duration:.6,ease:'expo.out'},0);
+    tl.fromTo('#flowWrap',{opacity:0,y:40},{opacity:1,y:0,duration:.65,ease:'expo.out'},.4);
+    tl.fromTo('.fnode',{opacity:0,scale:.7},{opacity:1,scale:1,duration:.4,stagger:.1,ease:'back.out(1.5)'},.8);
+    tl.fromTo('#circle',{opacity:0,scale:1.5},{opacity:1,scale:1,duration:.45,ease:'back.out(1.6)'},5.0);
+    tl.fromTo('#flag',{opacity:0,y:20,rotation:5},{opacity:1,y:0,rotation:-3,duration:.4,ease:'back.out(1.5)'},5.4);
+    tl.fromTo('#mdNote',{opacity:0,x:-30},{opacity:1,x:0,duration:.5,ease:'power3.out'},7.0);
+    tl.fromTo('#codeNote',{opacity:0,x:30},{opacity:1,x:0,duration:.5,ease:'power3.out'},7.3);
+    tl.to('#title',{opacity:0,duration:.3},17.65);tl.to('#flowWrap',{opacity:0,duration:.3},17.65);tl.to('#circle',{opacity:0,duration:.3},17.65);tl.to('#flag',{opacity:0,duration:.3},17.65);tl.to('#mdNote',{opacity:0,duration:.3},17.65);tl.to('#codeNote',{opacity:0,duration:.3},17.65);
+    tl.fromTo('#liveFlow',{opacity:0,y:40},{opacity:1,y:0,duration:.6,ease:'expo.out'},18.0);
+    tl.fromTo('#liveArch',{opacity:0,y:40},{opacity:1,y:0,duration:.6,ease:'expo.out'},18.25);
+    tl.fromTo('#archMini',{opacity:0,x:50},{opacity:1,x:0,duration:.55,ease:'power3.out'},18.5);
+    tl.fromTo('#liveFlow .big span',{opacity:0,scale:.6},{opacity:1,scale:1,duration:.45,ease:'back.out(1.6)'},20.0);
+    tl.fromTo('#liveArch .big span',{opacity:0,scale:.6},{opacity:1,scale:1,duration:.45,ease:'back.out(1.6)'},21.0);
+    tl.to('#liveFlow',{opacity:0,duration:.3},31.65);tl.to('#liveArch',{opacity:0,duration:.3},31.65);tl.to('#archMini',{opacity:0,duration:.3},31.65);
+    tl.fromTo('#quote',{clipPath:'inset(0 100% 0 0)'},{clipPath:'inset(0 0% 0 0)',duration:.6,ease:'power3.inOut'},32);
+    tl.fromTo('#quote h2',{opacity:0,y:30},{opacity:1,y:0,duration:.6,ease:'expo.out'},32.3);
+    window.__timelines=window.__timelines||{};window.__timelines['s5-catch']=tl;
+  </script>
+</template>

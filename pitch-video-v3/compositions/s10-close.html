@@ -1,0 +1,24 @@
+<template>
+  <style>
+    *{box-sizing:border-box}#root{position:absolute;inset:0;overflow:hidden;background:#111418;color:#F3F5F7;font-family:Inter,Arial,sans-serif}.clip{position:absolute}.kicker{position:absolute;left:110px;top:74px;font:800 20px 'JetBrains Mono',monospace;letter-spacing:.12em;color:#FF7A5C}.title{position:absolute;left:110px;top:126px;width:1700px}.title h1{font-size:96px;line-height:.96;letter-spacing:-.06em;margin:0}.title h1 span{color:#FF5A36}.pillars{position:absolute;left:110px;top:360px;width:1700px;height:470px;display:grid;grid-template-columns:1fr 1fr;gap:30px}.pillar{background:#1A1E24;border:1px solid #343A42;border-radius:20px;padding:40px;position:relative;overflow:hidden}.pillar .num{font:900 26px 'JetBrains Mono',monospace;color:#FF5A36}.pillar h2{font-size:64px;line-height:1.02;letter-spacing:-.05em;margin:22px 0 18px}.pillar p{font-size:27px;line-height:1.45;color:#AEB5BE;margin:0}.pillar .tags{position:absolute;left:40px;bottom:38px;display:flex;gap:12px;flex-wrap:wrap}.pillar .tags span{padding:9px 13px;border:1px solid #4A515B;border-radius:999px;font-size:16px;color:#D8DEE6}.brand{position:absolute;inset:0;background:#FF5A36;color:#111418;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}.brand .logo{font-size:180px;font-weight:900;letter-spacing:-.08em;line-height:.9}.brand .tag{font-size:62px;font-weight:800;letter-spacing:-.04em;margin-top:30px}.brand .sub{font-size:28px;color:#3A1B13;margin-top:22px}
+  </style>
+  <div id="root" data-composition-id="s10-close" data-duration="32">
+    <div class="clip kicker" data-start="0" data-duration="20">CEPHEUS / 只做两件事</div>
+    <div class="clip title" data-start="0" data-duration="20"><div id="title"><h1>最后，只讲<span>两件事。</span></h1></div></div>
+    <div class="clip pillars" data-start="0.5" data-duration="19.5" data-track-index="1" data-layout-allow-overlap><div id="p1" class="pillar"><div class="num">01</div><h2>与 AI 对齐</h2><p>开工之前，让它把理解变成<br>你能看、能查、能验证的东西。</p><div class="tags"><span>可见</span><span>可查</span><span>可验证</span></div></div><div id="p2" class="pillar"><div class="num">02</div><h2>更好的文档格式</h2><p>不是写完就过期的文字，<br>而是可编译、可查询、可呈现的事实。</p><div class="tags"><span>可编译</span><span>可查询</span><span>可呈现</span></div></div></div>
+    <div class="clip" style="position:absolute;inset:0" data-start="20" data-duration="12" data-track-index="2"><div id="brand" class="brand"><div class="logo">Cepheus</div><div class="tag">先看见，再开工。</div><div class="sub">看得见，才能对齐；对得齐，才不会返工。</div></div></div>
+  </div>
+  <script>
+    const tl=gsap.timeline({paused:true});
+    tl.fromTo('#title',{opacity:0,y:26},{opacity:1,y:0,duration:.6,ease:'expo.out'},0);
+    tl.fromTo('#p1',{opacity:0,x:-60},{opacity:1,x:0,duration:.65,ease:'expo.out'},.5);
+    tl.fromTo('#p2',{opacity:0,x:60},{opacity:1,x:0,duration:.65,ease:'expo.out'},.75);
+    tl.fromTo('.pillar .tags span',{opacity:0,y:16},{opacity:1,y:0,duration:.4,stagger:.08,ease:'power3.out'},3.0);
+    tl.to('#title',{opacity:0,duration:.3},19.65);tl.to('.pillars',{opacity:0,duration:.3},19.65);
+    tl.fromTo('#brand',{clipPath:'circle(0% at 50% 50%)'},{clipPath:'circle(80% at 50% 50%)',duration:.7,ease:'power3.inOut'},20);
+    tl.fromTo('#brand .logo',{opacity:0,scale:.9},{opacity:1,scale:1,duration:.65,ease:'expo.out'},20.3);
+    tl.fromTo('#brand .tag',{opacity:0,y:24},{opacity:1,y:0,duration:.55,ease:'power3.out'},20.8);
+    tl.fromTo('#brand .sub',{opacity:0,y:18},{opacity:1,y:0,duration:.5,ease:'power3.out'},21.2);
+    window.__timelines=window.__timelines||{};window.__timelines['s10-close']=tl;
+  </script>
+</template>

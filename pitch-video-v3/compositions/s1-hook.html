@@ -1,0 +1,78 @@
+<template>
+  <style>
+    *{box-sizing:border-box}#root{position:absolute;inset:0;overflow:hidden;background:#F3F5F7;color:#111418;font-family:Inter,Arial,sans-serif}.clip{position:absolute}.grid{position:absolute;inset:0;background-image:linear-gradient(rgba(17,20,24,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(17,20,24,.04) 1px,transparent 1px);background-size:80px 80px}.doc-shell{position:absolute;left:110px;top:92px;width:920px;height:890px;background:#fff;border:1px solid #D9DDE2;border-radius:18px;box-shadow:0 30px 80px rgba(17,20,24,.18);overflow:hidden}.doc-bar{position:absolute;left:0;right:0;top:0;height:72px;background:#fff;border-bottom:1px solid #E3E6EA;display:flex;align-items:center;justify-content:space-between;padding:0 34px;z-index:4}.doc-name{font-size:24px;font-weight:800}.doc-meta{font:18px 'JetBrains Mono',monospace;color:#7A818B}.viewport{position:absolute;left:0;right:22px;top:72px;bottom:0;overflow:hidden}.scroll-doc{position:absolute;left:0;top:0;width:100%;padding:54px 62px 200px}.scroll-doc h2{font-size:46px;line-height:1.05;letter-spacing:-.045em;margin:0 0 22px}.scroll-doc h3{font-size:26px;margin:46px 0 18px}.scroll-doc p{font-size:21px;line-height:1.75;color:#4E5661;margin:0 0 18px}.scroll-doc .rule{padding:18px 22px;border-left:5px solid #FF5A36;background:#FFF3EF;font-size:21px;line-height:1.6;margin:24px 0}.scrollbar{position:absolute;right:10px;top:92px;bottom:24px;width:8px;border-radius:99px;background:#E6E9ED}.scrollbar i{position:absolute;left:0;right:0;top:0;height:150px;border-radius:99px;background:#9AA1AA}.read-progress{position:absolute;left:110px;top:1010px;width:920px;display:flex;justify-content:space-between;font:18px 'JetBrains Mono',monospace;color:#7A818B}.hero{position:absolute;left:1110px;top:128px;width:700px}.eyebrow{font:800 20px 'JetBrains Mono',monospace;letter-spacing:.1em;color:#FF5A36;margin-bottom:24px}.hero h1{font-size:116px;line-height:.92;letter-spacing:-.065em;margin:0}.hero h1 span{color:#FF5A36}.hero p{font-size:34px;line-height:1.35;color:#69717C;margin:30px 0 0}.start{position:absolute;left:1130px;top:690px;width:340px;height:96px;border:0;border-radius:14px;background:#FF5A36;color:#fff;font:800 36px Inter,Arial,sans-serif;box-shadow:0 18px 34px rgba(255,90,54,.3);display:grid;place-items:center}.cursor{position:absolute;width:74px;height:74px;filter:drop-shadow(0 8px 10px rgba(0,0,0,.24))}.cursor svg{width:100%;height:100%;fill:#111418;stroke:#fff;stroke-width:1.2}.gamble{position:absolute;inset:0;background:#111418;color:#F3F5F7;display:flex;flex-direction:column;align-items:center;justify-content:center}.gamble .tag{font:800 22px 'JetBrains Mono',monospace;color:#FF7A5C;letter-spacing:.12em}.gamble h2{font-size:128px;line-height:.95;letter-spacing:-.07em;margin:22px 0 30px;text-align:center}.gamble h2 em{font-style:normal;color:#FF5A36}.coin-row{display:flex;align-items:center;gap:54px;margin-top:10px}.coin{width:150px;height:150px;border-radius:50%;background:#FF5A36;color:#111418;display:grid;place-items:center;font-size:58px;font-weight:900;box-shadow:inset 0 0 0 12px #111418,inset 0 0 0 16px #FF5A36,0 20px 50px rgba(255,90,54,.24)}.odds{display:grid;gap:14px}.odds span{padding:14px 22px;border:1px solid #3A4048;border-radius:10px;color:#AEB5BE;font-size:24px}.odds b{color:#F3F5F7}.terminal{position:absolute;left:120px;top:120px;width:1120px;height:800px;background:#0C0F13;border:1px solid #2B3138;border-radius:18px;box-shadow:0 40px 100px rgba(0,0,0,.35);overflow:hidden;color:#D8DEE6}.term-bar{height:64px;background:#171B21;display:flex;align-items:center;gap:10px;padding:0 24px;border-bottom:1px solid #2B3138}.term-bar i{width:12px;height:12px;border-radius:50%;background:#4B535E}.term-title{margin-left:16px;font:18px 'JetBrains Mono',monospace;color:#7F8791}.code{padding:34px 40px;font:21px/1.7 'JetBrains Mono',monospace;white-space:pre-wrap}.code .c{color:#6F7884}.code .k{color:#FF8A70}.code .s{color:#9ED7B6}.counter{position:absolute;right:130px;top:210px;width:570px}.counter .label{font:800 20px 'JetBrains Mono',monospace;color:#FF7A5C;letter-spacing:.1em}.counter .num{font:900 86px/1 'JetBrains Mono',monospace;letter-spacing:-.07em;margin:20px 0 12px;color:#F3F5F7}.counter .unit{font-size:24px;color:#8F97A2}.burn{height:16px;background:#2A3038;border-radius:99px;margin-top:34px;overflow:hidden}.burn i{display:block;height:100%;width:0;background:#FF5A36;border-radius:99px}.counter .note{font-size:28px;line-height:1.35;color:#AEB5BE;margin-top:30px}.end{position:absolute;inset:0;background:#FF5A36;color:#111418;display:flex;align-items:center;padding:150px}.end h2{font-size:126px;line-height:.94;letter-spacing:-.07em;margin:0;max-width:1500px}.end h2 span{color:#fff}.end p{position:absolute;left:150px;bottom:120px;font-size:34px;font-weight:700}
+    .counter{background:#111418;border-radius:18px;padding:34px;box-shadow:0 24px 60px rgba(17,20,24,.2)}
+  </style>
+  <div id="root" data-composition-id="s1-hook" data-duration="43">
+    <div class="clip grid" data-start="0" data-duration="19" data-track-index="0"></div>
+    <div class="clip doc-shell" data-start="0" data-duration="18.6" data-track-index="1">
+      <div class="doc-bar"><span class="doc-name">需求方案.md</span><span class="doc-meta">8,000 字 · 自动保存</span></div>
+      <div class="viewport"><div id="scrollDoc" class="scroll-doc">
+        <h2>项目需求<br>完整说明</h2><p>这是一份看起来非常完整的文档。它有背景、目标、范围、角色、流程、规则、验收标准，以及附录。</p>
+        <h3>一、项目背景</h3><p>为了提升整体体验，我们需要对现有系统进行一次系统性的升级。整个升级涉及多个角色和多个系统之间的协作。</p><p>在开始之前，请确保所有相关方已经阅读并理解本文档的全部内容。如有疑问，请随时在评论区提出。</p>
+        <div class="rule">重要：本方案涉及多个历史版本，请以评论区的最新决定为准。</div>
+        <h3>二、目标与 non-goals</h3><p>我们的目标是让流程更加清晰，让信息更加透明，让每个角色都能在正确的时间看到正确的信息。</p><p>本次不包含对旧数据的迁移，不包含对第三方系统的改造，也不包含对组织架构的调整。</p>
+        <h3>三、角色与权限</h3><p>系统包含管理员、运营、审核、客服和分析师五种角色。不同角色拥有不同的数据范围和操作权限。</p><p>权限规则需要与现有账号体系保持一致，并支持后续扩展。</p>
+        <h3>四、核心流程</h3><p>用户提交申请之后，系统会自动创建工单，并根据工单类型分配给对应的处理人。</p><p>处理人需要在规定时间内完成操作。如果超过时限，系统会自动升级提醒。</p>
+        <h3>五、状态定义</h3><p>状态包括待处理、处理中、待补充、已完成和已关闭。状态之间只允许按照指定路径流转。</p><p>任何异常关闭都需要记录原因，并通知相关角色。</p>
+        <h3>六、数据与接口</h3><p>所有数据需要保证来源可追踪。接口需要支持幂等，避免重复提交造成数据异常。</p><p>对于第三方接口，需要设计超时、重试和降级策略。</p>
+        <h3>七、异常处理</h3><p>当上游系统不可用时，系统需要保留当前状态，并进入重试队列。</p><p>重试失败三次后，需要自动创建告警工单。</p>
+        <h3>八、通知策略</h3><p>关键节点需要通知用户。通知渠道包括站内信、短信和邮件。</p><p>通知内容需要支持模板化，并记录发送结果。</p>
+        <h3>九、埋点与报表</h3><p>每个关键动作都需要埋点。埋点字段需要与数据仓库保持一致。</p><p>报表需要支持按时间、角色、状态和来源进行筛选。</p>
+        <h3>十、验收标准</h3><p>所有核心流程需要覆盖正常路径和异常路径。性能指标需要满足现有系统的基线要求。</p><p>上线前需要完成回归测试，并准备完整的回滚方案。</p>
+        <h3>附录 A：历史决定</h3><p>本附录记录了项目过程中的关键决定。部分决定可能已经被后续评论覆盖，请结合评论区阅读。</p>
+        <h3>附录 B：接口字段</h3><p>接口字段需要与现有系统保持兼容。新增字段必须是可选的，避免影响旧版本客户端。</p>
+        <h3>附录 C：待确认问题</h3><p>以下问题仍待确认：通知频率、权限粒度、数据保留周期、第三方接口配额。</p>
+        <p>文档还在继续。你已经读了很久，但还没有读到最重要的那一条。</p>
+      </div></div>
+      <div class="scrollbar"><i id="scrollThumb"></i></div>
+    </div>
+    <div class="clip read-progress" data-start="0" data-duration="18.6" data-track-index="1"><span id="readPct">已读 0%</span><span>还剩 7,920 字</span></div>
+    <div class="clip hero" data-start="0.4" data-duration="18.2" data-track-index="2"><div id="heroInner"><div class="eyebrow">AI 三分钟写完了</div><h1>8,000<span> 字</span></h1><p>很完整。<br>也很陌生。</p></div></div>
+    <div class="clip start" data-start="7.4" data-duration="11.2" data-track-index="3"><div id="startInner" style="position:absolute;inset:0;background:#FF5A36;border-radius:14px;display:grid;place-items:center;color:#fff;font:800 36px Inter,Arial,sans-serif">开工</div></div>
+    <div class="clip" data-start="6.8" data-duration="4.2" data-track-index="4"><div id="cursor" class="cursor" style="position:absolute;left:520px;top:430px"><svg viewBox="0 0 24 24"><path d="M5 3 L5 19 L9 15 L12 22 L15 20.5 L11.5 14 L18 14 Z"/></svg></div></div>
+
+    <div class="clip" style="position:absolute;inset:0" data-start="18.6" data-duration="13.4" data-track-index="5"><div id="gamble" class="gamble"><div class="tag">你点击的不是开工</div><h2>你在赌<em>它懂了</em></h2><div class="coin-row"><div id="coin" class="coin">?</div><div class="odds"><span>它读懂了：<b>50%</b></span><span>它漏掉了：<b>50%</b></span><span>你发现时：<b>已经太贵</b></span></div></div></div></div>
+
+    <div class="clip" data-start="32" data-duration="7.6" data-track-index="6"><div id="terminal" class="terminal"><div class="term-bar"><i></i><i></i><i></i><span class="term-title">agent / implementation</span></div><div class="code"><span class="c">// 正在根据需求生成实现</span>
+<span class="k">const</span> flow = <span class="k">await</span> ai.understand(requirements);
+<span class="k">const</span> plan = <span class="k">await</span> ai.plan(flow);
+<span class="k">for</span> (task <span class="k">of</span> plan.tasks) {
+  <span class="k">await</span> implement(task);
+  <span class="k">await</span> review(task);
+}
+<span class="c">// 继续生成组件、接口、测试与文档...</span>
+<span class="k">export</span> <span class="k">default</span> solution;</div></div></div>
+    <div class="clip" data-start="32" data-duration="7.6" data-track-index="7"><div id="counter" class="counter"><div class="label">TOKEN 燃烧中</div><div class="num" id="tokenNum">0</div><div class="unit">tokens consumed</div><div class="burn"><i id="burnBar"></i></div><div class="note">它非常努力。<br>也非常确定。</div></div></div>
+
+    <div class="clip" style="position:absolute;inset:0" data-start="39.6" data-duration="3.4" data-track-index="8"><div id="end" class="end"><h2>它做完了。<br><span>但它真的懂你吗？</span></h2><p>问题不在 AI 不够聪明。</p></div></div>
+  </div>
+  <script>
+    const tl=gsap.timeline({paused:true});
+    tl.fromTo('#scrollDoc',{y:0},{y:-5350,duration:18.2,ease:'none'},0);
+    tl.fromTo('#scrollThumb',{y:0},{y:640,duration:18.2,ease:'none'},0);
+    tl.fromTo('#heroInner',{opacity:0,y:24},{opacity:1,y:0,duration:.65,ease:'expo.out'},.4);
+    tl.fromTo('#cursor',{x:610,y:300,opacity:0},{x:1220,y:710,opacity:1,duration:.9,ease:'power3.out'},6.8);
+    tl.to('#cursor',{scale:.82,duration:.1,ease:'power2.in'},7.65);
+    tl.to('#cursor',{scale:1,duration:.16,ease:'power2.out'},7.75);
+    tl.to('#startInner',{scale:.95,duration:.1,ease:'power2.in'},7.65);
+    tl.to('#startInner',{scale:1,duration:.18,ease:'power2.out'},7.75);
+    tl.to('#cursor',{x:1480,y:900,opacity:0,duration:.45,ease:'power2.in'},8.05);
+    tl.to('.doc-shell',{opacity:0,duration:.35,ease:'power2.in'},18.25);
+    tl.to('.hero',{opacity:0,duration:.35,ease:'power2.in'},18.25);
+    tl.to('.start',{opacity:0,duration:.3},18.25);
+    tl.to('.read-progress',{opacity:0,duration:.3},18.25);
+    tl.fromTo('#gamble',{clipPath:'circle(0% at 50% 50%)'},{clipPath:'circle(80% at 50% 50%)',duration:.7,ease:'power3.inOut'},18.6);
+    tl.fromTo('#gamble h2',{opacity:0,scale:.92},{opacity:1,scale:1,duration:.6,ease:'expo.out'},19.0);
+    tl.fromTo('#coin',{rotationY:0},{rotationY:1080,duration:2.2,ease:'power2.inOut'},19.5);
+    tl.to('#gamble',{opacity:0,duration:.35,ease:'power2.in'},31.65);
+    tl.fromTo('#terminal',{opacity:0,x:-80},{opacity:1,x:0,duration:.55,ease:'power3.out'},32);
+    tl.fromTo('#counter',{opacity:0,x:80},{opacity:1,x:0,duration:.55,ease:'power3.out'},32.2);
+    const counter={v:0}; tl.to(counter,{v:128000000,duration:6.8,ease:'power2.in',onUpdate:()=>{document.querySelector('#tokenNum').textContent=Math.floor(counter.v).toLocaleString('en-US');document.querySelector('#burnBar').style.width=(counter.v/128000000*100)+'%';}},32.4);
+    tl.to('#terminal',{opacity:0,duration:.3,ease:'power2.in'},39.3);
+    tl.to('#counter',{opacity:0,duration:.3,ease:'power2.in'},39.3);
+    tl.fromTo('#end',{clipPath:'inset(0 100% 0 0)'},{clipPath:'inset(0 0% 0 0)',duration:.55,ease:'power3.inOut'},39.6);
+    tl.fromTo('#end h2',{opacity:0,y:30},{opacity:1,y:0,duration:.55,ease:'expo.out'},39.85);
+    window.__timelines=window.__timelines||{};window.__timelines['s1-hook']=tl;
+  </script>
+</template>

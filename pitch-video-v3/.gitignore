@@ -1,0 +1,15 @@
+# HyperFrames runtime state and caches (regenerated locally)
+.hyperframes/artifacts/
+.hyperframes/preview/
+.hyperframes/*.lock/
+.hyperframes/video-state.json
+.hyperframes/video-state.json.invalid-*
+.hyperframes/render-outputs.json
+.hyperframes/history-id
+.waveform-cache/
+.thumbnails/
+
+# Build output and logs
+*.mp4
+*.log
+*.err
