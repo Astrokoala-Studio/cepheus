@@ -21,27 +21,14 @@ only: the records and fields needed for that question. Prefer CEP for query and 
 
 Step 3 — choose a presentation
 
-flow → explicit steps/transitions
+Choose one template by the question the reader needs to answer.
 
-timeline → ordered account
+- Reviewing an approval or a return path? Use **swimlanes** to follow each branch to its owner. Use **handoffs** when the question is which teams exchange work and which steps connect them.
+- Investigating a change? Use a **dependency trace** for one object’s neighbors and downstream paths, a **relationship matrix** for a direct connection between two named objects, or a **cluster atlas** to orient someone to a whole model.
+- Coordinating delivery? Use a **Gantt schedule** for overlapping intervals and dependencies, a **milestone calendar** for the events on one date, or a **status/owner board** for the team’s current queues.
+- Reviewing evidence? Use a **dossier** to compare fields on two records, or a **composition report** to show counts and shares and open the records behind a group.
 
-gantt → calendar schedule (items, date, end)
-
-infographic → grouped record counts with drill-down (items, group)
-
-kanban → work grouped by status
-
-table → comparisons
-
-graph/star-map → relationships
-
-map → locations
-
-card → one record
-
-default: one focused view.
-
-Copy a working [view template](templates/views/README.md) for a swimlane, handoff map, dependency trace or matrix, schedule, board, calendar journal, comparison sheet, distribution report or cluster atlas. Bind it to the actual project fields.
+Use Home to inspect or edit raw facts, `table` to share searchable rows, and `map` for places with coordinates. Copy the chosen `.cepv`, bind it to actual model fields, and describe one thing the reader can verify in it. Appearance is each reader’s saved preference. [Selection guide and worked examples](references/presentations.md#reusable-view-templates) · [Runnable templates / 中文选型指南](templates/views/README.md)
 
 Step 4 — write one `*.cepv`
 

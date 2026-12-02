@@ -14,18 +14,24 @@ renderer and carries presentation settings and saved layout. `validate
 
 ## Choose a presentation
 
-| Reader's task | Presentation | Dataset |
+### Reusable view templates
+
+Start from the decision the reader is making. These ten `.cepv` files all work against the same five release items, so you can try a different question without changing the facts. Copy an individual file and replace its selectors and field names with those in the project. [Sample facts](../templates/views/release.cep) · [中文选型指南](../templates/views/README.md)
+
+| Reader’s situation | Template | What the reader sees and can verify |
 | --- | --- | --- |
-| Explicit steps or dependencies | `flow` | `nodes`, optional `edges` |
-| Ordered events or steps | `timeline` | `items` |
-| Compare scheduled intervals | `gantt` | `items` |
-| Compare group sizes and inspect records | `infographic` | `items` |
-| Track work by state | `kanban` | `items`, optional `statuses` |
-| Compare properties | `table` | `rows` |
-| Inspect a record | `card` | `records` |
-| Locate places spatially | `map` | `places` |
-| Directed relationships | `graph` | `nodes`, optional `edges` |
-| Explore relationships | `star-map` | `nodes`, optional `edges`, `groups` |
+| Review an approval gate with the teams who own it. Where does failed verification go? | [Responsibility swimlanes](../templates/views/swimlanes.cepv) · `flow` | Steps occupy owner lanes. Select verification to see the labeled route to publication and the dashed rework route back to the build. Map `group`, `relations` and any `exceptionRelations` labels. |
+| Review a team boundary. Which steps does QA hand to Operations? | [Team handoffs](../templates/views/handoffs.cepv) · `graph` | Ribbons run from sending to receiving groups. Their width counts distinct directed step pairs. Select the QA → Operations ribbon to see the verification and publication records behind it. Bind `group` and directed links. |
+| Assess a change to one step. What links to it and what can be reached downstream? | [Dependency trace](../templates/views/dependencies.cepv) · `graph` | A focused object sits between its incoming and outgoing neighbors. Follow a neighbor or inspect the shortest downstream distance in the loaded graph. Monitoring is two hops from verification in the sample. |
+| Audit a list of interfaces. Does A have a direct connection to B? | [Relationship matrix](../templates/views/matrix.cepv) · `graph` | Rows are sources and columns are targets. Open a marked cell for its relationship label or follow its target. An empty cell means the selected data contains no direct edge for that pair. |
+| Coordinate release or testing windows. When do tasks overlap? | [Gantt schedule](../templates/views/schedule.cepv) · `gantt` | Bars share a date axis. Filter by owner and select a task for its interval and any explicitly linked predecessors and successors. Bind `date` and optionally `end`, `group` and `relations`. |
+| Run a stand-up. What is waiting for review and who owns the queue? | [Status and owner board](../templates/views/board.cepv) · `kanban` | Status columns show cards and counts. Switch to owner lanes to see both publication and monitoring under Operations. Bind `status` and `assignee`. Due dates and work-in-progress limits appear when configured. |
+| Prepare for a specific day. Which deliverables or reviews are scheduled? | [Milestone calendar](../templates/views/agenda.cepv) · `timeline` | Days with events are marked. Choose 10 February to find the publication entry and expand it for the bound details. A `date` containing a period label remains selectable as that period. |
+| Compare two records during a review. Which settings or responsibilities differ? | [Record dossier](../templates/views/dossier.cepv) · `card` | Search the index, put two records side by side and select **Differences only**. Each row compares one `details` field, including nested values and references. |
+| Explain a percentage and show what was counted. How much of the plan belongs to Operations? | [Composition report](../templates/views/composition.cepv) · `infographic` | The ranking shows Operations has 2 of 5 items (40%). With `group` and `options.breakdownField`, select Operations × Planned to see the two records behind that cell. |
+| Introduce a model to a new team member. Where does each object belong? | [Cluster atlas](../templates/views/atlas.cepv) · `star-map` | The index highlights members of the bound `clusterField`. Select the publication step to see its direct connections to verification and monitoring. |
+
+Use Home for finding and editing the underlying facts. For a shared table of named fields, bind `rows` to `table`. For a geographic question, bind `places` with latitude and longitude to `map`. The browser saves each reader’s theme choice across Home and views on the same origin.
 
 Use one focused view. Surrounding conversation carries the main explanation.
 Selection reveals detail. Arrows need explicit meaning ([flow edge
@@ -81,8 +87,9 @@ added when a selector sort has room within the runtime's four-field limit.
 
 The compiler automatically selects identities, mapped fields, configured
 reference fields and renderer defaults. Add extra fields with `fields: [...]`.
-Table/card selectors can retrieve complete bounded records when fields are
-omitted. Use `rows.fields` for a deliberate table projection.
+A table uses the runtime’s default identity columns when `rows.fields` is omitted.
+Use `rows.fields` to choose its columns and `details` to choose the fields in a dossier.
+A query with an explicit `select` keeps that projection.
 
 `locale`, `caption`, `compact`, `showTitle` are optional root properties.
 Other [renderer options](views.md) go in an `options` mapping. For `table`,
@@ -398,20 +405,4 @@ and the [view contract](views.md); keep that infrastructure reusable.
 
 Use `presentation: gantt` with `items`, `date` and optionally `end` (inclusive ISO calendar dates, YYYY-MM-DD). An absent end makes a one-day task. Unknown, invalid and reversed ranges stay in the list for inspection. Bind `group` to an owner and `options.relations` to reference fields for the selected task.
 
-Use `presentation: infographic` with `items` and `group`. Each record contributes once to its group's count and share of the loaded query. Without a grouping field the view uses object type. Select a group to see its records, then select a record to inspect its bound `summary` and `details`.
-
-## Reusable view templates
-
-The [template pack](../templates/views/README.md) ships with the portable skill. Each file is a complete ViewModel with an example query and field bindings. Opening the pack against its release model exercises the same built-ins used for the refund workflow.
-
-| Presentation | Binding or option | Interaction |
-| --- | --- | --- |
-| flow | `group`, `options.flowMode: swimlanes`, `options.relations` | Inspect responsibility lanes, labeled branches and receiving steps. `exceptionRelations` contains authored edge labels that get dashed routes. Switch to Canvas for free positioning. |
-| graph | `options.graphMode: handoffs` and `group` | Inspect directed transitions between groups, optionally include internal transitions, and open either endpoint. Ribbon widths count visible, distinct source–target pairs. |
-| graph | `options.graphMode: matrix` | Inspect a cell in the source-by-target matrix. The trace mode follows direct neighbors and reports shortest downstream distances within the loaded graph. |
-| gantt | `date`, `end`, `group`, `options.relations` | Fit the full date range, page daily or weekly, toggle dependency lines, or follow a predecessor or successor. Model relations run from the source item to the target. |
-| timeline | `options.timelineMode: agenda`, `date` | The calendar selects dates with events. Non-calendar labels remain selectable. The journal retains query order. |
-| kanban | `status`, `assignee`, optional `options.boardMode: owners` | Switch between ordinary status columns and owner swimlanes. Both share the same cards, filters and column definitions. |
-| card | `details`, optional `options.cardMode: compare` | Compare two records, including nested values and references, and filter to changed fields. |
-| infographic | `group`, optional `options.breakdownField` | Inspect group shares or select a cross-tab cell to read its records. |
-| star-map | `options.clusterField`, `options.relations` | Select a cluster in the index to highlight its members or open a member's connections. |
+Use `presentation: infographic` with `items` and `group`. Each record contributes once to its group's count and share of the loaded query. Without a grouping field the view uses object type. Set `options.breakdownField` for a second category. Select a group or cross-tab cell to see its records, then select a record for its bound `summary` and `details`.

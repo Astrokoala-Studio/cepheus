@@ -218,20 +218,18 @@ loop inside each view.
 
 | Module | Aliases and fields | Options |
 | --- | --- | --- |
-| `builtin:graph` | `nodes`: `$id`; `edges`: `$source`, `$target` | `label`, `labelField` (default `$id`) |
-| `builtin:star-map` | `nodes`: `$id`, `$type`; `edges`: `$source`, `$target`; optional `groups`: `$id`, `$members` | See below |
-| `builtin:flow` | `nodes`: `$id`, optional `label`, `summary`; optional `edges`: `$source`, `$target`, `label` | Svelte Flow + automatic layout; field mappings below |
-| `builtin:timeline` | `items`: `$id`, optional `label`, `summary`, `start`, `end` | Flowbite Svelte Timeline; field mappings below |
-| `builtin:kanban` | `items`: `$id` and desired card fields; optional `statuses`: `$id`, optional `label`, `order`, `wipLimit`, `color`, `description` | Column mapping, status map, expressions; see [Kanban](#kanban) |
+| `builtin:graph` | `nodes` with `$id` and optional `edges` with `$source`, `$target`, or node reference fields in `relations` | `graphMode` selects `trace` (default), `matrix` or `handoffs`. Handoffs also require `groupField`. |
+| `builtin:star-map` | `nodes`, directed links and optional `groups` with `$members` | `clusterField` groups the atlas and enables its member index. See [Star map](#star-map). |
+| `builtin:flow` | `nodes` and directed links | `flowMode: swimlanes` with `groupField` arranges steps by owner. `exceptionRelations` marks authored branch labels. The canvas supports automatic and saved layouts. |
+| `builtin:timeline` | `items` with a mapped date or order | `timelineMode: agenda` opens the date picker and journal. See [Timeline](#timeline). |
+| `builtin:gantt` | `items` with `dateField`, optional `endField`, `groupField` and `relations` | Inclusive ISO dates set the bars. Owner filtering and dependency lines use the mapped groups and references. |
+| `builtin:infographic` | `items` grouped by `groupField` (defaults to `$type`) | `breakdownField` adds a second category. Selecting a group or cross-tab cell lists its records. |
+| `builtin:kanban` | `items`, optional `statuses` with labels, order and work-in-progress limits | `statusField` maps cards to columns. `assigneeField` enables switching to owner lanes. `boardMode: owners` opens that grouping. See [Kanban](#kanban). |
 | `builtin:table` | `rows`: any projected table | `labels`: column labels in projection order; `pageSize` 50–200 (default: the dataset's `limit`); `density`: `comfortable` (default) or `compact`; `columnWidths`: per column, in pixels (`320`) or percent (`"24%"`); `searchPlaceholder`; `caption`: the toolbar's explanation line, where the `.cepv` caption arrives |
-| `builtin:card` | `records`: `$id` and desired fields | `id`: initial identity, `hideMissing`: omit missing fields |
+| `builtin:card` | `records` with `$id` and the fields to inspect | `detailFields` chooses comparison rows. `cardMode: compare` opens two records side by side. `id` sets the initial record and `hideMissing` hides missing fields. |
 | `builtin:map` | `places`: `$id`, numeric latitude/longitude and optional label/note/sources | See [Map](#map) |
 
-The graph is a lightweight SVG relationship view with directed arrowheads,
-keyboard selection and synchronized detail. It is not a large-graph layout
-engine. Supply all endpoints you want shown; edges with absent endpoints are not
-drawn. Built-ins do not infer pairwise connections from groups. Page CSS can style `.cepheus-table`, card `dl`,
-and the mount containers.
+Select both endpoints of each connection you want to show. The relationship views use explicit edges or mapped references. Group membership determines grouping. Each renderer inherits the reader’s theme from the host. [Template scenarios and examples](presentations.md#reusable-view-templates)
 
 The table reads as an index rather than a dumped result set. Column labels stay
 frozen while the body scrolls, only rows near the viewport exist in the DOM, and
