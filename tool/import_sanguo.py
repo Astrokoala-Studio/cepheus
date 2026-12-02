@@ -2,7 +2,7 @@
 
 pip install -r tool/sanguo-requirements.txt
 python tool/import_sanguo.py
-The downloaded HTML cache stays in .dart_tool; source metadata accompanies .cep.
+The downloaded HTML cache stays in target; source metadata accompanies .cep.
 """
 
 from __future__ import annotations
@@ -16,12 +16,12 @@ import sys
 from datetime import datetime, timezone
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / '.dart_tool/sanguo-python'))
+sys.path.insert(0, str(ROOT / 'target/sanguo-python'))
 from bs4 import BeautifulSoup
 from opencc import OpenCC
 import requests
 
-CACHE = ROOT / '.dart_tool/sanguo-source'
+CACHE = ROOT / 'target/sanguo-source'
 DEST = ROOT / 'examples/三国演义'
 BASE = 'https://zh.wikisource.org/zh-hans/三國演義'
 CONVERT = OpenCC('t2s')

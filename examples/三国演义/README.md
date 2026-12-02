@@ -147,12 +147,10 @@ cepheus serve --root "examples/三国演义" --presentation "关系星图.html"
 python -m pip install -r tool/sanguo-requirements.txt
 python -X utf8 tool/import_sanguo.py
 python -X utf8 tool/index_sanguo.py
-dart run tool/verify_sanguo.dart
-# 检查已安装的原生 MCP 进程也能读取全文项目：
-dart run tool/verify_sanguo.dart "C:\Users\wu\AppData\Local\Pub\Cache\bin\cepheus.exe"
+cargo test --locked --test sanguo
 ```
 
-下载缓存位于仓库 `.dart_tool/sanguo-source`。导入器只生成回目和来源清单；索引器只
+下载缓存位于仓库 `target/sanguo-source`。导入器只生成回目和来源清单；索引器只
 生成自己的 `索引/` 文件和覆盖统计，不改写人工编写的简传与事件。修改结构化引用后
 重新运行索引器，以同步派生有向边。
 

@@ -3,7 +3,7 @@
 [![CI](https://github.com/Astrokoala-Studio/cepheus/actions/workflows/ci.yml/badge.svg)](https://github.com/Astrokoala-Studio/cepheus/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-Cepheus 是一个“知识即程序”的独立 Dart runtime。`.cep` 文件记录事实、对象、属性、
+Cepheus 是一个“知识即程序”的独立 Rust runtime。`.cep` 文件记录事实、对象、属性、
 有向关系和群体；runtime 在内存中增量编译，为 CLI、MCP 和 presentation web server
 提供同一个查询模型。Cepheus 用于快速跟用户沟通、交换信息和对齐，呈现经常嵌入
 其他产品或对话。Agent 读相关的极简 CEP、查询 runtime、选择已有 presentation，
@@ -26,16 +26,15 @@ cepheus serve --root . --viewmodel knowledge/cepheus/工作原理.cepv
 
 ## 安装与运行
 
-开发环境需要 Dart SDK >= 3.6：
+从 [GitHub Releases](https://github.com/Astrokoala-Studio/cepheus/releases) 下载平台压缩包，解压后将 `cepheus`（Windows 为 `cepheus.exe`）加入 PATH。
+从源码安装可使用 rustup 和 Cargo：
 
 ```sh
-dart pub get
-dart pub global activate --source path . --overwrite
+cargo install --locked --path .
 cepheus status --root examples/三国
 ```
 
-将 Dart 提示的 Pub Cache `bin` 加入 PATH 后可直接使用 `cepheus`。也可使用
-`dart run bin/cepheus.dart` 代替 `cepheus`。默认将 `--root` 本身视为项目；
+在仓库内也可以运行 `cargo run --locked -- status --root examples/三国`。默认将 `--root` 本身视为项目；
 多项目服务可以使用 `--root examples --project 三国`。项目只能位于授权 root 内。
 
 使用 `.cepignore` 控制递归发现，格式与 `.gitignore` 一样，支持目录、通配符、`**`、
@@ -43,17 +42,36 @@ cepheus status --root examples/三国
 显式选择的项目从自己的目录开始读取规则，因此 `--root examples/三国演义` 仍可完整加载
 示例。用法见 [发现与忽略规则](skills/cepheus/references/model.md#discovery-and-cepignore)。
 
-构建不依赖 Dart 安装的单个原生可执行文件：
+构建本机单文件可执行程序：
 
 ```sh
-dart run tool/build.dart
-# Windows: dist/cepheus.exe; macOS/Linux: dist/cepheus
+cargo build --locked --release
+# Windows: target/release/cepheus.exe
+# macOS / Linux: target/release/cepheus
 ```
 
-原生文件内嵌 web shell、browser SDK、内置 views 和 agent skill，换一个工作目录也能
-运行。目标平台的文件需要在该平台构建；本仓库不宣称已验证其他平台。
-开发时修改 `web/` 或 `skills/cepheus/` 后运行 `dart run tool/bundle.dart`；build 已包含
-这一步。`CEPHEUS_WEB_DIR` 可以覆盖内置 web 资源以便开发。
+Cargo 会把 `web/` 和 `skills/cepheus/` 打入二进制。修改 `ui/src/` 后用
+`npm ci --prefix ui` 和 `npm run build --prefix ui` 重新生成组件。开发时可用
+`CEPHEUS_WEB_DIR` 指向本地 web 目录。
+
+### 自动发布
+
+推送与 `Cargo.toml` 版本匹配的 `vX.Y.Z` 标签后，GitHub Actions 会构建以下压缩包并发布到同一 GitHub Release。可用随包发布的 `SHA256SUMS` 校验下载。拉取请求也会运行同一套构建和测试，并将压缩包上传至该次 CI 的 Artifacts。
+
+| 平台 | 架构 | 发布文件 |
+| --- | --- | --- |
+| Windows | x86-64 | `cepheus-windows-x64.zip` |
+| macOS | Apple Silicon | `cepheus-macos-arm64.tar.gz` |
+| Linux | x86-64（glibc） | `cepheus-linux-x64.tar.gz` |
+| 鸿蒙 PC | ARM64（OHOS ABI） | `cepheus-harmonyos-pc-arm64.tar.gz` |
+
+鸿蒙包提供原生命令行程序，可在支持执行本地二进制的 ARM64 鸿蒙终端中使用。交叉构建使用 OpenHarmony 5.1 公共 SDK，可在 x86-64 Linux 上复现：
+
+```sh
+rustup target add aarch64-unknown-linux-ohos
+tool/ohos/install-sdk.sh "$HOME/.cache/cepheus-ohos-sdk"
+OHOS_NATIVE_HOME="$HOME/.cache/cepheus-ohos-sdk/native" tool/ohos/build.sh
+```
 
 ## CLI
 
@@ -412,36 +430,19 @@ create（类型须已存在，已有字段遵守观测值形态）；批量源�
 
 ## 验证
 
-版本号以 `pubspec.yaml` 为准。修改后运行 `dart run tool/sync_version.dart`；
-构建和 smoke 会检查版本及内嵌资源是否同步。
+CLI 和 MCP 从 `Cargo.toml` 读取同一版本号。运行 Rust 和前端测试：
 
 ```sh
-dart analyze
-dart run tool/smoke.dart
-dart run tool/verify_init.dart
-dart run tool/verify.dart
-dart run tool/verify_browser.dart
-dart run tool/verify_browser_relevance.dart
-dart run tool/verify_browser_relations.dart
-dart run tool/verify_wire.dart
-dart run tool/verify_update.dart
-dart run tool/verify_watch.dart
-dart run tool/verify_layout.dart
-dart run tool/verify_star_map.dart
-dart run tool/verify_cepv.dart
-dart run tool/verify_info_cards.dart
-dart run tool/verify_kanban.dart
-dart run tool/verify_presentations.dart
-dart run tool/build.dart
-dart run tool/verify.dart dist/cepheus.exe
+cargo test --locked
+npm ci --prefix ui
+npm test --prefix ui
 ```
 
-verify 使用隔离临时项目检查项目范围、HTML spec、跨 dataset revision 一致性、
-失败保留与修复、CLI 退出码、常驻 MCP 分页、HTTP、内嵌资源和 skill 导出。
-在 Windows Edge 上检查旧标签页与新关联设置的兼容、迁移和恢复：
+浏览器端到端检查使用 release 可执行文件和 Playwright：
 
 ```sh
-npm install --prefix .dart_tool/browser-check --no-package-lock playwright
+cargo build --locked --release
+npm install --prefix target/browser-check --no-package-lock playwright
 node tool/verify_browser_storage.mjs
 node tool/verify_browser_editing.mjs
 node tool/verify_browser_search.mjs

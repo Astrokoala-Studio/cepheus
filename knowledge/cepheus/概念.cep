@@ -11,21 +11,21 @@
   简介: UTF-8 文本，用对象、属性、引用、有向关系和群体记录事实。
   处理: @ModelParser
   边界: 不执行表达式；不包含布局与交互。
-  代码: lib/src/core/parser.dart
+  代码: src/core/parser.rs
 
 文件格式 CEPV格式
   名称: .cepv · 绑定与呈现状态
   简介: 使用 CEP 语法选择呈现、查询记录与映射字段，也保存用户拖动后的节点位置。
   处理: @ViewModelCompiler
   边界: 单个 ViewModel 单独编译，不进入事实模型；InfoCard 类型默认值使用独立的 CEPV 文件。
-  代码: lib/src/view_model_source.dart
+  代码: src/presentation/view_model.rs
 
 文件格式 忽略配置
   名称: .cepignore · 发现范围
   简介: 使用 gitignore 格式，排除模型与默认卡片的递归发现路径。
   处理: @CepIgnore
   边界: 从选中的项目根开始继承；不会读取该根以外的祖先规则。
-  代码: lib/src/core/ignore.dart
+  代码: src/core/ignore.rs
 
 文件格式 HTML组合
   名称: .html · 高级组合

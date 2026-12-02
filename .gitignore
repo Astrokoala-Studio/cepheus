@@ -1,5 +1,4 @@
-.dart_tool/
-.packages
+/target/
 build/
 dist/
 __pycache__/

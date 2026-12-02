@@ -1,7 +1,7 @@
 # Cepheus model syntax
 
 Files are UTF-8 `.cep`. Discovery is recursive within the selected project,
-respecting `.cepignore` and excluding `.git`, `.dart_tool`, and `node_modules`;
+respecting `.cepignore` and excluding build and dependency directories such as `.git`, `target`, and `node_modules`;
 source links are not followed.
 The model has objects, directed relations, and groups. Authoring needs no
 declared field schema and there is no executable expression language; writes

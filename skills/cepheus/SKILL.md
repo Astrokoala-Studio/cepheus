@@ -135,7 +135,7 @@ cepheus serve --root /path/to/project --viewmodel answer.cepv
 
 ## Access the runtime
 
-Entry → connected `cepheus_*` MCP tools, else `cepheus`, else `dart run /path/to/cepheus/bin/cepheus.dart` in a source checkout. Pass `--root /path/to/project`; `--project` selects a subdirectory of an authorized root. The current directory is not assumed to hold the executable or the model.
+Entry → connected `cepheus_*` MCP tools, else `cepheus`, else `cargo run --locked --manifest-path /path/to/cepheus/Cargo.toml --` in a source checkout. Pass `--root /path/to/project`; `--project` selects a subdirectory of an authorized root. The current directory is not assumed to hold the executable or the model.
 
 Setup
 

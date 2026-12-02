@@ -1,0 +1,90 @@
+name: Build release packages
+
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  views:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: ui/package-lock.json
+      - run: npm ci --prefix ui
+      - run: npm test --prefix ui
+
+  package:
+    name: ${{ matrix.platform }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: linux-x64
+            os: ubuntu-24.04
+            target: x86_64-unknown-linux-gnu
+          - platform: windows-x64
+            os: windows-2022
+            target: x86_64-pc-windows-msvc
+          - platform: macos-arm64
+            os: macos-15
+            target: aarch64-apple-darwin
+          - platform: harmonyos-pc-arm64
+            os: ubuntu-24.04
+            target: aarch64-unknown-linux-ohos
+    runs-on: ${{ matrix.os }}
+    env:
+      TARGET: ${{ matrix.target }}
+      PLATFORM: ${{ matrix.platform }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - run: rustup target add "$TARGET"
+      - name: Check matching release tag
+        if: github.ref_type == 'tag'
+        run: |
+          version=$(cargo metadata --locked --no-deps --format-version 1 | jq -r '.packages[0].version')
+          test "v$version" = "$GITHUB_REF_NAME"
+      - name: Test and compile native executable
+        if: matrix.platform != 'harmonyos-pc-arm64'
+        run: |
+          cargo test --locked --target "$TARGET"
+          cargo build --locked --release --target "$TARGET"
+          "target/$TARGET/release/cepheus" --version
+          "target/$TARGET/release/cepheus" validate --root examples/三国 --json
+      - name: Cache verified OpenHarmony SDK
+        if: matrix.platform == 'harmonyos-pc-arm64'
+        id: sdk
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/ohos-sdk
+          key: ohos-native-linux-${{ hashFiles('tool/ohos/install-sdk.sh') }}
+      - name: Install OpenHarmony SDK
+        if: matrix.platform == 'harmonyos-pc-arm64' && steps.sdk.outputs.cache-hit != 'true'
+        run: tool/ohos/install-sdk.sh "$RUNNER_TEMP/ohos-sdk"
+      - name: Compile and verify HarmonyOS ARM64 ELF
+        if: matrix.platform == 'harmonyos-pc-arm64'
+        run: OHOS_NATIVE_HOME="$RUNNER_TEMP/ohos-sdk/native" tool/ohos/build.sh
+      - name: Package archive
+        if: runner.os != 'Windows'
+        run: |
+          mkdir dist
+          tar -czf "dist/cepheus-$PLATFORM.tar.gz" -C "target/$TARGET/release" cepheus
+      - name: Package Windows executable
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Path dist
+          Compress-Archive "target/$env:TARGET/release/cepheus.exe" "dist/cepheus-$env:PLATFORM.zip"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cepheus-${{ matrix.platform }}
+          path: dist/*
+          if-no-files-found: error

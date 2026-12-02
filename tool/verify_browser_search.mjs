@@ -6,11 +6,11 @@ import {tmpdir} from 'node:os';
 import path from 'node:path';
 import assert from 'node:assert/strict';
 const repo=path.dirname(path.dirname(fileURLToPath(import.meta.url)));
-const {chromium}=createRequire(path.join(repo,'.dart_tool/browser-check/package.json'))('playwright');
+const {chromium}=createRequire(path.join(repo,'target/browser-check/package.json'))('playwright');
 const root=await mkdtemp(path.join(tmpdir(),'cepheus-browser-ime-'));
 const facts='人物 曹操\n  姓名: 曹操\n  简介: 魏武帝\n人物 曹丕\n  姓名: 曹丕\n  简介: 魏文帝\n  对手: @孙吴\n人物 刘备\n  姓名: 刘备\n  简介: 汉昭烈帝\n阵营 孙吴\n  名称: 孙吴\n  别名: 东吴\n回目 前事\n  正文: 关于孙吴的故事\n';
 const source=path.join(root,'facts.cep');await writeFile(source,facts);
-const server=spawn(path.join(repo,'dist',process.platform==='win32'?'cepheus.exe':'cepheus'),['serve','--root',root,'--port','0'],{windowsHide:true,env:{...process.env,CEPHEUS_WEB_DIR:path.join(repo,'web')}});
+const server=spawn(path.join(repo,'target','release',process.platform==='win32'?'cepheus.exe':'cepheus'),['serve','--root',root,'--port','0'],{windowsHide:true,env:{...process.env,CEPHEUS_WEB_DIR:path.join(repo,'web')}});
 let browser;
 try {
  const base=await new Promise((resolve,reject)=>{server.on('error',reject);server.stdout.on('data',chunk=>{const match=String(chunk).match(/listening on (http:\/\/[^\s]+)/);if(match)resolve(match[1]);});server.on('exit',code=>reject(new Error('Server exited: '+code)));});

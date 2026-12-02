@@ -6,7 +6,7 @@ import {tmpdir} from 'node:os';
 import path from 'node:path';
 import assert from 'node:assert/strict';
 const repo=path.dirname(path.dirname(fileURLToPath(import.meta.url)));
-const {chromium}=createRequire(path.join(repo,'.dart_tool/browser-check/package.json'))('playwright');
+const {chromium}=createRequire(path.join(repo,'target/browser-check/package.json'))('playwright');
 const root=await mkdtemp(path.join(tmpdir(),'cepheus-reference-surfaces-'));
 await writeFile(path.join(root,'.cepignore'),'/other/\n');await mkdir(path.join(root,'other'));
 await writeFile(path.join(root,'facts.cep'),'Person Ada\n  label: Ada\n  summary: A concise biography\n  team: @Lab\n  sources: ["https://example.org/ada", "javascript:alert(1)"]\nPlace Lab\n  label: Research lab\n  note: A shared workplace\nThing Plain\n  note: No custom card\nEvent event\n  label: Review\n  order: 1\n  actor: @Ada\n  location: @Lab\n  fallback: @Plain\n  nested:\n    actor: @Ada\n  literal: "@NotAReference"\n');
@@ -21,7 +21,7 @@ window.a=createViewContext({project:'.'});window.b=createViewContext({project:'o
 for(const context of [a,b])context.refreshReferences({model:{revision:1},views:[{options:{locale:'zh'}}]});
 renderValue(document.querySelector('#a'),{$map:{person:{$ref:'Ada'}}});renderValue(document.querySelector('#b'),{$ref:'Ada'});window.ready=true;
 </script>`);
-const server=spawn(path.join(repo,'dist',process.platform==='win32'?'cepheus.exe':'cepheus'),['serve','--root',root,'--port','0'],{windowsHide:true,env:{...process.env,CEPHEUS_WEB_DIR:path.join(repo,'web')}});
+const server=spawn(path.join(repo,'target','release',process.platform==='win32'?'cepheus.exe':'cepheus'),['serve','--root',root,'--port','0'],{windowsHide:true,env:{...process.env,CEPHEUS_WEB_DIR:path.join(repo,'web')}});
 let browser;
 try {
  const base=await new Promise((resolve,reject)=>{server.on('error',reject);server.stdout.on('data',chunk=>{const match=String(chunk).match(/listening on (http:\/\/[^\s]+)/);if(match)resolve(match[1]);});server.on('exit',code=>reject(new Error('Server exited: '+code)));});

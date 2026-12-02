@@ -113,7 +113,7 @@ to selection or the supplied scene. No frontend build tool, component framework,
 or vendor SDK is required.
 
 Presentations and view JavaScript are trusted project-authored active web content,
-not a sandbox. The Dart compiler never executes them. Keep untrusted text out of
+not a sandbox. The presentation compiler never executes them. Keep untrusted text out of
 `innerHTML`; use text nodes. Project asset URLs are scoped by the HTTP server.
 
 ## Embedded spec

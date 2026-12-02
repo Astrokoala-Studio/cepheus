@@ -38,13 +38,13 @@ Use Node.js 22+ and the committed lockfile:
 npm ci --prefix ui
 npm run build --prefix ui
 npm test --prefix ui
-dart run tool/bundle.dart
+cargo build --locked
 ```
 
 `build.mjs` compiles the Svelte sources, generates only the timeline's Tailwind
 utilities, and splits shared runtime code into local ES modules. The output in
-`web/views/compiled/` is checked in so a normal Dart/native build does not require
-Node, npm, a frontend dev server or network access. `tool/build.dart` checks the
+`web/views/compiled/` is checked in so a normal Rust build does not require
+Node, npm, a frontend dev server or network access. The Cargo build script checks the
 source and output fingerprints and rejects stale generated assets.
 
 All styles live inside each mount's Shadow DOM. Each mount owns its component
@@ -72,14 +72,13 @@ of the two Flowbite components avoid bundling unrelated UI components or charts.
 
 ```sh
 npm test --prefix ui
-dart run tool/verify_kanban.dart
-dart run tool/verify_presentations.dart
+cargo test --locked
 ```
 
 `tool/fixtures/kanban-views.html` is a real-browser fixture for the kanban
 component. It checks catalog order, text escaping, WIP over-limit, rule-based
 assignment, progress, search, selection retention, disposal and malformed rules.
-`tool/verify_kanban.dart` checks the Dart-side binding and validation contract.
+The Rust runtime validates the bindings when it loads each scene.
 
 `tool/fixtures/presentation-views.html` is a real-browser integration fixture.
 Serve a temporary project containing that file with `CEPHEUS_WEB_DIR` pointing

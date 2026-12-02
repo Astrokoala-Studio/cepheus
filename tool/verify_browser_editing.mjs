@@ -6,12 +6,12 @@ import {tmpdir} from 'node:os';
 import path from 'node:path';
 import assert from 'node:assert/strict';
 const repo=path.dirname(path.dirname(fileURLToPath(import.meta.url)));
-const {chromium}=createRequire(path.join(repo,'.dart_tool/browser-check/package.json'))('playwright');
+const {chromium}=createRequire(path.join(repo,'target/browser-check/package.json'))('playwright');
 const root=await mkdtemp(path.join(tmpdir(),'cepheus-browser-edit-'));
 const facts=path.join(root,'facts.cep'), extra=path.join(root,'extra.cep');
 await writeFile(facts,'\ufeff# Keep this comment\r\nItem A\r\n  name: Alpha\r\n  score: 1\r\n  active: true\r\n  friend: @B\r\n  tags: [old, @B]\r\n  settings:\r\n    theme: dark\r\n    flags: [one, @B]\r\n  关系\r\n    @B\r\n      weight: 2\r\n\r\nItem B\r\n  name: Beta\r\n\r\n关系 Team\r\n  [@A, @B]\r\n\r\nItem A\r\n  secondary: Another declaration\r\n');
 await writeFile(extra,'Item A\n  note: Another definition\n');
-const server=spawn(path.join(repo,'dist',process.platform==='win32'?'cepheus.exe':'cepheus'),['serve','--root',root,'--port','0'],{windowsHide:true,env:{...process.env,CEPHEUS_WEB_DIR:path.join(repo,'web')}});
+const server=spawn(path.join(repo,'target','release',process.platform==='win32'?'cepheus.exe':'cepheus'),['serve','--root',root,'--port','0'],{windowsHide:true,env:{...process.env,CEPHEUS_WEB_DIR:path.join(repo,'web')}});
 let browser;
 try {
  const base=await new Promise((resolve,reject)=>{server.on('error',reject);server.stdout.on('data',chunk=>{const match=String(chunk).match(/listening on (http:\/\/[^\s]+)/);if(match)resolve(match[1]);});server.on('exit',code=>reject(new Error('Server exited: '+code)));});
