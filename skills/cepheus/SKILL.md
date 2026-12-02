@@ -1,12 +1,7 @@
-***
-
+---
 name: cepheus
-
 description: Use Cepheus for quick communication, information exchange and alignment through minimal .cep models, runtime queries and reusable presentations. Select a presentation and write one .cepv ViewModel; use the standalone CLI, MCP or embedded web server.
-
-
-
-***
+---
 
 # Cepheus
 
