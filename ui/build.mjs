@@ -18,7 +18,7 @@ await rm(outputRoot, { recursive: true, force: true });
 await mkdir(outputRoot, { recursive: true });
 const warnings = new Set();
 const result = await build({
-  entryPoints: { flow: 'src/flow.svelte.js', timeline: 'src/timeline.svelte.js', kanban: 'src/kanban.svelte.js', map: 'src/map.js', 'map-worker':'node_modules/maplibre-gl/dist/maplibre-gl-worker.mjs' },
+  entryPoints: { gantt: 'src/gantt.svelte.js', infographic: 'src/infographic.svelte.js', graph: 'src/graph.svelte.js', dossier: 'src/dossier.svelte.js', flow: 'src/flow.svelte.js', timeline: 'src/timeline.svelte.js', kanban: 'src/kanban.svelte.js', map: 'src/map.js', 'map-worker':'node_modules/maplibre-gl/dist/maplibre-gl-worker.mjs' },
   bundle: true, minify: true, splitting: true, format: 'esm', platform: 'browser', target: 'es2022',
   define: { 'process.env.NODE_ENV': '"production"' }, conditions: ['svelte', 'browser', 'production'],
   outdir: outputRoot, chunkNames: 'shared-[hash]', loader: { '.css': 'text' }, metafile: true,
@@ -70,4 +70,4 @@ sources['../web/client.js'] = fingerprint(await readFile(path.join(ui, '../web/c
 await writeFile(path.join(outputRoot, 'build.json'), JSON.stringify({
   hashFormat: 'utf8-lf-sha256', packages: Object.fromEntries(sorted.map(([name, { version, license }]) => [name, { version, license }])), files, sources,
 }, null, 2) + '\n');
-console.log(`Built flow + timeline + kanban + map (${packages.size} bundled packages; licenses retained).`);
+console.log(`Built component views (${packages.size} bundled packages; licenses retained).`);

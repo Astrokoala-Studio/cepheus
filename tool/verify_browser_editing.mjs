@@ -9,7 +9,7 @@ const repo=path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const {chromium}=createRequire(path.join(repo,'.dart_tool/browser-check/package.json'))('playwright');
 const root=await mkdtemp(path.join(tmpdir(),'cepheus-browser-edit-'));
 const facts=path.join(root,'facts.cep'), extra=path.join(root,'extra.cep');
-await writeFile(facts,'\ufeff# Keep this comment\r\nItem A\r\n  name: Alpha\r\n  score: 1\r\n  active: true\r\n  friend: @B\r\n  tags: [old, @B]\r\n  settings:\r\n    theme: dark\r\n    flags: [one, @B]\r\n  关系\r\n    @B\r\n      weight: 2\r\n\r\nItem B\r\n  name: Beta\r\n\r\n关系 Team\r\n  [@A, @B]\r\n\r\nItem A\r\n  secondary: Another declaration\r\n');
+await writeFile(facts,'\ufeff# Keep this comment\r\nItem A\r\n  name: Alpha\r\n  score: 1\r\n  active: true\r\n  friend: @B\r\n  tags: [old, @B, true, 1]\r\n  settings:\r\n    theme: dark\r\n    flags: [one, @B]\r\n  关系\r\n    @B\r\n      weight: 2\r\n\r\nItem B\r\n  name: Beta\r\n\r\n关系 Team\r\n  [@A, @B]\r\n\r\nItem A\r\n  secondary: Another declaration\r\n');
 await writeFile(extra,'Item A\n  note: Another definition\n');
 const server=spawn(path.join(repo,'dist',process.platform==='win32'?'cepheus.exe':'cepheus'),['serve','--root',root,'--port','0'],{windowsHide:true,env:{...process.env,CEPHEUS_WEB_DIR:path.join(repo,'web')}});
 let browser;
@@ -25,8 +25,8 @@ try {
  const value=()=>page.getByLabel('值',{exact:true});
  const type=()=>page.getByLabel('值类型',{exact:true});
  async function edit(name){await page.getByRole('button',{name:'修改字段：'+name,exact:true}).click();await editor.waitFor();assert.equal(await page.getByRole('dialog').count(),0,'Editing happens inside the property row without a popup');assert.equal(await page.locator('.mb-property [data-field-form]').count(),1);assert.equal(await type().count(),0,'Existing fields have no type switch');}
- async function save(){await editor.getByRole('button',{name:'保存',exact:true}).click();await page.waitForFunction(()=>!document.querySelector('[data-field-form]')||!!document.querySelector('[data-field-form] [role="alert"]'));assert.equal(await editor.getByRole('alert').count(),0,await editor.getByRole('alert').allTextContents());await idle();}
- async function remove(name){await edit(name);await editor.getByRole('button',{name:'删除字段：'+name,exact:true}).click();await page.waitForFunction(()=>!document.querySelector('[data-field-form]')||!!document.querySelector('[data-field-form] [role="alert"]'));assert.equal(await editor.getByRole('alert').count(),0,await editor.getByRole('alert').allTextContents());await idle();assert.equal(Object.hasOwn((await record()).props,name),false);}
+ async function save(){await editor.getByRole('button',{name:'保存',exact:true}).click();await page.waitForFunction(()=>!document.querySelector('[data-field-form]')||!!document.querySelector('[data-field-form] [role="alert"]'));assert.equal(await editor.getByRole('alert').count(),0,(await editor.getByRole('alert').allTextContents()).join(' / '));await idle();}
+ async function remove(name){await edit(name);await editor.getByRole('button',{name:'删除字段：'+name,exact:true}).click();await page.waitForFunction(()=>!document.querySelector('[data-field-form]')||!!document.querySelector('[data-field-form] [role="alert"]'));assert.equal(await editor.getByRole('alert').count(),0,(await editor.getByRole('alert').allTextContents()).join(' / '));await idle();assert.equal(Object.hasOwn((await record()).props,name),false);}
  async function undo(){await page.getByRole('button',{name:'撤销',exact:true}).click();await editor.waitFor({state:'hidden'});await idle();}
  async function record(id='A'){return (await (await fetch(base+'api/browser?'+new URLSearchParams({mode:'record',id}))).json()).result.record;}
  async function add(name,kind,text){await page.getByRole('button',{name:'＋ 字段',exact:true}).click();await field().fill(name);assert.equal(await type().count(),0,'New fields infer their type without a dropdown');assert.match(await page.locator('#mb-new-field-hint').innerText(),/@名字/);await value().fill(kind==='text'?JSON.stringify(text):kind==='null'?'null':text);assert.equal(await page.getByLabel('写入来源',{exact:true}).count(),0,'New fields choose their definition automatically');assert.equal(await editor.getByRole('button',{name:'保存',exact:true}).isEnabled(),true);await save();}
@@ -53,7 +53,7 @@ try {
  assert.equal(await value().inputValue(),'@Missing','Failed edits retain the draft');
  await value().fill('@A');await save();assert.deepEqual((await record()).props.friend,{$ref:'A'});
  await edit('tags');await value().fill('other: map');await editor.getByRole('button',{name:'保存',exact:true}).click();await editor.getByRole('alert').waitFor();
- assert.deepEqual((await record()).props.tags,['old',{$ref:'B'}],'A list edit cannot become a mapping');
+ assert.deepEqual((await record()).props.tags,['old',{$ref:'B'},true,1],'A list edit cannot become a mapping');
  await value().fill('[changed, @B, false, 0]');await save();
  assert.deepEqual((await record()).props.tags,['changed',{$ref:'B'},false,0]);
  const beforeMap=await readFile(facts,'utf8');await edit('settings');const mapText=await value().inputValue();

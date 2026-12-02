@@ -1,15 +1,11 @@
 import { rows, display, isMissing } from '/cepheus/client.js';
 
-const palette = ['#e8c886', '#8fc7ff', '#d39bff', '#8ee5c2', '#ff9f9f', '#f3d37a', '#9fd6ff', '#c5b6ff'];
+const palette = ['#ff8767', '#b4d2c0', '#ffce90', '#99c8d2', '#e5a4aa', '#c3b8d6', '#cdd88c', '#a4bce4'];
 const hashString = (value) => {
   let hash = 2166136261;
   for (const code of String(value)) hash = Math.imul(hash ^ code.codePointAt(0), 16777619);
   return hash >>> 0;
 };
-function seeded(seed) {
-  let state = seed || 1;
-  return () => { state ^= state << 13; state ^= state >>> 17; state ^= state << 5; return (state >>> 0) / 4294967296; };
-}
 const text = (value, fallback = '') => value == null || isMissing(value) ? fallback : display(value);
 const escapeHtml = (value) => String(value).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 function references(value) {
@@ -45,8 +41,10 @@ export function graphData(data, options = {}) {
     }
   }
   for (const node of nodes.values()) {
-    for (const field of options.referenceFields ?? []) {
-      for (const target of references(node.record[field])) edge(node.id, target, [field]);
+    for (const field of options.relations ?? options.referenceFields ?? []) {
+      const override = options.relationOverrides?.[field];
+      const label = typeof override === 'string' ? override : override?.label ?? field;
+      for (const target of references(node.record[field])) edge(node.id, target, label ? [label] : []);
     }
   }
   for (const alias of aliases('groups')) {
@@ -71,22 +69,22 @@ const style = `
   :host{display:block;position:relative;height:100%;min-height:320px;min-width:0;container-type:inline-size;color:#f2ede2;color-scheme:dark;font:13px ui-sans-serif,system-ui,-apple-system,"Microsoft YaHei",sans-serif}
   *{box-sizing:border-box} [hidden]{display:none!important} button,input,select{font:inherit} button,select{cursor:pointer}
   button:focus-visible,input:focus-visible,select:focus-visible,canvas:focus-visible{outline:2px solid #e8c886;outline-offset:3px}
-  .view{height:100%;display:grid;grid-template-rows:auto minmax(0,1fr) auto;background:#060810;overflow:hidden;border:1px solid #202531;border-radius:inherit}
-  .toolbar{display:flex;align-items:center;gap:14px;padding:13px 18px;border-bottom:1px solid #202531;background:#0a0d15;position:relative;z-index:3;flex-wrap:wrap}
-  .title{font-weight:600;letter-spacing:.03em;white-space:nowrap}.title::before{content:'✦';color:#e8c886;margin-right:9px}
+  .view{height:100%;display:grid;grid-template-rows:auto minmax(0,1fr) auto;background:#1b2326;overflow:hidden;border:1px solid #202531;border-radius:inherit}
+  .toolbar{display:flex;align-items:center;gap:14px;padding:13px 18px;border-bottom:1px solid #202531;background:#1b2326;position:relative;z-index:3;flex-wrap:wrap}
+  .title{font-weight:600;letter-spacing:.03em;white-space:nowrap}.title::before{content:'';display:inline-block;width:8px;height:18px;background:#ff805e;vertical-align:middle;margin-right:10px}
   .count{font-size:11px;color:#9198aa;white-space:nowrap}.search-wrap{margin-left:auto;position:relative;min-width:140px;width:clamp(160px,26%,300px)}
-  input{width:100%;height:34px;padding:0 12px;background:#151a25;color:#f2ede2;border:1px solid #303747;border-radius:8px}
-  select{height:34px;max-width:120px;background:#151a25;color:#bfc5d3;border:1px solid #303747;border-radius:8px;padding:0 9px;font-size:11px}
-  .results{position:absolute;top:41px;left:0;right:0;max-height:300px;overflow:auto;background:#111621;border:1px solid #3c3c37;border-radius:8px;box-shadow:0 16px 30px #0009}
+  input{width:100%;height:34px;padding:0 12px;background:#151a25;color:#f2ede2;border:1px solid #303747;border-radius:4px}
+  select{height:34px;max-width:120px;background:#151a25;color:#bfc5d3;border:1px solid #303747;border-radius:4px;padding:0 9px;font-size:11px}
+  .results{position:absolute;top:41px;left:0;right:0;max-height:300px;overflow:auto;background:#111621;border:1px solid #3c3c37;border-radius:4px;box-shadow:0 16px 30px #0009}
   .result{display:flex;gap:10px;width:100%;padding:10px 12px;border:0;background:none;color:#f2ede2;text-align:left}.result:hover,.result:focus{background:#28281f}.result small{color:#9099ad;margin-left:auto}
   .no-results{padding:14px;color:#9da6b8;font-size:12px}.stage{position:relative;min-height:0;overflow:hidden}.canvas{width:100%;height:100%;display:block;cursor:grab;touch-action:none}.canvas.dragging{cursor:grabbing}
   .legend{position:absolute;top:18px;left:18px;display:flex;gap:9px 15px;flex-wrap:wrap;max-width:min(70%,650px);pointer-events:none;font-size:10px;color:#a1aabd}
   .key{white-space:nowrap}.key i{display:inline-block;width:6px;height:6px;border-radius:50%;margin-right:5px}
-  .card{position:absolute;width:250px;max-width:calc(100% - 24px);padding:15px;border:1px solid #6d5b3c;border-radius:10px;background:linear-gradient(#171d2bef,#0c101bf7);box-shadow:0 14px 40px #0008;z-index:2;pointer-events:none;overflow-wrap:anywhere}
+  .card{position:absolute;width:250px;max-width:calc(100% - 24px);padding:15px;border:1px solid #6d5b3c;border-radius:10px;background:#1f292cf7;box-shadow:0 14px 40px #0008;z-index:2;pointer-events:none;overflow-wrap:anywhere}
   .card .eyebrow{color:#e8c886;font-size:10px;letter-spacing:.12em}.card h3{margin:7px 0 10px;font-size:18px}.card p{margin:8px 0;color:#b9c0ce;font-size:12px;line-height:1.7;white-space:pre-line}.card .links{color:#c8b58f;font-size:11px;line-height:1.8}
   .detail{position:absolute;right:18px;top:18px;width:270px;max-height:calc(100% - 90px);overflow:auto;pointer-events:auto}.detail .close{float:right;background:none;border:0;color:#abb3c4;font-size:19px;line-height:1;padding:0 2px}
   .detail .relation{padding-top:6px;border-top:1px solid #ffffff0d;margin-top:6px}.detail .relation button{background:none;border:0;color:#d6bc87;text-align:left;padding:0}.detail .relation small{color:#8b95a8;font-size:10px;display:block;margin:3px 0 0}
-  .controls{position:absolute;bottom:18px;display:flex;gap:6px;z-index:2}.left{left:18px}.right{right:18px}.tool{width:34px;height:34px;border:1px solid #333a49;border-radius:8px;background:#101622e8;color:#abb5c8;font-size:17px}.tool:hover,.tool[aria-pressed=true]{color:#f0d69b;border-color:#8c7447}
+  .controls{position:absolute;bottom:18px;display:flex;gap:6px;z-index:2}.left{left:18px}.right{right:18px}.tool{width:34px;height:34px;border:1px solid #333a49;border-radius:4px;background:#101622e8;color:#abb5c8;font-size:17px}.tool:hover,.tool[aria-pressed=true]{color:#f0d69b;border-color:#8c7447}
   .hint{position:absolute;bottom:26px;left:50%;transform:translateX(-50%);font-size:11px;color:#8991a5;pointer-events:none;white-space:nowrap}
   .empty{position:absolute;inset:0;display:grid;place-content:center;text-align:center;padding:24px;pointer-events:none}.empty h3{font-size:18px;font-weight:500}.empty p{color:#8d97ab;line-height:1.7}
   .footer{display:flex;justify-content:space-between;gap:12px;padding:9px 18px;border-top:1px solid #202531;color:#8993a8;font-size:10px;line-height:1.5}.notice{color:#d6b783}
@@ -115,7 +113,7 @@ export function mount(element, initial) {
   const positions = new Map(), degrees = new Map(), listeners = new AbortController();
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   let graph = { nodes: [], edges: [] }, active = [], projected = new Map();
-  let width = 1, height = 1, ambient = [], focusId = null, focusMix = 0, hoverId = null, drag = null;
+  let width = 1, height = 1, focusId = null, focusMix = 0, hoverId = null, drag = null;
   let autoRotate = !motion.matches && Boolean(props.options?.autoRotate), disposed = false, frame = 0, previousTime = 0;
   let visible = true, dirty = true;
   const camera = { yaw: .42, pitch: -.18, zoom: 1, targetZoom: 1 };
@@ -131,8 +129,6 @@ export function mount(element, initial) {
     const dpr = Math.min(devicePixelRatio || 1, 2);
     canvas.width = Math.round(width * dpr); canvas.height = Math.round(height * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const random = seeded(hashString(`${width}:${height}`));
-    ambient = Array.from({ length: Math.min(180, Math.round(width * height / 16000)) }, () => ({ x: random() * width, y: random() * height, r: random() * 1.3 + .2, a: random() * .4 + .08, phase: random() * Math.PI * 2 }));
     dirty = true;
   }
   function neighbours(id) {
@@ -200,18 +196,31 @@ export function mount(element, initial) {
   function applyFilter() {
     active = graph.nodes.filter((node) => !filter.value || node.type === filter.value);
     positions.clear(); degrees.clear();
-    const clusters = [...new Set(active.map(cluster))].sort();
-    const centers = new Map(clusters.map((key, index) => {
-      const angle = index / Math.max(1, clusters.length) * Math.PI * 2;
-      return [key, { x: Math.cos(angle) * (clusters.length > 1 ? 260 : 0), y: Math.sin(index * 2.4) * 100, z: Math.sin(angle) * 260 }];
-    }));
+    const byCluster = new Map();
     for (const node of active) {
-      const random = seeded(hashString(node.id)), center = centers.get(cluster(node));
-      const angle = random() * Math.PI * 2, vertical = random() * 2 - 1, radius = 60 + Math.cbrt(random()) * 185;
-      const horizontal = Math.sqrt(1 - vertical * vertical);
-      positions.set(node.id, { x: center.x + Math.cos(angle) * horizontal * radius, y: center.y + vertical * radius, z: center.z + Math.sin(angle) * horizontal * radius });
-      degrees.set(node.id, 0);
+      const key = cluster(node);
+      if (!byCluster.has(key)) byCluster.set(key, []);
+      byCluster.get(key).push(node);
     }
+    const clusters = [...byCluster.keys()].sort();
+    // Keep categories apart on the initial reading plane. The spiral separates
+    // records within a category without a moving force simulation.
+    clusters.forEach((key, index) => {
+      const angle = 2 * Math.PI * index / clusters.length - Math.PI / 2;
+      const centerRadius = clusters.length === 1 ? 0 : 345;
+      const spread = clusters.length === 1 ? 390 : Math.min(145, 470 / Math.sqrt(clusters.length));
+      const members = byCluster.get(key).sort((a,b) => a.id.localeCompare(b.id));
+      members.forEach((node, rank) => {
+        const theta = rank * Math.PI * (3 - Math.sqrt(5));
+        const radius = members.length === 1 ? 0 : spread * Math.sqrt((rank + .5) / members.length);
+        positions.set(node.id, {
+          x: centerRadius * Math.cos(angle) + radius * Math.cos(theta),
+          y: centerRadius * Math.sin(angle) + radius * Math.sin(theta),
+          z: (hashString(node.id) % 141) - 70,
+        });
+        degrees.set(node.id, 0);
+      });
+    });
     for (const entry of graph.edges) if (positions.has(entry.source) && positions.has(entry.target)) {
       degrees.set(entry.source, degrees.get(entry.source) + 1); degrees.set(entry.target, degrees.get(entry.target) + 1);
     }
@@ -225,7 +234,7 @@ export function mount(element, initial) {
     if (disposed) return;
     props = next; graph = graphData(props.data, props.options);
     $('.title').textContent = props.options?.title ?? props.scene.presentation.title ?? '关系星图';
-    $('.scope').textContent = props.options?.scopeLabel ?? '实线/箭头：有向关系 · 虚线：群体成员 · 空间位置仅为布局';
+    $('.scope').textContent = props.options?.scopeLabel ?? '点越大，当前关联越多 · 虚线表示群体成员';
     const partialNodes = graph.nodes.filter((node) => node.partial).length;
     const notes = [graph.partial ? '部分查询结果有截断' : '', graph.omittedEdges ? `${graph.omittedEdges} 条联系的端点未展示` : '', partialNodes ? `${partialNodes} 个端点仅载入 ID` : ''];
     $('.notice').textContent = notes.filter(Boolean).join(' · ');
@@ -243,22 +252,20 @@ export function mount(element, initial) {
     const depthScale = 2100 / Math.max(500, 2100 + depth), scale = Math.min(width, height) * .9 * camera.zoom * depthScale / 1100;
     return { x: width / 2 + rx * scale, y: height / 2 + ry * scale, depth, scale: depthScale };
   }
-  function render(time) {
+  function render() {
     ctx.clearRect(0, 0, width, height);
-    const background = ctx.createRadialGradient(width / 2, height * .45, 0, width / 2, height * .45, Math.max(width, height) * .7);
-    background.addColorStop(0, '#0b0e17'); background.addColorStop(1, '#04050a'); ctx.fillStyle = background; ctx.fillRect(0, 0, width, height);
-    for (const star of ambient) {
-      ctx.globalAlpha = star.a * (motion.matches ? .8 : .7 + Math.sin(time * .0006 + star.phase) * .25);
-      ctx.fillStyle = '#acb8d9'; ctx.beginPath(); ctx.arc(star.x, star.y, star.r, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#20292c'; ctx.fillRect(0, 0, width, height);
+    ctx.strokeStyle = '#354245'; ctx.lineWidth = 1;
+    for (let radius = 70; radius < Math.hypot(width,height)/2; radius += 85) {
+      ctx.beginPath(); ctx.arc(width/2,height/2,radius,0,2*Math.PI); ctx.stroke();
     }
-    ctx.globalAlpha = 1;
     const base = positions.get(focusId), neighboursOfFocus = focusId ? neighbours(focusId) : null;
     projected = new Map(active.map((node) => [node.id, { ...project(positions.get(node.id), base), node,
       alpha: focusId ? (neighboursOfFocus.has(node.id) ? 1 : 1 - focusMix) : 1 }]));
     for (const entry of graph.edges) {
       const a = projected.get(entry.source), b = projected.get(entry.target);
       if (!a || !b || (focusId && entry.source !== focusId && entry.target !== focusId)) continue;
-      const alpha = Math.min(a.alpha, b.alpha) * (focusId ? .65 : .18);
+      const alpha = Math.min(a.alpha, b.alpha) * (focusId ? .85 : .5);
       if (alpha < .01) continue;
       ctx.globalAlpha = alpha; ctx.strokeStyle = entry.membership ? '#8ebaaa' : focusId ? '#d9c9a0' : '#7f98bd';
       ctx.lineWidth = focusId ? 1.2 : .65; ctx.setLineDash(entry.membership ? [4, 5] : []);
@@ -273,12 +280,10 @@ export function mount(element, initial) {
     const ordered = [...projected.values()].filter((point) => point.alpha > .01).sort((a, b) => b.depth - a.depth);
     for (const point of ordered) {
       const selected = point.node.id === focusId, hovered = point.node.id === hoverId;
-      const radius = (selected ? 7.2 : hovered ? 5.2 : point.node.kind === 'group' ? 4.6 : 3.2) * Math.max(.65, point.scale);
+      const radius = (selected || hovered ? 8 : 3 + Math.min(5, Math.sqrt(degrees.get(point.node.id)))) * Math.max(.65, point.scale);
       const tint = point.node.partial ? '#8b94a5' : color(cluster(point.node)); ctx.globalAlpha = point.alpha;
-      const halo = ctx.createRadialGradient(point.x, point.y, 0, point.x, point.y, radius * 5.5);
-      halo.addColorStop(0, tint); halo.addColorStop(.22, tint + 'aa'); halo.addColorStop(1, 'transparent');
-      ctx.fillStyle = halo; ctx.beginPath(); ctx.arc(point.x, point.y, radius * 5.5, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = '#fffdf5'; ctx.beginPath(); ctx.arc(point.x, point.y, Math.max(1.5, radius), 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = tint; ctx.beginPath(); ctx.arc(point.x,point.y,radius,0,Math.PI*2); ctx.fill();
+      if (selected || hovered) { ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(point.x,point.y,radius+4,0,Math.PI*2); ctx.stroke(); }
       if (focusId ? neighboursOfFocus.has(point.node.id) : active.length <= 40 || camera.zoom >= 1.6 || hovered) {
         ctx.font = `${selected ? '600' : '500'} ${selected ? 13 : 11}px system-ui,"Microsoft YaHei",sans-serif`;
         ctx.fillStyle = selected ? '#fff0c3' : '#c4cadd'; ctx.fillText(point.node.label, point.x + 10, point.y + 5);
@@ -296,7 +301,7 @@ export function mount(element, initial) {
       focusMix += (target - focusMix) * blend; camera.zoom += (camera.targetZoom - camera.zoom) * blend;
       // Camera motion happens once per frame, independent of node count/hit tests.
       if (autoRotate && !drag && !focusId) camera.yaw += delta * .00008;
-      if (dirty || moving || autoRotate || !motion.matches) { render(time); dirty = false; }
+      if (dirty || moving || autoRotate) { render(); dirty = false; }
     }
     frame = requestAnimationFrame(tick);
   }

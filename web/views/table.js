@@ -27,7 +27,7 @@ function plainText(value) {
 }
 
 const STYLE = `
-:where(.ct-root){--ct-row:54px;--ct-ink:light-dark(#19231e,#e9ecea);--ct-muted:light-dark(#6c7a72,#9aa69f);--ct-faint:light-dark(#93a099,#7d8b83);--ct-line:light-dark(#e3e8e4,#2a3230);--ct-rule:light-dark(#c9d3cd,#3b4541);--ct-tint:light-dark(#eef3f0,#1f2724);--ct-hover:light-dark(#f7faf8,#222a27);--ct-stripe:light-dark(#fbfcfb,#191f1d);--ct-accent:light-dark(#0e6b52,#6fd3b3);--ct-accent-soft:light-dark(#e6f1ec,#1e3a32);--ct-mono:ui-monospace,"Cascadia Mono","JetBrains Mono","SFMono-Regular",Consolas,monospace;--ct-ui:system-ui,-apple-system,"Segoe UI","Microsoft YaHei UI",sans-serif;color-scheme:inherit}
+:where(.ct-root){--ct-row:54px;--ct-ink:light-dark(#1f2b30,#e9ecea);--ct-muted:light-dark(#6c7a72,#9aa69f);--ct-faint:light-dark(#93a099,#7d8b83);--ct-line:light-dark(#e3e8e4,#2a3230);--ct-rule:light-dark(#c9d3cd,#3b4541);--ct-tint:light-dark(#e5e9e6,#1f2724);--ct-hover:light-dark(#f4f4ed,#222a27);--ct-stripe:light-dark(#fbfcfb,#191f1d);--ct-accent:light-dark(#a44126,#6fd3b3);--ct-accent-soft:light-dark(#e6f1ec,#1e3a32);--ct-mono:ui-monospace,"Cascadia Mono","JetBrains Mono","SFMono-Regular",Consolas,monospace;--ct-ui:system-ui,-apple-system,"Segoe UI","Microsoft YaHei UI",sans-serif;color-scheme:inherit}
 :where(.ct-root){display:flex;flex-direction:column;height:100%;min-height:0;color:var(--ct-ink);font-family:var(--ct-ui)}
 :where(.ct-root.dense){--ct-row:38px}
 :where(.ct-bar){display:flex;align-items:center;gap:12px;padding:9px 14px;min-height:46px;flex:0 0 auto}
@@ -74,6 +74,10 @@ const STYLE = `
 :where(.ct-note[hidden]){display:none!important}
 :where(.ct-more td){height:var(--ct-row);padding:0 14px;border-bottom:1px solid var(--ct-line);font:10.5px/1 var(--ct-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ct-faint)}
 :where(.ct-more td)::after{content:"";display:inline-block;width:5px;height:5px;margin-left:8px;border-radius:50%;background:var(--ct-accent);animation:ct-pulse 1.1s ease-in-out infinite}
+ .ct-root .ct-bar{padding:14px clamp(10px,2.5%,30px);background:light-dark(#f0f1ea,#1e282a);border-bottom:2px solid var(--ct-ink);flex-wrap:wrap}
+.ct-root .ct-viewport{padding:0 clamp(10px,2.5%,30px)}.ct-root .ct-head{letter-spacing:.05em;color:var(--ct-ink);font-size:11px}
+.ct-root .ct-meta strong{font-size:22px}.ct-root .ct-density{border:1px solid var(--ct-rule);border-radius:4px;padding:5px 8px;background:var(--ct-tint);color:var(--ct-ink);cursor:pointer}.ct-root .ct-density[aria-pressed=true]{background:var(--ct-ink);color:var(--ct-tint)}
+.ct-root .ct-cell{font-size:13px}.ct-root .ct-id{font-weight:600}
 @keyframes ct-pulse{0%,100%{opacity:.25;transform:scale(.8)}50%{opacity:1;transform:scale(1)}}
 :where(.ct-empty-row td){height:calc(var(--ct-row) * 2);padding:0 14px;border-bottom:1px solid var(--ct-line);font:12px/1.5 var(--ct-ui);color:var(--ct-muted)}
 @media(prefers-reduced-motion:reduce){:where(.ct-more td)::after{animation:none;opacity:.6}}
@@ -103,7 +107,16 @@ export function mount(element, initial) {
   clear.hidden = true; clear.setAttribute('aria-label', words.clear);
   searchBox.append(input, clear);
   const meta = document.createElement('div'); meta.className = 'ct-meta';
-  bar.append(searchBox, meta);
+  const density = document.createElement('button');
+  density.type = 'button'; density.className = 'ct-density';
+  density.textContent = zh ? '紧凑行距' : 'Compact rows';
+  density.setAttribute('aria-pressed', String(root.classList.contains('dense')));
+  density.addEventListener('click', () => {
+    const dense = root.classList.toggle('dense');
+    density.setAttribute('aria-pressed', String(dense));
+    measure(); lastFirst = -1; renderWindow();
+  });
+  bar.append(searchBox, meta, density);
   const viewport = document.createElement('div');
   viewport.className = 'ct-viewport'; viewport.tabIndex = 0;
   viewport.setAttribute('role', 'region');

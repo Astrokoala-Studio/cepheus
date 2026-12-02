@@ -137,3 +137,7 @@ export function messages(options = {}) {
     collapse: 'Collapse', expand: 'Expand',
   };
 }
+
+export function recordData(data, options) {
+  return base(data, options, ['records']);
+}

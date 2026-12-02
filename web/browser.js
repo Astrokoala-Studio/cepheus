@@ -1,3 +1,4 @@
+import {presets as PRESET_META, diagramKey} from './view-catalog.js';
 import {valueType, editValue, fieldUpdate, fieldRemoval, fieldSources, preferredFieldSource} from './field-editor.js';
 import {createViewContext} from './client.js';
 const app = document.querySelector('.model-browser');
@@ -24,18 +25,8 @@ if (navigation.has('type')) {state.type = navigation.get('type');state.kind = 'o
 if (['items','schema'].includes(navigation.get('mode'))) state.mode = navigation.get('mode');
 if (['all','object','edge','group'].includes(navigation.get('kind'))) state.kind = navigation.get('kind');
 const systemTheme = matchMedia('(prefers-color-scheme: dark)');
-const PRESET_META = {
-  flow: {zh:'流程',en:'Flow',color:'#e8c886'},
-  timeline: {zh:'时间线',en:'Timeline',color:'#8fc7ff'},
-  table: {zh:'表格',en:'Table',color:'#8ee5c2'},
-  kanban: {zh:'看板',en:'Kanban',color:'#f0b36b'},
-  graph: {zh:'关系图',en:'Graph',color:'#d39bff'},
-  'star-map': {zh:'星图',en:'Star map',color:'#9fd6ff'},
-  map: {zh:'地图',en:'Map',color:'#ff9f9f'},
-  card: {zh:'卡片',en:'Card',color:'#f3d37a'},
-};
 const OTHER_PRESET = {zh:'未识别',en:'Other',color:'#7c869b'};
-const PRESET_ORDER = Object.keys(PRESET_META);
+
 let data = null, error = '', controller, generation = 0, debounce, polling = false;
 let presentationCatalog = null, presentations = [], presentationError = '', presentationSignature = '', presentationRequest = null, presentationQuery = '';
 let searchComposing = false;
@@ -251,7 +242,7 @@ function cellHtml(record, cell) {
   return `<div class="mb-cell-value">${valueHtml(cell?.value ?? (cell?.value === null ? null : {$missing:true}))}${cell?.truncated ? '<span class="mb-preview-more"> …</span>' : ''}</div>`;
 }
 function header() {
-  return `<header class="mb-header"><span class="mb-brand">Cepheus</span><span class="mb-project">${esc(data?.project ?? project)} <span>›</span> <strong>${l('Project home','项目首页')}</strong></span><span class="mb-status"><span></span>${data?.stale ? l('Source errors · last good model','源文件有误 · 上次有效模型') : l('Compiled','已编译')}<small>${l('Revision','版本')} ${data?.revision ?? '—'}</small></span><div class="mb-preferences"><label class="mb-preference"><select data-preference="theme" aria-label="${l('Appearance','外观')}">${[['system',l('System','跟随系统')],['light',l('Light','浅色')],['dark',l('Dark','深色')]].map(([value,text]) => `<option value="${value}" ${state.theme === value ? 'selected' : ''}>${text}</option>`).join('')}</select></label><label class="mb-preference"><select data-preference="locale" aria-label="${l('Language','语言')}"><option value="zh" ${state.locale === 'zh' ? 'selected' : ''}>中文</option><option value="en" ${state.locale === 'en' ? 'selected' : ''}>English</option></select></label></div></header>`;
+  return `<header class="mb-header"><span class="mb-brand">Cepheus</span><span class="mb-project">${esc(data?.project ?? project)} <span>›</span> <strong>${l('Project home','项目首页')}</strong></span><span class="mb-status" data-stale="${Boolean(data?.stale)}"><span></span>${data?.stale ? l('Source errors · last good model','源文件有误 · 上次有效模型') : l('Compiled','已编译')}<small>${l('Revision','版本')} ${data?.revision ?? '—'}</small></span><div class="mb-preferences"><label class="mb-preference"><select data-preference="theme" aria-label="${l('Appearance','外观')}">${[['system',l('System','跟随系统')],['light',l('Light','浅色')],['dark',l('Dark','深色')]].map(([value,text]) => `<option value="${value}" ${state.theme === value ? 'selected' : ''}>${text}</option>`).join('')}</select></label><label class="mb-preference"><select data-preference="locale" aria-label="${l('Language','语言')}"><option value="zh" ${state.locale === 'zh' ? 'selected' : ''}>中文</option><option value="en" ${state.locale === 'en' ? 'selected' : ''}>English</option></select></label></div></header>`;
 }
 function presentationHref(item) {
   return `/present.html?${new URLSearchParams({project: presentationCatalog?.projectPath ?? project, viewmodel: item.path})}`;
@@ -269,7 +260,7 @@ function presentationCard(item) {
   const preset = PRESET_META[item.presentation] ?? OTHER_PRESET, invalid = item.valid === false;
   const detail = item.error?.message ?? '', purpose = item.purpose || item.audience || '';
   const tooltip = [item.title, item.path, detail].filter(Boolean).join(' · ');
-  return `<a class="mb-presentation${invalid ? ' invalid' : ''}" href="${esc(presentationHref(item))}" title="${esc(tooltip)}"><span class="mb-presentation-title"><i style="--dot:${preset.color}" aria-hidden="true"></i><span>${esc(item.title)}</span>${invalid ? `<span class="mb-presentation-flag">${l('Invalid','无效')}</span>` : ''}</span>${purpose ? `<span class="mb-presentation-purpose">${esc(purpose)}</span>` : ''}<span class="mb-presentation-path">${esc(item.path)}</span>${invalid && detail ? `<span class="mb-presentation-error">${esc(detail)}</span>` : ''}</a>`;
+  return `<a class="mb-presentation${invalid ? ' invalid' : ''}" href="${esc(presentationHref(item))}" title="${esc(tooltip)}"><span class="mb-preview" style="--cover:${preset.color}">${diagramKey(preset)}<span>${esc(l(preset.en,preset.zh))}</span></span><span class="mb-presentation-title"><span>${esc(item.title)}</span>${invalid ? `<span class="mb-presentation-flag">${l('Invalid','无效')}</span>` : ''}</span>${purpose ? `<span class="mb-presentation-purpose">${esc(purpose)}</span>` : ''}<span class="mb-presentation-path">${esc(item.path)}</span>${invalid && detail ? `<span class="mb-presentation-error">${esc(detail)}</span>` : ''}</a>`;
 }
 function presentationSearch() {
   return `<label class="mb-presentations-search"><input type="search" maxlength="200" data-presentation-search value="${esc(presentationQuery)}" placeholder="${l('Filter by title, purpose or path','按标题、用途或路径筛选')}" aria-label="${l('Filter presentations','筛选呈现')}" autocomplete="off" spellcheck="false"></label>`;
@@ -281,16 +272,7 @@ function presentationContentHtml() {
   const needle = presentationQuery.trim().toLowerCase();
   const visible = presentations.filter(item => presentationMatches(item, needle));
   if (!visible.length) return `<div class="mb-presentations-empty"><strong>${l('No matching presentations','没有匹配的呈现')}</strong><p>${l('Try another title, purpose or path.','试试其他标题、用途或路径。')}</p><button type="button" class="mb-inline-button" data-action="presentation-clear">${l('Clear filter','清除筛选')}</button></div>`;
-  const groups = new Map();
-  for (const item of visible) {
-    const key = PRESET_META[item.presentation] ? item.presentation : 'other';
-    if (!groups.has(key)) groups.set(key, []);
-    groups.get(key).push(item);
-  }
-  return [...PRESET_ORDER, 'other'].filter(key => groups.get(key)?.length).map(key => {
-    const preset = key === 'other' ? OTHER_PRESET : PRESET_META[key], items = groups.get(key);
-    return `<section class="mb-presentations-group" aria-label="${esc(l(preset.en,preset.zh))}"><h3><i style="--dot:${preset.color}" aria-hidden="true"></i>${esc(l(preset.en,preset.zh))}<span>${items.length}</span></h3><div class="mb-presentations-grid">${items.map(presentationCard).join('')}</div></section>`;
-  }).join('');
+  return `<div class="mb-presentations-grid">${visible.map(presentationCard).join('')}</div>`;
 }
 function presentationPage() {
   const search = presentations.length > 6 || presentationQuery ? presentationSearch() : '';
@@ -507,7 +489,7 @@ async function loadPresentations() {
     } catch (reason) {
       presentationError = reason.message ?? String(reason);
     }
-    const signature = JSON.stringify([presentationError, presentations.map(item => [item.path,item.title,item.presentation,item.valid,item.error?.message])]);
+    const signature = JSON.stringify([presentationError, presentations.map(item => [item.path,item.title,item.presentation,item.valid,item.purpose,item.audience,item.error?.message])]);
     if (signature !== presentationSignature) {
       presentationSignature = signature;
       refreshPresentationContent();

@@ -1,0 +1,23 @@
+ViewModel 联调验证看板
+  presentation: kanban
+  title: 联调验证看板
+  purpose: 按验证状态对照每个环节的责任方和截止时间。
+  locale: zh-CN
+  items:
+    type: 节点
+    sort: 顺序
+  summary: 说明
+  status: 验证状态
+  assignee: 角色
+  due: 联调结束
+  options:
+    columns:
+      待验证:
+        order: 1
+        color: "#6c7c80"
+      验证中:
+        order: 2
+        color: "#bd492d"
+      已验证:
+        order: 3
+        color: "#5c765b"

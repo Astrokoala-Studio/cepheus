@@ -1,0 +1,10 @@
+ViewModel 环节档案
+  presentation: card
+  title: 环节档案
+  purpose: 查阅操作说明、责任方和当前验证状态。
+  locale: zh-CN
+  records:
+    type: 节点
+    sort: 顺序
+  summary: 说明
+  details: [角色, 验证状态, 联调开始, 联调结束]

@@ -15,7 +15,7 @@
   let nodes = $state([]), edges = $state([]), query = $state(''), group = $state('');
   let direction = $state('LR'), manualDirection = $state(null), clientWidth = $state(1000), clientHeight = $state(0), previous = '';
   let layout = $state.raw(null), overrides = $state.raw({}), draft = $state.raw({});
-  let saving = $state(false), saveError = $state(''), dragging = $state(false), lastDrag = 0, pendingChange, externalLayout = '';
+  let saving = $state(false), saveError = $state(''), dragging = $state(false), lastDrag = -Infinity, pendingChange, externalLayout = '';
   let reducedMotion = $state(false);
   let reset = $state(0);
   let hoveredEdgeId = $state(null), hoverPoint = $state({x:0,y:0});
@@ -107,10 +107,12 @@
     if (changed) layout = layoutFlow(matching, links, { compact: options.compact, direction: requested,
       width: clientWidth - 48, height: clientHeight - 48, nodeSpacing: options.nodeSpacing, rankSpacing: options.rankSpacing });
     direction = layout.direction;
+    const branches = new Map();
+    for (const edge of view.model.edges) branches.set(edge.source, (branches.get(edge.source) ?? 0) + 1);
     const nextNodes = matching.map((item) => {
       const custom = Object.hasOwn(draft, item.id) ? draft[item.id] : overrides[item.id];
       return { id: item.id, type: 'cepheus', position: custom ?? layout.positions.get(item.id),
-        data: { ...item, direction, compact: options.compact, custom: Boolean(custom), editable, select: selectNode,
+        data: { ...item, exits: branches.get(item.id) ?? 0, direction, compact: options.compact, custom: Boolean(custom), editable, select: selectNode,
           clearPosition: editable ? resetPosition : null, positionBusy: saving, clearPositionLabel: words.clearCustomPosition, customPositionLabel: words.customPosition }, selected: isSelected(item, view.selection) };
     });
     nodes = nextNodes;
@@ -133,9 +135,9 @@
         type: 'cepheus', data: {...(automatic.has(edge.source) && automatic.has(edge.target) ? layout.routes.get(edge.id) : {}),
           chosen,ariaLabel,select,hover,leave:()=>{hoveredEdgeId=null;}}, animated,selected:chosen,focusable:true,ariaRole:'button',ariaLabel,interactionWidth:24,
         domAttributes:{'aria-pressed':String(chosen),onkeydown:(event)=>{if(['Enter',' '].includes(event.key)){event.preventDefault();event.stopPropagation();select(event.currentTarget);}}},
-        markerEnd: { type: MarkerType.ArrowClosed, color: chosen||hovered?'#267c6e':'#72958a' },
-        style: `stroke:${chosen||hovered||related?'#267c6e':'#90a99f'};stroke-width:${chosen?3.2:hovered?2.8:related?2.2:1.6}`,
-        labelStyle: `color:${chosen?'#225f4e':'#62746e'};font-size:11px;padding:2px 6px;border-radius:4px;background:${chosen?'#e6f3eb':'#f7faf8'}`,
+        markerEnd: { type: MarkerType.ArrowClosed, color: chosen||hovered?'#c04728':'#647679' },
+        style: `stroke:${chosen||hovered||related?'#c04728':'#78888a'};stroke-width:${chosen?3.2:hovered?2.8:related?2.2:1.6}`,
+        labelStyle: `color:${chosen?'#853b25':'#404e51'};font-size:11px;padding:2px 6px;border-radius:4px;background:${chosen?'#ffe4d8':'#f3f4ef'}`,
       };
     });
   });
@@ -219,7 +221,7 @@
       oninit={() => { camera = getViewport(); fitView({ padding: fitPadding, duration: 0, maxZoom: 1 }); }}
       ariaLabelConfig={{ 'controls.zoomIn.ariaLabel': words.zoomIn, 'controls.zoomOut.ariaLabel': words.zoomOut,
         'controls.fitView.ariaLabel': words.fit, 'minimap.ariaLabel': words.minimap }}>
-      <Background gap={24} color="#dce6e1" />
+      <Background gap={20} color="#aeb9b7" />
       <Controls showLock={false} fitViewOptions={{ padding: fitPadding, duration, maxZoom: 1 }} />
       {#if options.minimap !== false}<MiniMap pannable zoomable nodeColor="#9dbbb2" />{/if}
     </SvelteFlow>
@@ -252,7 +254,7 @@
 </section>
 
 <style>
-  .flow-view{border:1px solid #dce5e1;border-radius:12px;overflow:hidden;background:#fff}.canvas{height:var(--cepheus-flow-height,var(--default-flow-height,420px));position:relative;background:#f7faf8}.canvas>.empty{position:absolute;inset:0;z-index:2;pointer-events:none;display:grid;place-items:center}
+  .flow-view{border:1px solid #dce5e1;border-radius:12px;overflow:hidden;background:#fff}.canvas{height:var(--cepheus-flow-height,var(--default-flow-height,420px));position:relative;background:#f3f4ef}.canvas>.empty{position:absolute;inset:0;z-index:2;pointer-events:none;display:grid;place-items:center}
   .node-list{display:flex;gap:10px;align-items:center;padding:10px 20px;border-top:1px solid #e2e7e8}.node-list select{width:min(320px,70%)}
   .layout-actions{position:absolute;top:8px;right:8px;z-index:6;display:flex;align-items:center;gap:7px;padding:4px 6px;border:1px solid #dce5e1;border-radius:6px;background:#fffffff0;color:#587266;font-size:11px;max-width:calc(100% - 16px)}.layout-actions button{border:0;border-radius:4px;padding:3px 6px;background:#edf5f0;color:#286d5c;font:inherit;cursor:pointer}.layout-actions button:disabled{opacity:.5}.save-error{color:#9b4935}
   .flow-view.compact{height:100%;display:flex;flex-direction:column;border:0;border-radius:0}.compact .toolbar,.compact .node-list{display:none}.compact .canvas{flex:1;height:auto;min-height:120px}.compact .caption{padding:3px 8px;font-size:10px}.compact .notice{padding:4px 8px;font-size:11px}

@@ -38,6 +38,20 @@ Future<void> main(List<String> args) async {
             service.scene('map.cepv')['views'].single['moduleUrl'] ==
                 '/cepheus/views/map.js',
         'Map preset infers coordinates and evidence and resolves its bundled view');
+    final refunds = PresentationService(
+        ProjectHost(Directory(p.join(repo.path, 'examples', '退货退款'))));
+    final dossiers = records(refunds.scene('环节档案.cepv')['datasets']['records']);
+    check(dossiers.singleWhere((row) => row[r'$id'] == '质检')['角色'] == '质检系统',
+        'Card bindings infer record properties without an explicit fields list');
+    for (final entry in {'联调排期': 'gantt', '角色工作量分布': 'infographic'}.entries) {
+      final scene = refunds.scene('${entry.key}.cepv');
+      check(
+          scene['views'].single['moduleUrl'] ==
+                  '/cepheus/views/${entry.value}.js' &&
+              records(scene['datasets']['items'])
+                  .every((row) => row['角色'] is String),
+          'Analytical views bind the same refund steps and roles');
+    }
     final flow = service.scene('flow.cepv', requireFresh: true);
     final timeline = service.scene('timeline.cepv', requireFresh: true);
     check(
@@ -341,8 +355,7 @@ Future<void> main(List<String> args) async {
                 .getUrl(Uri.parse(home.url).resolve('/graph.html')))
             .close();
         final mapText = await utf8.decoder.bind(map).join();
-        check(
-            map.statusCode == 200 && mapText.contains('/cepheus/graph.js'),
+        check(map.statusCode == 200 && mapText.contains('/cepheus/graph.js'),
             'The relationship map stays available beside the home');
       } finally {
         await home.close();

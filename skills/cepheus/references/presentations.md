@@ -18,6 +18,8 @@ renderer and carries presentation settings and saved layout. `validate
 | --- | --- | --- |
 | Explicit steps or dependencies | `flow` | `nodes`, optional `edges` |
 | Ordered events or steps | `timeline` | `items` |
+| Compare scheduled intervals | `gantt` | `items` |
+| Compare group sizes and inspect records | `infographic` | `items` |
 | Track work by state | `kanban` | `items`, optional `statuses` |
 | Compare properties | `table` | `rows` |
 | Inspect a record | `card` | `records` |
@@ -391,3 +393,9 @@ Examples: `examples/presentation-patterns/flow.cepv`, `timeline.cepv`,
 `examples/三国演义/赤壁之战.cepv`, `曹操平定河北.cepv`.
 For a new renderer or coordinated composition, use [advanced HTML](html-presentations.md)
 and the [view contract](views.md); keep that infrastructure reusable.
+
+## Schedule and distribution
+
+Use `presentation: gantt` with `items`, `date` and optionally `end` (inclusive ISO calendar dates, YYYY-MM-DD). An absent end makes a one-day task. Unknown, invalid and reversed ranges stay in the list for inspection. Bind `group` to an owner and `options.relations` to reference fields for the selected task.
+
+Use `presentation: infographic` with `items` and `group`. Each record contributes once to its group's count and share of the loaded query. Without a grouping field the view uses object type. Select a group to see its records, then select a record to inspect its bound `summary` and `details`.

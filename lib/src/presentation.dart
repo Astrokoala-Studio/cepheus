@@ -11,6 +11,19 @@ import 'kanban.dart';
 import 'project_host.dart';
 import 'view_model_source.dart';
 
+const _presetRoles = {
+  'gantt': 'items',
+  'infographic': 'items',
+  'flow': 'nodes',
+  'timeline': 'items',
+  'kanban': 'items',
+  'graph': 'nodes',
+  'star-map': 'nodes',
+  'table': 'rows',
+  'card': 'records',
+  'map': 'places',
+};
+
 const _maxDocumentBytes = 1024 * 1024;
 
 /// Resolves project-owned documents and assets, including their physical scope.
@@ -172,16 +185,7 @@ class PresentationDocument {
       final module = view['module'];
       if (module is! String) _invalid('View module must be text.');
       if (module.startsWith('builtin:')) {
-        if (![
-          'builtin:graph',
-          'builtin:star-map',
-          'builtin:flow',
-          'builtin:timeline',
-          'builtin:kanban',
-          'builtin:table',
-          'builtin:map',
-          'builtin:card'
-        ].contains(module)) {
+        if (!_presetRoles.containsKey(module.substring(8))) {
           _invalid('Unknown built-in view: $module');
         }
       } else {
@@ -229,19 +233,8 @@ class PresentationDocument {
       _invalid('Expected format cepheus.viewmodel, version 1.');
     }
     final preset = input['presentation'];
-    const requiredAliases = {
-      'flow': 'nodes',
-      'timeline': 'items',
-      'kanban': 'items',
-      'graph': 'nodes',
-      'star-map': 'nodes',
-      'table': 'rows',
-      'card': 'records',
-      'map': 'places',
-    };
-    if (preset is! String || !requiredAliases.containsKey(preset)) {
-      _invalid(
-          'Unknown presentation. Choose flow, timeline, kanban, graph, star-map, table, card or map.');
+    if (preset is! String || !_presetRoles.containsKey(preset)) {
+      _invalid("Unknown presentation. Choose ${_presetRoles.keys.join(', ')}.");
     }
     final data = _object(input['data'], 'data');
     final options = input.containsKey('options')
@@ -254,16 +247,18 @@ class PresentationDocument {
         : null;
     if (layout != null && preset != 'flow')
       _invalid('Saved node positions currently apply to flow presentations.');
-    final aliasOption =
-        ['timeline', 'kanban'].contains(preset) ? 'itemAliases' : 'nodeAliases';
-    final aliases = ['flow', 'timeline', 'kanban', 'star-map'].contains(preset)
-        ? options[aliasOption] ?? [requiredAliases[preset]]
-        : [requiredAliases[preset]];
+    final role = _presetRoles[preset]!;
+    final aliasOption = role == 'items'
+        ? 'itemAliases'
+        : ['flow', 'star-map'].contains(preset)
+            ? 'nodeAliases'
+            : null;
+    final aliases = options[aliasOption] ?? [role];
     if (aliases is! List ||
         aliases.isEmpty ||
         aliases.any((alias) => alias is! String || !data.containsKey(alias))) {
       _invalid(
-          'Bind ${requiredAliases[preset]} (or configured aliases) to a runtime query in data.');
+          'Bind ${_presetRoles[preset]} (or configured aliases) to a runtime query in data.');
     }
     if (options.containsKey('compact') && options['compact'] is! bool)
       _invalid('compact must be a boolean.');
@@ -462,16 +457,6 @@ class PresentationService {
   /// selected, so an empty relation stays valid.
   void _checkRelations(
       PresentationDocument document, Json datasets, ModelStore store) {
-    const roles = {
-      'flow': 'nodes',
-      'timeline': 'items',
-      'kanban': 'items',
-      'graph': 'nodes',
-      'star-map': 'nodes',
-      'table': 'rows',
-      'card': 'records',
-      'map': 'places',
-    };
     for (final raw in document.spec['views'] as List) {
       final view = raw as Map;
       final options = view['options'];
@@ -479,8 +464,9 @@ class PresentationService {
       final relations = options['relations'];
       if (relations is! List || relations.isEmpty) continue;
       final module = view['module'] as String;
-      final role =
-          module.startsWith('builtin:') ? roles[module.substring(8)] : null;
+      final role = module.startsWith('builtin:')
+          ? _presetRoles[module.substring(8)]
+          : null;
       if (role == null) continue;
       final alias = (view['data'] as Map?)?[role];
       if (alias is! String) continue;

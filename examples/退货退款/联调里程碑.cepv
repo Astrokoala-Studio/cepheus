@@ -1,0 +1,12 @@
+ViewModel 联调里程碑
+  presentation: timeline
+  title: 联调里程碑
+  purpose: 按计划开始日回看本轮联调要验证的行为。
+  locale: zh-CN
+  items:
+    type: 节点
+    sort: [联调开始, 顺序]
+  summary: 说明
+  date: 联调开始
+  group: 角色
+  details: [验证状态, 联调结束]

@@ -30,6 +30,8 @@ class PresentationIndex {
     'flow',
     'kanban',
     'timeline',
+    'gantt',
+    'infographic',
     'table',
     'graph',
     'star-map',

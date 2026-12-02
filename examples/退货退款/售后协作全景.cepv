@@ -1,0 +1,12 @@
+ViewModel 售后协作全景
+  presentation: star-map
+  title: 售后协作全景
+  purpose: 按角色聚集流程节点，点选一个环节查看直接联系。
+  locale: zh-CN
+  nodes:
+    type: 节点
+    sort: 顺序
+  summary: 说明
+  options:
+    clusterField: 角色
+    relations: [下一步, 签收, 拒收, 通过, 不通过]

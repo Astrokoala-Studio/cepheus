@@ -25,6 +25,12 @@ flow → explicit steps/transitions
 
 timeline → ordered account
 
+gantt → calendar schedule (items, date, end)
+
+infographic → grouped record counts with drill-down (items, group)
+
+kanban → work grouped by status
+
 table → comparisons
 
 graph/star-map → relationships

@@ -248,3 +248,32 @@ html,body{margin:0;min-width:280px}
 @media(pointer:coarse){#cepheus-browser-design .mb-relation-dialog input,#cepheus-browser-design .mb-relation-dialog select{font-size:16px}}
 @media(max-width:720px){#cepheus-browser-design .mb-view-tabs{padding:0 12px}#cepheus-browser-design .mb-presentations-page{padding:16px 12px 24px}#cepheus-browser-design .mb-presentations-page-head h2{font-size:16px}#cepheus-browser-design .mb-presentations-note{display:none}#cepheus-browser-design .mb-presentations-grid{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){#cepheus-browser-design .mb-view-link{display:none}}
+
+#cepheus-browser-design .model-browser{
+  --mb-side:light-dark(#f3f4ef,#202725);--mb-line:light-dark(#d5dad5,#394440);
+  --mb-ink:light-dark(#202b2d,#edf0eb);--mb-muted:light-dark(#5c6868,#aab7b3);
+  --mb-accent:light-dark(#ab4128,#ffa184);--mb-link:light-dark(#46656c,#acced0);
+  --mb-wash:light-dark(#f5e8de,#443329);--mb-code:light-dark(#ebeee8,#2c3432);
+  font-family:Inter,"Microsoft YaHei",system-ui,sans-serif
+}
+#cepheus-browser-design .mb-header{background:#253235;color:#f4f6f2;border-bottom:3px solid #ee6b46}
+#cepheus-browser-design .mb-brand{display:flex;align-items:center;gap:9px;font-size:21px;font-weight:700}
+#cepheus-browser-design .mb-brand::before{content:"";width:17px;height:21px;background:#ff825c;clip-path:polygon(0 25%,65% 0,100% 18%,35% 44%,35% 78%,100% 52%,100% 77%,35% 100%,0 80%)}
+#cepheus-browser-design .mb-header .mb-project,#cepheus-browser-design .mb-header .mb-status{color:#cbd4cf}
+#cepheus-browser-design .mb-header .mb-project strong{color:#fff}
+#cepheus-browser-design .mb-header .mb-status>span:first-child{background:#b1d3ae}
+#cepheus-browser-design .mb-header .mb-preference select{background:#2d3c3f;color:#edf2ee;border-color:#586669}
+#cepheus-browser-design .mb-view-tab.active::after{background:var(--mb-accent);height:3px}
+#cepheus-browser-design .mb-content-head h2,#cepheus-browser-design .mb-inspector-title h3{font-weight:650;letter-spacing:-.04em}
+#cepheus-browser-design .mb-cell-value{font-size:12px}
+#cepheus-browser-design .mb-presentations-page{background:var(--mb-side);padding:clamp(16px,3vw,44px)}
+#cepheus-browser-design .mb-presentations-page-head h2{font-size:clamp(22px,3vw,38px);font-weight:650;letter-spacing:-.05em}
+#cepheus-browser-design .mb-presentations-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:16px}
+#cepheus-browser-design .mb-presentation{border-radius:5px;padding:0 16px 12px;gap:6px;overflow:hidden}
+#cepheus-browser-design .mb-preview{display:flex;align-items:flex-end;justify-content:space-between;padding:16px;margin:0 -16px 5px;background:var(--cover);color:#fff}
+#cepheus-browser-design .mb-preview svg{width:96px;height:57px;stroke-width:2.2}
+#cepheus-browser-design .mb-preview span{font-size:12px}
+#cepheus-browser-design .mb-presentation-title{font-size:16px;font-weight:650}
+#cepheus-browser-design .mb-presentation-path{margin-top:auto;padding-top:8px}
+
+#cepheus-browser-design .mb-header .mb-status[data-stale=true]>span:first-child{background:#ffa184}

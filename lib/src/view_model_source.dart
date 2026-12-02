@@ -347,8 +347,9 @@ Json _compileViewModel(Json declaration) {
         }
         fields.addAll(extra.cast<String>());
       }
-      // Table/card can intentionally retrieve complete bounded records.
-      if (!['rows', 'records'].contains(role) ||
+      // A dossier needs the mapped fields even without an explicit projection.
+      if (role == 'records' && input['presentation'] == 'card' ||
+          !['rows', 'records'].contains(role) ||
           selector.containsKey('fields')) {
         query['select'] = fields.toList();
       }
@@ -414,7 +415,7 @@ Set<String> _inferredFields(
           add(detail is Map ? detail['field'] : detail);
       }
     }
-  } else if (!['groups', 'rows', 'records'].contains(role)) {
+  } else if (!['groups', 'rows'].contains(role)) {
     // Cards show the object category by default, so every object dataset
     // carries it without an explicit `fields` entry.
     if (from == 'objects') fields.add(r'$type');
@@ -446,16 +447,18 @@ Set<String> _inferredFields(
       add(options['tagField']);
       final badges = options['badgeFields'];
       if (badges is List) {
-        for (final badge in badges)
-          add(badge is Map ? badge['field'] : badge);
+        for (final badge in badges) add(badge is Map ? badge['field'] : badge);
       }
     }
     if (role == 'items') {
+      if (preset == 'infographic') add(options['groupField'] ?? r'$type');
       add(options['dateField'] ?? 'start');
       add(options['endField'] ?? 'end');
       add(options['orderField']);
     }
-    if (role == 'items' || preset == 'flow' && role == 'nodes') {
+    if (role == 'items' ||
+        role == 'records' ||
+        ['flow', 'graph'].contains(preset) && role == 'nodes') {
       add(options['linkField']);
       final details = options['detailFields'];
       if (details is List) {
