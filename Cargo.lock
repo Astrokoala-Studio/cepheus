@@ -80,7 +80,7 @@ dependencies = [
 
 [[package]]
 name = "cepheus"
-version = "0.6.11"
+version = "1.0.0"
 dependencies = [
  "base64 0.22.1",
  "chrono",

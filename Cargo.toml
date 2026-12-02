@@ -1,6 +1,6 @@
 [package]
 name = "cepheus"
-version = "0.6.11"
+version = "1.0.0"
 edition = "2024"
 description = "A knowledge modeling runtime, CLI, MCP server and presentation web service"
 license = "MIT"
