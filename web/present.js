@@ -18,7 +18,7 @@ await connect({
     document.documentElement.lang = locale;
     const zh = locale.startsWith('zh');
     header.hidden = window.top !== window.self ? view?.options?.showTitle !== true : view?.options?.showTitle === false;
-    catalog.textContent = zh ? '← 呈现' : '← Views';
+    catalog.textContent = zh ? '视图库' : 'View library';
     const preset = presets[view?.module?.slice(8)];
     header.querySelector('small').textContent = preset?.[zh ? 'zh' : 'en'] ?? '';
     main.setAttribute('aria-label', scene.presentation.title);

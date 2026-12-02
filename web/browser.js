@@ -1,4 +1,5 @@
-import {presets as PRESET_META, diagramKey} from './view-catalog.js';
+import {cover, flowCover} from './view-covers.js';
+import {presets as PRESET_META} from './view-catalog.js';
 import {valueType, editValue, fieldUpdate, fieldRemoval, fieldSources, preferredFieldSource} from './field-editor.js';
 import {createViewContext} from './client.js';
 const app = document.querySelector('.model-browser');
@@ -256,14 +257,58 @@ function presentationMatches(item, needle) {
   const preset = PRESET_META[item.presentation] ?? OTHER_PRESET;
   return [item.title, item.path, item.purpose, item.audience, item.presentation, preset.zh, preset.en].some(value => String(value ?? '').toLowerCase().includes(needle));
 }
-function presentationCard(item) {
-  const preset = PRESET_META[item.presentation] ?? OTHER_PRESET, invalid = item.valid === false;
-  const detail = item.error?.message ?? '', purpose = item.purpose || item.audience || '';
-  const tooltip = [item.title, item.path, detail].filter(Boolean).join(' · ');
-  return `<a class="mb-presentation${invalid ? ' invalid' : ''}" href="${esc(presentationHref(item))}" title="${esc(tooltip)}"><span class="mb-preview" style="--cover:${preset.color}">${diagramKey(preset)}<span>${esc(l(preset.en,preset.zh))}</span></span><span class="mb-presentation-title"><span>${esc(item.title)}</span>${invalid ? `<span class="mb-presentation-flag">${l('Invalid','无效')}</span>` : ''}</span>${purpose ? `<span class="mb-presentation-purpose">${esc(purpose)}</span>` : ''}<span class="mb-presentation-path">${esc(item.path)}</span>${invalid && detail ? `<span class="mb-presentation-error">${esc(detail)}</span>` : ''}</a>`;
+function presentationCard(item, featured = false) {
+  const preset = Object.hasOwn(PRESET_META,item.presentation) ? PRESET_META[item.presentation] : OTHER_PRESET;
+  const type = preset === OTHER_PRESET ? 'other' : item.presentation;
+  const detail = item.error?.message ?? '', invalid = item.valid === false;
+  const purpose = item.purpose || item.audience || '';
+  const title = esc(item.title);
+  const name = esc(l(preset.en,preset.zh));
+  const info = `<span class="mb-format">${name}</span><strong class="mb-presentation-title">${title}</strong>${purpose ? `<span class="mb-presentation-purpose">${esc(purpose)}</span>` : ''}`;
+  const content = featured
+    ? `<span class="mb-feature-copy">${info}<span class="mb-open-view">${l('Open view','打开视图')} <span aria-hidden="true">↗</span></span></span><span class="mb-feature-art" data-feature="${esc(item.path)}">${flowCover(null)}</span><span class="mb-feature-meta"></span>`
+    : `<span class="mb-preview" data-plate="${type}">${cover(type)}</span><span class="mb-card-copy">${info}<span class="mb-card-arrow" aria-hidden="true">↗</span></span>`;
+  return `<a class="mb-presentation${featured ? ' mb-feature' : ''}${invalid ? ' invalid' : ''}" href="${esc(presentationHref(item))}" title="${esc(item.path)}">${content}${invalid ? `<span class="mb-presentation-error">${esc(detail || l('Invalid ViewModel','无效的 ViewModel'))}</span>` : ''}</a>`;
 }
 function presentationSearch() {
-  return `<label class="mb-presentations-search"><input type="search" maxlength="200" data-presentation-search value="${esc(presentationQuery)}" placeholder="${l('Filter by title, purpose or path','按标题、用途或路径筛选')}" aria-label="${l('Filter presentations','筛选呈现')}" autocomplete="off" spellcheck="false"></label>`;
+  return `<label class="mb-presentations-search"><svg viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor"><circle cx="8.5" cy="8.5" r="5.5"/><path d="m13 13 4 4"/></svg><input type="search" maxlength="200" data-presentation-search value="${esc(presentationQuery)}" placeholder="${l('Search views','搜索视图')}" aria-label="${l('Filter presentations','筛选呈现')}" autocomplete="off" spellcheck="false"></label>`;
+}
+let featureRequest;
+async function renderFeature() {
+  const slot = app.querySelector('[data-feature]');
+  if (!slot) return;
+  const path = slot.dataset.feature;
+  const item = presentations.find(item => item.path === path);
+  const key = JSON.stringify([path,item?.modified,data?.session,data?.revision,data?.stale]);
+  if (featureRequest?.key !== key) {
+    const url = '/api/scene?' + new URLSearchParams({project,presentation:path});
+    const result = Promise.all([
+      import('./views/compiled/view-data.js'),
+      fetch(url,{cache:'no-store'}).then(response => {
+        if (!response.ok) throw new Error('Scene unavailable');
+        return response.json();
+      }),
+    ]).then(([{flowData},body]) => {
+      const scene = body.scene, view = scene.views[0];
+      const bindings = Object.fromEntries(Object.entries(view.data).map(([alias,key])=>[alias,scene.datasets[key]]));
+      return flowData(bindings,view.options);
+    });
+    featureRequest = {key,result};
+  }
+  try {
+    const model = await featureRequest.result;
+    if (!slot.isConnected || featureRequest?.key !== key) return;
+    slot.innerHTML = flowCover(model);
+    const branch = [...slot.querySelectorAll('text')].map(label => label.textContent).filter(Boolean);
+    if (branch.length) {
+      slot.setAttribute('role','img');
+      slot.setAttribute('aria-label',l('Flow excerpt','流程节选') + ' · ' + branch.join(' · '));
+    }
+    const scope = model.partial ? l('Loaded ','已载入 ') : '';
+    slot.nextElementSibling.textContent = `${scope}${model.items.length} ${l('nodes','个节点')}  ·  ${model.edges.length} ${l('connections','条连接')}`;
+  } catch {
+    if (featureRequest?.key === key) featureRequest = null;
+  }
 }
 function presentationContentHtml() {
   if (presentationError) return `<div class="mb-presentations-empty" role="alert"><strong>${l('Cannot read presentations','无法读取呈现')}</strong><p>${esc(presentationError)}</p><button type="button" class="mb-inline-button" data-action="presentation-retry">${l('Retry','重试')}</button></div>`;
@@ -272,11 +317,14 @@ function presentationContentHtml() {
   const needle = presentationQuery.trim().toLowerCase();
   const visible = presentations.filter(item => presentationMatches(item, needle));
   if (!visible.length) return `<div class="mb-presentations-empty"><strong>${l('No matching presentations','没有匹配的呈现')}</strong><p>${l('Try another title, purpose or path.','试试其他标题、用途或路径。')}</p><button type="button" class="mb-inline-button" data-action="presentation-clear">${l('Clear filter','清除筛选')}</button></div>`;
-  return `<div class="mb-presentations-grid">${visible.map(presentationCard).join('')}</div>`;
+  const feature = needle ? null : visible.find(item => item.presentation === 'flow' && item.valid !== false);
+  const grid = visible.filter(item => item !== feature);
+  return (feature ? presentationCard(feature,true) : '') +
+    `<div class="mb-presentations-grid">${grid.map(item => presentationCard(item)).join('')}</div>`;
 }
 function presentationPage() {
   const search = presentations.length > 6 || presentationQuery ? presentationSearch() : '';
-  return `<div class="mb-presentations-page" id="mb-view-panel" role="tabpanel" aria-labelledby="mb-tab-presentations"><div class="mb-presentations-page-head"><h2>${l('Presentations','呈现')} <span class="mb-count" data-presentation-total>${presentationCount()}</span></h2><span class="mb-presentations-note">${l('Every .cepv in this project. Saving a ViewModel adds it here.','项目内全部 .cepv，保存后自动出现。')}</span></div>${search}<div class="mb-presentations-content">${presentationContentHtml()}</div></div>`;
+  return `<div class="mb-presentations-page" id="mb-view-panel" role="tabpanel" aria-labelledby="mb-tab-presentations"><div class="mb-library"><div class="mb-presentations-page-head"><h2>${l('View library','视图库')} <span data-presentation-total>${presentationCount()}</span></h2>${search}</div><div class="mb-presentations-content">${presentationContentHtml()}</div></div></div>`;
 }
 function viewTabs() {
   const active = state.view === 'presentations';
@@ -287,13 +335,13 @@ function syncPresentationSearch() {
   const page = app.querySelector('.mb-presentations-page'), existing = page?.querySelector('.mb-presentations-search');
   const needed = presentations.length > 6 || Boolean(presentationQuery);
   if (!page || needed === Boolean(existing)) return;
-  if (needed) page.querySelector('.mb-presentations-content').insertAdjacentHTML('beforebegin', presentationSearch());
+  if (needed) page.querySelector('.mb-presentations-page-head').insertAdjacentHTML('beforeend', presentationSearch());
   else existing.remove();
 }
 function refreshPresentationContent() {
   app.querySelectorAll('[data-presentation-count],[data-presentation-total]').forEach(node => { node.textContent = presentationCount(); });
   const content = app.querySelector('.mb-presentations-content');
-  if (content) content.innerHTML = presentationContentHtml();
+  if (content) { content.innerHTML = presentationContentHtml(); renderFeature(); }
 }
 function typeButton(kind, type, title, count) {
   const active = state.kind === kind && state.type === type;
@@ -395,7 +443,8 @@ function render({scrollTop, prependHeight, resetInspector = false, resetList = f
   const focusedKey = focus?.matches('button[data-action="record"]') ? focus.dataset.key : null;
   if (data?.fields?.length && !data.fields.some(field => pathKey(fieldPath(field)) === state.field)) state.field = pathKey(fieldPath(data.fields[0]));
   const modelView = (error ? `<div class="mb-message" role="alert">${esc(error)}<button class="mb-inline-button" data-action="retry">${l('Retry','重试')}</button></div>` : '') + (data ? `<div class="mb-body" id="mb-view-panel" role="tabpanel" aria-labelledby="mb-tab-model">${sidebar()}<main class="mb-center">${toolbar()}<section>${state.mode === 'schema' ? schemaTable() : itemTable()}</section></main>${state.mode === 'schema' ? fieldInspector() : itemInspector()}</div><footer class="mb-footer"><span>${num(data.overview.total)} ${l('items','条目')}</span><span>${num(data.overview.types.length)} ${l('types','类型')}</span><span>${num(data.overview.sources.length)} ${l('source files','来源文件')}</span><span>${l('Observed schema','从条目观测结构')}</span></footer>` : !error ? `<div class="mb-empty" role="status">${l('Loading model…','正在读取模型…')}</div>` : '');
-  app.innerHTML = header() + viewTabs() + (state.view === 'presentations' ? presentationPage() : modelView);
+  app.innerHTML = `<div class="mb-masthead">${header()}${viewTabs()}</div>` + (state.view === 'presentations' ? presentationPage() : modelView);
+  renderFeature();
   if (data && state.mode === 'items' && state.q.trim() && sortSettings()) {
     const button = document.createElement('button');button.type = 'button';button.className = 'mb-inline-button';
     button.dataset.action = 'relevance-sort';button.textContent = l('Sort by relevance','按相关度');
@@ -489,7 +538,7 @@ async function loadPresentations() {
     } catch (reason) {
       presentationError = reason.message ?? String(reason);
     }
-    const signature = JSON.stringify([presentationError, presentations.map(item => [item.path,item.title,item.presentation,item.valid,item.purpose,item.audience,item.error?.message])]);
+    const signature = JSON.stringify([presentationError, presentations.map(item => [item.path,item.title,item.presentation,item.valid,item.purpose,item.audience,item.modified,item.error?.message])]);
     if (signature !== presentationSignature) {
       presentationSignature = signature;
       refreshPresentationContent();

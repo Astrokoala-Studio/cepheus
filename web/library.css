@@ -1,0 +1,81 @@
+/* The project chrome and the library share a quiet paper surface. */
+#cepheus-browser-design {
+  --library-serif:"Iowan Old Style","Noto Serif CJK SC","Songti SC","STSong","SimSun",Georgia,serif;
+}
+#cepheus-browser-design .model-browser {
+  --mb-bg:light-dark(#fdfcf9,#202223);--mb-side:light-dark(#f5f4ef,#191b1d);
+  --mb-ink:light-dark(#202427,#eeeae1);--mb-muted:light-dark(#656966,#b4b5ae);
+  --mb-line:light-dark(#deded5,#3a3e3d);--mb-accent:light-dark(#344c79,#afc6ee);
+  --mb-wash:light-dark(#e9ecf1,#303948);--mb-link:light-dark(#354d70,#bed0ec);
+  font-family:Inter,"PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+}
+#cepheus-browser-design .mb-masthead {display:flex;align-items:center;gap:clamp(12px,2vw,32px);padding:0 clamp(14px,3.2vw,54px);min-height:65px;flex:none;border-bottom:1px solid var(--mb-line);background:var(--mb-bg)}
+#cepheus-browser-design .mb-header {display:contents}
+#cepheus-browser-design .mb-brand {display:flex;gap:9px;align-items:center;font-size:22px;font-weight:640;letter-spacing:-1.25px;line-height:1}
+#cepheus-browser-design .mb-brand::before {content:"";width:18px;height:22px;background:currentColor;clip-path:polygon(0 25%,65% 0,100% 18%,35% 44%,35% 78%,100% 52%,100% 77%,35% 100%,0 80%)}
+#cepheus-browser-design .mb-project {order:1;border-left:1px solid var(--mb-line);padding-left:18px}
+#cepheus-browser-design .mb-project strong,#cepheus-browser-design .mb-project>span {display:none}
+#cepheus-browser-design .mb-view-tabs {order:2;background:none;border:0;min-height:0;padding:0;gap:4px}
+#cepheus-browser-design .mb-view-tab {padding:6px 11px;border-radius:6px;font-size:12px}
+#cepheus-browser-design .mb-view-tab.active {background:var(--mb-code);font-weight:600}
+#cepheus-browser-design .mb-view-tab.active::after {display:none}
+#cepheus-browser-design .mb-view-link {padding:0 8px}
+#cepheus-browser-design .mb-status {order:3}
+#cepheus-browser-design .mb-status>span:first-child {background:#708b71}
+#cepheus-browser-design .mb-status[data-stale=true]>span:first-child {background:#c5793c}
+#cepheus-browser-design .mb-preferences {order:4}
+#cepheus-browser-design .mb-preference select {color:var(--mb-muted);border-color:transparent;background:transparent}
+#cepheus-browser-design .mb-presentations-page {padding:clamp(24px,3.8vw,58px) clamp(18px,4.6vw,78px) 54px;background:var(--mb-bg)}
+#cepheus-browser-design .mb-library {max-width:1480px;margin:auto}
+#cepheus-browser-design .mb-presentations-page-head {display:flex;justify-content:space-between;align-items:center;gap:14px;margin:0 0 23px}
+#cepheus-browser-design .mb-presentations-page-head h2 {margin:0;gap:10px;font:540 clamp(30px,3vw,47px)/1.2 var(--library-serif);letter-spacing:-.055em}
+#cepheus-browser-design [data-presentation-total] {align-self:flex-start;font:12px/1.5 ui-monospace,monospace;color:var(--mb-muted);margin-top:2px;letter-spacing:0}
+#cepheus-browser-design .mb-presentations-search {display:flex;gap:7px;width:min(200px,36%);margin:0;padding:8px 0;border:0;border-radius:0;border-bottom:1px solid var(--mb-line);background:transparent}
+#cepheus-browser-design .mb-presentations-search svg {width:15px;height:15px;color:var(--mb-muted)}
+#cepheus-browser-design .mb-presentations-search:focus-within {border-color:var(--mb-accent);box-shadow:none}
+#cepheus-browser-design .mb-presentations-grid {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px 20px}
+#cepheus-browser-design .mb-presentation {display:flex;flex-direction:column;gap:0;position:relative;min-width:0;border:0;border-radius:0;padding:0;background:none;color:var(--mb-ink);text-decoration:none;box-shadow:none}
+#cepheus-browser-design .mb-presentation:hover,#cepheus-browser-design .mb-presentation:focus-visible {box-shadow:none}
+#cepheus-browser-design .mb-presentation:focus-visible {outline:2px solid var(--mb-accent);outline-offset:4px}
+#cepheus-browser-design .mb-preview {--top:#fffdf4;--front:#d0d3c4;--side:#aeb3a4;--wire:#52614f;--mark:#74875d;position:relative;display:grid;place-items:center;height:clamp(130px,11.8vw,187px);overflow:hidden;border-radius:9px;background-color:#e6e9de;background-image:radial-gradient(#2c35491c .65px,transparent .95px);background-size:9px 9px}
+#cepheus-browser-design .mb-preview[data-plate=gantt],#cepheus-browser-design .mb-preview[data-plate=graph] {--front:#acbed4;--side:#899fba;--wire:#445b78;--mark:#739bd6;background-color:#e1e7ed}
+#cepheus-browser-design .mb-preview[data-plate=timeline],#cepheus-browser-design .mb-preview[data-plate=infographic] {--front:#e1c4a2;--side:#c39f80;--wire:#795f4d;--mark:#b87751;background-color:#f0e6d8}
+#cepheus-browser-design .mb-preview[data-plate=star-map],#cepheus-browser-design .mb-preview[data-plate=card] {--front:#cec5d5;--side:#a99ab2;--wire:#6a5e73;--mark:#9281ac;background-color:#eae5ec}
+#cepheus-browser-design .mb-preview svg {width:100%;height:100%;max-width:360px;stroke-width:1;transition:transform .35s ease}
+#cepheus-browser-design .mb-card-copy {position:relative;display:flex;flex-direction:column;gap:5px;padding:13px 19px 0 0}
+#cepheus-browser-design .mb-format {color:var(--mb-muted);font-size:11px;font-weight:500;letter-spacing:.05em}
+#cepheus-browser-design .mb-presentation-title {display:block;font-size:clamp(16px,1.45vw,21px);line-height:1.35;letter-spacing:-.035em;font-weight:620;overflow-wrap:anywhere}
+#cepheus-browser-design .mb-presentation-purpose {font-size:12px;line-height:1.65;color:var(--mb-muted)}
+#cepheus-browser-design .mb-card-arrow {position:absolute;right:2px;top:34px;font-size:16px;color:var(--mb-muted)}
+#cepheus-browser-design .mb-presentation:hover .mb-preview svg {transform:translateY(-2px) scale(1.055)}
+#cepheus-browser-design .mb-feature {isolation:isolate;overflow:hidden;display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);align-items:center;min-height:clamp(235px,19.8vw,324px);padding:24px clamp(22px,3vw,46px);margin:0 0 30px;border-radius:13px;background:#171f31;color:#f4f1e7}
+#cepheus-browser-design .mb-feature::before {position:absolute;inset:0;content:"";z-index:-1;background:radial-gradient(ellipse at 72% 75%,#42516b66,transparent 62%),radial-gradient(#c0c9df30 .65px,transparent 1px);background-size:auto,12px 12px;mask-image:linear-gradient(90deg,transparent,#000 48%)}
+#cepheus-browser-design .mb-feature-copy {display:flex;flex-direction:column;align-items:flex-start;gap:10px}
+#cepheus-browser-design .mb-feature .mb-format {color:#c2c9d7;display:flex;align-items:center;gap:8px}
+#cepheus-browser-design .mb-feature .mb-format::before {content:"";width:20px;height:1px;background:#c7b597}
+#cepheus-browser-design .mb-feature .mb-presentation-title {font:520 clamp(30px,3.65vw,61px)/1.16 var(--library-serif);letter-spacing:-.05em;text-wrap:balance}
+#cepheus-browser-design .mb-feature .mb-presentation-purpose {max-width:40em;font-size:13px;color:#c6cbd6}
+#cepheus-browser-design .mb-open-view {display:inline-flex;align-items:center;gap:19px;margin-top:12px;border:1px solid #8290a4;border-radius:100px;padding:6px 13px;color:#f3f1ed;font-size:12px}
+#cepheus-browser-design .mb-feature:hover .mb-open-view {background:#f4f1e7;color:#192034}
+#cepheus-browser-design .mb-feature-art {display:block;min-width:0}
+#cepheus-browser-design .mb-feature-art svg {display:block;width:100%;height:auto;stroke-width:1}
+#cepheus-browser-design .mb-feature-meta {position:absolute;bottom:14px;right:24px;font:10px/1.3 ui-monospace,monospace;color:#b9c1cd}
+@media(min-width:1750px){#cepheus-browser-design .mb-presentations-grid{gap:32px}}
+@media(max-width:1040px){#cepheus-browser-design .mb-presentations-grid{grid-template-columns:repeat(3,minmax(0,1fr))}#cepheus-browser-design .mb-masthead{gap:12px}#cepheus-browser-design .mb-status small{display:none}}
+@media(max-width:760px){#cepheus-browser-design .mb-presentations-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 14px}#cepheus-browser-design .mb-masthead{flex-wrap:wrap;gap:8px 14px;padding:12px 16px 7px}#cepheus-browser-design .mb-view-tabs{order:5;width:100%}#cepheus-browser-design .mb-status{margin-left:auto}#cepheus-browser-design .mb-feature{grid-template-columns:1fr 1fr}}
+@media(max-width:600px){#cepheus-browser-design .mb-feature{grid-template-columns:1fr;padding:22px 21px 16px;gap:2px;margin-bottom:20px}#cepheus-browser-design .mb-feature-art{margin:0 -10px}#cepheus-browser-design .mb-feature-meta{position:static;text-align:right}#cepheus-browser-design .mb-feature .mb-open-view{margin-top:3px}#cepheus-browser-design .mb-feature::before{mask-image:linear-gradient(180deg,transparent,#000 65%)}#cepheus-browser-design .mb-preview{height:105px}#cepheus-browser-design .mb-presentation-title{font-size:16px}#cepheus-browser-design .mb-card-copy{padding-top:9px}#cepheus-browser-design .mb-presentations-page-head{margin-bottom:15px}#cepheus-browser-design .mb-card-arrow{top:29px}#cepheus-browser-design .mb-header .mb-preferences{margin-left:auto}}
+@media(prefers-reduced-motion:reduce){#cepheus-browser-design .mb-preview svg{transition:none}#cepheus-browser-design .mb-presentation:hover .mb-preview svg{transform:none}}
+
+/* Keep the selected identity visible while reading or editing a long value. */
+#cepheus-browser-design .mb-sidebar {background:var(--mb-side)}
+#cepheus-browser-design .mb-table td {font-variant-numeric:tabular-nums}
+#cepheus-browser-design .mb-row-title {font-size:13px;font-weight:600;color:var(--mb-ink)}
+#cepheus-browser-design .mb-cell-value {font-size:12px}
+#cepheus-browser-design .mb-table tr.selected td:first-child {box-shadow:inset 2px 0 var(--mb-accent)}
+#cepheus-browser-design .mb-inspector-title {padding-bottom:18px}
+#cepheus-browser-design .mb-inspector-title h3 {font:540 25px/1.25 var(--library-serif);letter-spacing:-.035em}
+#cepheus-browser-design .mb-property {padding:12px 0;border-color:color-mix(in srgb,var(--mb-line) 70%,transparent)}
+#cepheus-browser-design .mb-property-name {font-size:11px}
+#cepheus-browser-design .mb-edit-field {opacity:0}
+#cepheus-browser-design .mb-property:hover .mb-edit-field,#cepheus-browser-design .mb-property:focus-within .mb-edit-field {opacity:1}
+@media(hover:none){#cepheus-browser-design .mb-edit-field{opacity:1}}

@@ -18,7 +18,7 @@ await rm(outputRoot, { recursive: true, force: true });
 await mkdir(outputRoot, { recursive: true });
 const warnings = new Set();
 const result = await build({
-  entryPoints: { gantt: 'src/gantt.svelte.js', infographic: 'src/infographic.svelte.js', graph: 'src/graph.svelte.js', dossier: 'src/dossier.svelte.js', flow: 'src/flow.svelte.js', timeline: 'src/timeline.svelte.js', kanban: 'src/kanban.svelte.js', map: 'src/map.js', 'map-worker':'node_modules/maplibre-gl/dist/maplibre-gl-worker.mjs' },
+  entryPoints: { 'view-data': 'src/data.js', gantt: 'src/gantt.svelte.js', infographic: 'src/infographic.svelte.js', graph: 'src/graph.svelte.js', dossier: 'src/dossier.svelte.js', flow: 'src/flow.svelte.js', timeline: 'src/timeline.svelte.js', kanban: 'src/kanban.svelte.js', map: 'src/map.js', 'map-worker':'node_modules/maplibre-gl/dist/maplibre-gl-worker.mjs' },
   bundle: true, minify: true, splitting: true, format: 'esm', platform: 'browser', target: 'es2022',
   define: { 'process.env.NODE_ENV': '"production"' }, conditions: ['svelte', 'browser', 'production'],
   outdir: outputRoot, chunkNames: 'shared-[hash]', loader: { '.css': 'text' }, metafile: true,

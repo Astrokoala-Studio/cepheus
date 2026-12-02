@@ -19,6 +19,12 @@
   const first = $derived(Math.min(...dated.map(task => task.start)));
   const last = $derived(Math.max(...dated.map(task => task.end)));
   const duration = $derived(last - first + day);
+  const ticks = $derived.by(() => {
+    if (!dated.length) return [];
+    const days = duration / day;
+    const count = Math.min(5, days);
+    return Array.from({length:count}, (_,i) => first + Math.round(i * (days-1) / Math.max(1,count-1)) * day);
+  });
   const selected = $derived(tasks.find(task => task.item.id === view.selection?.id)?.item);
   const stamp = value => new Date(value).toISOString().slice(0,10);
   const select = id => view.select(view.selection?.id === id ? null : id);
@@ -26,11 +32,14 @@
 
 <section class="sheet">
   <header><h2>{zh ? '排期' : 'Schedule'}</h2><small>{dated.length} / {tasks.length} {zh ? '项已排期' : 'scheduled'}</small></header>
-  {#if dated.length}<div class="scale"><span>{stamp(first)}</span>{#if first !== last}<span>{stamp(last)}</span>{/if}</div>{/if}
+  {#if dated.length}<div class="scale"><div class="axis">
+    {#each ticks as tick}<span style:left={(tick-first)/duration*100+'%'}>{stamp(tick).slice(5)}</span>{/each}
+  </div></div>{/if}
   {#each tasks as task (task.item.id)}
     <button class="task" aria-pressed={selected?.id === task.item.id} onclick={() => select(task.item.id)}>
       <span class="name"><strong>{task.item.label}</strong><small>{task.item.group}</small></span>
       <span class="track">
+        {#each ticks as tick}<i class="guide" style:left={(tick-first)/duration*100+'%'}></i>{/each}
         {#if task.scheduled}
           <span class="bar" style:left={(task.start-first)/duration*100+'%'} style:width={(task.end-task.start+day)/duration*100+'%'}></span>
         {:else}<small>{zh ? '日期待确认' : 'Unscheduled'}</small>{/if}
@@ -51,11 +60,11 @@
 <style>
   .scale,.task{display:grid;grid-template-columns:minmax(98px,1fr) minmax(90px,3fr) minmax(85px,1.25fr);align-items:center;gap:16px}
   .scale{padding:0 0 8px;color:var(--muted);font:11px var(--mono)}
-  .scale span:first-child{grid-column:2;grid-row:1}.scale span:nth-child(2){grid-column:2;grid-row:1;justify-self:end}
+  .axis{grid-column:2;position:relative;height:17px}.axis span{position:absolute;white-space:nowrap;font:10px/1.4 var(--mono)}.axis span:last-child:not(:first-child){transform:translateX(-75%)}
   .task{width:100%;padding:14px 0;border-top:1px solid var(--rule)!important}.task:hover,.task[aria-pressed=true]{background:#ecece5}
   .name{display:grid;gap:2px;overflow-wrap:anywhere}.name strong{font-size:14px}
-  .track{height:32px;position:relative;display:flex;align-items:center;background:repeating-linear-gradient(to right,#cfd3cf 0 1px,transparent 1px 25%)}
-  .track small{background:var(--paper);padding:0 4px}.bar{height:14px;min-width:2px;position:absolute;border-radius:2px;background:#334c58}.task[aria-pressed=true] .bar{background:var(--signal)}
+  .track{height:32px;position:relative;display:flex;align-items:center;background:#f1f2ee;border-radius:3px}
+  .guide{position:absolute;inset-block:0;width:1px;background:#d9ddd8}.track small{position:relative;background:var(--paper);padding:0 4px}.bar{height:14px;min-width:2px;position:absolute;border-radius:3px;background:#7087a2;border-left:2px solid #486282}.task[aria-pressed=true] .bar{background:var(--signal)}
   time{text-align:right;font-size:11px;overflow-wrap:anywhere}
-  @container(max-width:550px){.scale,.task{grid-template-columns:minmax(75px,1fr) 2fr;gap:6px 10px}.task time{grid-column:2;text-align:left}.name{grid-row:span 2}.task{padding:8px 0}.track{height:22px}}
+  @container(max-width:550px){.axis span:nth-child(even):not(:last-child){visibility:hidden}.scale,.task{grid-template-columns:minmax(75px,1fr) 2fr;gap:6px 10px}.task time{grid-column:2;text-align:left}.name{grid-row:span 2}.task{padding:8px 0}.track{height:22px}}
 </style>

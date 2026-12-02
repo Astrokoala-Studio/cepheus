@@ -1,8 +1,8 @@
-:host{--paper:#f5f5f1;--ink:#1b2023;--muted:#5a6265;--rule:#cbd0cc;--signal:#bd4026;--mono:"IBM Plex Mono",ui-monospace,monospace;color:var(--ink);font-family:Inter,"Microsoft YaHei",system-ui,sans-serif}
-.sheet{min-height:100%;padding:clamp(16px,3.3cqw,48px);background:var(--paper)}
-.sheet header{display:flex;align-items:baseline;justify-content:space-between;gap:15px;flex-wrap:wrap;border-bottom:2px solid var(--ink);padding-bottom:14px;margin-bottom:22px}
+:host{--paper:#faf9f5;--ink:#222936;--muted:#62696e;--rule:#d5d8d2;--signal:#48618e;--serif:"Iowan Old Style","Noto Serif CJK SC","Songti SC","STSong",Georgia,serif;--mono:"IBM Plex Mono",ui-monospace,monospace;color:var(--ink);font-family:Inter,"Microsoft YaHei",system-ui,sans-serif}
+.sheet{min-height:100%;padding:clamp(18px,4cqw,64px) max(clamp(18px,4cqw,64px),calc((100% - 1340px)/2));background:var(--paper)}
+.sheet header{display:flex;align-items:baseline;justify-content:space-between;gap:15px;flex-wrap:wrap;border-bottom:1px solid var(--rule);padding-bottom:14px;margin-bottom:22px}
 .sheet h2,.sheet h3,.sheet p{margin:0}
-.sheet h2{font-size:clamp(20px,3cqw,35px);font-weight:680;letter-spacing:-.05em;line-height:1.2}
+.sheet h2{font:520 clamp(27px,3.4cqw,46px)/1.2 var(--serif);letter-spacing:-.05em;line-height:1.2}
 .sheet small,.sheet time,.sheet .measure{font:12px/1.6 var(--mono);font-variant-numeric:tabular-nums;color:var(--muted)}
 .sheet button,.sheet select{color:inherit;font:inherit}
 .sheet button{background:none;border:0;text-align:left}

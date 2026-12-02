@@ -31,17 +31,17 @@
 <Handle type="source" position={data.direction === 'LR' ? Position.Right : Position.Bottom} isConnectable={false} />
 
 <style>
-  .node-card{display:flex;flex-direction:column;justify-content:center;gap:6px;width:260px;height:128px;text-align:left;padding:15px 19px;border:1.5px solid #48585c;border-radius:4px;color:#1d292c;background:#fff;box-shadow:3px 3px 0 #bcc5c2;font-family:inherit;cursor:pointer;overflow:hidden}
-  .node-card.fork{background:#ffe5d5;border-color:#b34b2a;box-shadow:3px 3px 0 #e9b69c}
-  .node-card.terminal{border-radius:40px;background:#26353a;color:white}.terminal .category,.terminal .summary{color:#d0dad7}
-  .split{color:#9b3c1f;margin-left:8px;font:600 12px monospace}
+  .node-card{display:flex;flex-direction:column;justify-content:center;gap:6px;width:260px;height:128px;text-align:left;padding:15px 19px;border:1px solid #a6b0b9;border-radius:8px;color:#1d292c;background:#fff;box-shadow:0 3px 9px #20345312;font-family:inherit;cursor:pointer;overflow:hidden}
+  .node-card.fork{background:#e3eaf6;border-color:#687fa5;box-shadow:inset 3px 0 #627ca3,0 3px 9px #20345312}
+  .node-card.terminal{border-radius:40px;background:#233147;color:white}.terminal .category,.terminal .summary{color:#d0dad7}
+  .split{color:#475e82;margin-left:8px;font:600 12px monospace}
   .node-card{transition:border-color .18s ease,background .18s ease,box-shadow .18s ease;animation:node-in .3s ease-out}
   .node-card.movable{cursor:grab}.node-card.movable:active{cursor:grabbing}
   .position-control{position:absolute;right:1px;top:0;z-index:4;display:block;width:20px;height:20px}
   .position-mark{display:grid;place-items:center;width:20px;height:20px;border:0;border-radius:5px;padding:0;background:transparent;color:#6c9588;font:8px system-ui;cursor:pointer;transition:background-color .12s,color .12s}.position-mark:hover,.position-mark:focus-visible{background:#dcece3;color:#225f4e}.position-mark:disabled{opacity:.5;cursor:default}.position-mark.readonly{pointer-events:none}
   .position-tooltip{position:absolute;right:0;top:24px;z-index:5;width:max-content;max-width:220px;padding:4px 7px;border-radius:4px;background:#294237;color:#fff;font:11px/1.4 system-ui;white-space:nowrap;box-shadow:0 2px 6px #193e3026;pointer-events:none;visibility:hidden;opacity:0}
   .position-mark:hover+.position-tooltip,.position-mark:focus-visible+.position-tooltip{visibility:visible;opacity:1}
-  .node-card:hover{border-color:#568c81;box-shadow:0 4px 14px #153c3518}.node-card.chosen{outline:3px solid #d55a36;outline-offset:3px}
+  .node-card:hover{border-color:#568c81;box-shadow:0 4px 14px #153c3518}.node-card.chosen{outline:2px solid #556f95;outline-offset:3px}
   @keyframes node-in{from{opacity:0}to{opacity:1}}
   strong{font-size:15px;line-height:1.45;font-weight:650;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
   .category{font-size:10px;letter-spacing:.08em;color:#7d6a48;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.summary{font-size:12px;line-height:1.55;color:#657982;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
