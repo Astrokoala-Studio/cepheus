@@ -3,6 +3,7 @@ ViewModel 质检的上下游
   title: 质检的上下游
   purpose: 从质检出发，沿输入和输出逐个核对承接环节。
   locale: zh-CN
+  compact: false
   nodes:
     type: 节点
     sort: 顺序

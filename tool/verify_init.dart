@@ -40,6 +40,23 @@ Future<void> main(List<String> args) async {
     check(
         host.status()['recordCount'] == 2 && host.status()['sourceCount'] == 1,
         'The generated facts compile');
+    final pack = Directory(p.join(
+        project.path, '.agents', 'skills', 'cepheus', 'templates', 'views'));
+    final templateHost = ProjectHost(pack);
+    runtimes.add(templateHost.runtime());
+    final templates = pack
+        .listSync()
+        .whereType<File>()
+        .where((entry) => entry.path.endsWith('.cepv'));
+    check(templates.length == 10, 'All ten reusable templates are installed');
+    final service = PresentationService(templateHost);
+    for (final template in templates) {
+      final scene =
+          service.scene(p.basename(template.path), requireFresh: true);
+      final data = (scene['datasets'] as Map).values.single;
+      check(data['rows'].length == 5,
+          'Installed template binds all sample work items: ${template.path}');
+    }
     write('unrelated.cep', 'invalid source outside knowledge directory');
     write('cards.cepv', 'InfoCard 人物\n  unknown: invalid\n');
     write('outside/deep/invalid.cep',

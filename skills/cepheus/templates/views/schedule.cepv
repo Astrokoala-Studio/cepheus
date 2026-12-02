@@ -1,0 +1,17 @@
+ViewModel schedule
+  presentation: gantt
+  title: Release schedule
+  purpose: Review dates, overlapping tasks and the links between them.
+  locale: en
+  compact: false
+  items:
+    type: WorkItem
+    sort: rank
+  label: title
+  summary: note
+  date: starts
+  end: ends
+  group: owner
+  details: [stage]
+  options:
+    relations: [next, approved, rework]

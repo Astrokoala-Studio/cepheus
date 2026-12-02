@@ -1,48 +1,115 @@
 <script>
+  import TemplateHeading from './TemplateHeading.svelte';
   import ItemFacts from './ItemFacts.svelte';
+  import Handoffs from './Handoffs.svelte';
+  import RelationMatrix from './RelationMatrix.svelte';
   let { state: view } = $props();
+  let mode = $state(null), history = $state([]);
   const options = $derived(view.props.options ?? {});
   const zh = $derived((options.locale ?? document.documentElement.lang).startsWith('zh'));
+  const activeMode = $derived(mode ?? options.graphMode ?? 'trace');
+  const matrix = $derived(activeMode === 'matrix');
+  const handoffs = $derived(activeMode === 'handoffs' && Boolean(options.groupField));
   const nodes = $derived(new Map(view.model.items.map(item => [item.id,item])));
   const focus = $derived(nodes.get(view.selection?.id) ?? nodes.get(options.focusId) ?? view.model.items[0]);
   const incoming = $derived(view.model.edges.filter(edge => edge.target === focus?.id));
   const outgoing = $derived(view.model.edges.filter(edge => edge.source === focus?.id));
+  const height = $derived(Math.max(190, Math.max(incoming.length,outgoing.length)*65+20));
+  const reach = $derived.by(() => {
+    if (!focus) return [];
+    const next = new Map();
+    for (const edge of view.model.edges) {
+      if (!next.has(edge.source)) next.set(edge.source,[]);
+      next.get(edge.source).push(edge.target);
+    }
+    const visited = new Set([focus.id]), queue=[{id:focus.id,distance:0}];
+    for(let i=0;i<queue.length;i++) for(const id of next.get(queue[i].id) ?? []) {
+      if (!visited.has(id)) {visited.add(id); queue.push({id,distance:queue[i].distance+1});}
+    }
+    return queue.slice(1);
+  });
+  const centerY = (index,count) => height/2 + (index-(count-1)/2)*65;
+  function go(id) {
+    if (id !== focus?.id && nodes.has(id)) {
+      if (focus) history=[...history,focus.id].slice(-32);
+      view.select(id);
+    }
+    mode='trace';
+  }
+  function back() {
+    const last = history.findLastIndex(id=>nodes.has(id));
+    if(last>=0) {view.select(history[last]); history=history.slice(0,last);}
+  }
 </script>
 
-<section class="sheet">
-  <header><h2>{zh ? '关系追踪' : 'Relation explorer'}</h2>
-    {#if focus}<select aria-label={zh ? '选择对象' : 'Select object'} value={focus.id} onchange={event => view.select(event.currentTarget.value)}>
-      {#each view.model.items as node}<option value={node.id}>{node.label}</option>{/each}
-    </select>{/if}
-  </header>
-  {#snippet branch(edges, key, title)}
-    <div class="branch">
-      <h3>{title}<small>{edges.length}</small></h3>
-      {#each edges as edge}
-        {@const node = nodes.get(edge[key])}
-        <button class="neighbor" onclick={() => view.select(node.id)}>
-          <small>{edge.label || node.type}</small><strong>{node.label}</strong>
-        </button>
-      {:else}<p>—</p>{/each}
+<section class="work relations">
+  <TemplateHeading {view} fallback={zh?'关系追踪':'Relation explorer'}>
+    <div class="segmented">
+      <button aria-pressed={!matrix && !handoffs} onclick={()=>mode='trace'}>{zh?'上下游':'Trace'}</button>
+      {#if options.groupField}<button aria-pressed={handoffs} onclick={()=>mode='handoffs'}>{zh?'分组交接':'Handoffs'}</button>{/if}
+      <button aria-pressed={matrix} onclick={()=>mode='matrix'}>{zh?'关系矩阵':'Matrix'}</button>
     </div>
-  {/snippet}
-  {#if focus}
-    <div class="network">
-      {@render branch(incoming, 'source', zh ? '指向此对象' : 'Incoming')}
-      <div class="hub" class:has-input={incoming.length > 0} class:has-output={outgoing.length > 0}><small>{focus.type}</small><strong>{focus.label}</strong>{#if focus.group}<span>{focus.group}</span>{/if}</div>
-      {@render branch(outgoing, 'target', zh ? '此对象指向' : 'Outgoing')}
+  </TemplateHeading>
+  {#if !focus}<p class="empty">{zh?'没有匹配的对象':'No objects in this query'}</p>
+  {:else if handoffs}<Handoffs {view} {zh} {nodes} {go}/>
+  {:else if matrix}<RelationMatrix {view} {zh} {nodes} {focus} {go}/>
+  {:else}
+    <div class="instrument">
+      <div class="scope"><span>{zh?'追踪对象':'Trace object'}</span><select aria-label={zh?'选择对象':'Select object'} value={focus.id} onchange={e=>go(e.currentTarget.value)}>
+        {#each view.model.items as item}<option value={item.id}>{item.label}</option>{/each}</select>
+        {#if history.some(id=>nodes.has(id))}<button onclick={back}>← {zh?'返回上个对象':'Previous object'}</button>{/if}
+      </div>
+      <div class="headings"><span>{zh?'上游':'Incoming'} <b>{incoming.length}</b></span><span>{zh?'当前对象':'Focus'}</span><span>{zh?'下游':'Outgoing'} <b>{outgoing.length}</b></span></div>
+      <!-- svelte-ignore a11y_no_noninteractive_tabindex (Keyboard users can scroll this region.) -->
+      <div class="diagram" role="region" aria-label={zh?'直接连接':'Direct connections'} tabindex="0">
+        <svg viewBox={'0 0 850 '+height} style:max-height={height*1.35+'px'} role="group" aria-label={focus.label}>
+          <defs><marker id="trace-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 8 4 0 8z" fill="#ada2db"/></marker></defs>
+          {#each [[incoming,true],[outgoing,false]] as [edges,left]}
+            {#each edges as edge,i}
+              {@const item=nodes.get(left ? edge.source : edge.target)}
+              {@const y=centerY(i,edges.length)}
+              <path class="wire" d={left ? 'M205 '+y+'C265 '+y+' 271 '+height/2+' 327 '+height/2 : 'M523 '+height/2+'C586 '+height/2+' 581 '+y+' 645 '+y} marker-end="url(#trace-arrow)"/>
+              <foreignObject x={left ? 27 : 647} y={y-24} width="176" height="48"><button class="neighbor" onclick={()=>go(item.id)} title={item.label}>
+                <small>{edge.label || (zh?'连接':'Link')}</small><strong>{item.label}</strong>
+              </button></foreignObject>
+            {:else}
+              <text x={left?116:735} y={height/2} text-anchor="middle" fill="#b7b7ca" font-size="13">{left?(zh?'无流入连接':'No incoming links'):(zh?'无流出连接':'No outgoing links')}</text>
+            {/each}
+          {/each}
+          <foreignObject x="328" y={height/2-39} width="194" height="78"><div class="hub"><small>{focus.group || focus.type}</small><strong>{focus.label}</strong></div></foreignObject>
+        </svg>
+      </div>
+      <div class="mobile-trace">
+        {#each [[incoming,'source',zh?'上游':'Incoming'],[outgoing,'target',zh?'下游':'Outgoing']] as [links,key,title]}
+          {#if key==='target'}<div class="mobile-focus"><small>{focus.group || focus.type}</small><strong>{focus.label}</strong></div>{/if}
+          <div class="mobile-branch"><h4>{title} · {links.length}</h4>
+            {#each links as edge}<button onclick={()=>go(edge[key])}><small>{edge.label}</small>{nodes.get(edge[key]).label} ↗</button>{/each}
+          </div>
+        {/each}
+      </div>
     </div>
-    <ItemFacts item={focus} {zh} />
-  {:else}<p class="empty">{zh ? '没有匹配的对象' : 'No matching objects'}</p>{/if}
-  {#if view.model.omitted}<p class="footnote">{view.model.omitted} {zh ? '条关系的端点未载入' : 'links with unloaded endpoints'}</p>{/if}
+    <div class="trace-notes"><div class="record"><ItemFacts item={focus} {zh}/></div>
+      <div class="impact"><h3>{zh?'下游影响范围':'Downstream reach'} <span>{reach.length}</span></h3>
+        {#each reach as step}<button onclick={()=>go(step.id)}>{nodes.get(step.id).label}<small>{step.distance} {zh?'跳':'hop(s)'}</small></button>
+        {:else}<p class="meta">{zh?'没有可达的下游对象':'No downstream objects'}</p>{/each}
+      </div>
+    </div>
+  {/if}
+  {#if view.model.omitted}<p class="footnote">{view.model.omitted} {zh?'条关系端点未载入':'links with unloaded endpoints'}</p>{/if}
   {#if options.caption}<p class="footnote">{options.caption}</p>{/if}
 </section>
 
 <style>
-  select{max-width:100%;background:white}.network{display:grid;grid-template-columns:1fr minmax(120px,.85fr) 1fr;gap:clamp(18px,4cqw,65px);align-items:center;margin:clamp(22px,6cqw,90px) 0}
-  .branch{min-width:0}.branch h3{font-size:13px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--rule);padding-bottom:9px}.branch p{color:var(--muted);margin-top:10px}
-  .neighbor,.hub{display:flex;flex-direction:column;gap:4px;overflow-wrap:anywhere}.neighbor{width:100%;padding:12px 0;border-bottom:1px solid var(--rule)!important}.neighbor:hover strong{color:var(--signal)}
-  .hub{position:relative;padding:clamp(16px,2.5cqw,36px);background:var(--ink);color:white;border:1px solid #49566c;border-radius:8px}.hub strong{font-size:clamp(17px,2.7cqw,40px);line-height:1.25;letter-spacing:-.045em}.hub small,.hub span{color:#c9d2d2}
-  .hub.has-input:before,.hub.has-output:after{content:'→';position:absolute;top:50%;transform:translateY(-50%);color:var(--signal);font-size:18px}.hub:before{right:105%}.hub:after{left:105%}
-  @container(max-width:580px){.network{grid-template-columns:1fr;gap:16px}.hub.has-input:before,.hub.has-output:after{content:none}.hub{grid-row:1}.branch h3{font-size:12px}.neighbor{padding:8px 0}}
+  .relations{--paper:#f4f3f7;--ink:#303044;--muted:#626274;--rule:#d8d6e2;--signal:#69568d;--wash:#ede9f5}
+  .instrument{background:#242436;color:#ecebf8;border:1px solid #333247;border-radius:9px;overflow:hidden}
+  .scope{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 18px;background:#302f46;border-bottom:1px solid #48465d;font-size:12px}.scope select,.scope button{border:1px solid #68637f;border-radius:4px;background:#39384e;color:#fff;padding:4px 9px}.scope button{margin-left:auto}
+  .headings{display:grid;grid-template-columns:1fr 1fr 1fr;text-align:center;padding:12px 0 0;color:#d5d0e6;font:12px/1.5 var(--mono)}.headings b{color:#b7a5e1;font-size:11px}
+  .diagram{overflow:auto;max-height:50vh;background-image:radial-gradient(#484659 1px,transparent 1px);background-size:16px 16px}.diagram svg{width:100%;min-width:570px;display:block;margin:auto}
+  .wire{fill:none;stroke:#aaa0d1;stroke-width:1.65}.neighbor,.hub{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;width:100%;height:100%;min-width:0;line-height:1.3;text-align:left;overflow:hidden}
+  .neighbor{padding:4px 12px;border:1px solid #78748f;border-radius:5px;background:#343449;color:#fff}.neighbor:hover{background:#49445e;border-color:#c8b9e7}.neighbor small{color:#d3c5f0;font-size:10px}.neighbor strong,.hub strong{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.neighbor strong{font-size:15px}
+  .hub{align-items:center;border-radius:7px;padding:9px;background:#e0d8f4;color:#282134;border:2px solid #b5a5ce}.hub strong{font-size:22px;max-width:100%}.hub small{color:#655773;font-size:11px}
+  .trace-notes{display:grid;grid-template-columns:1fr 1.5fr;margin-top:18px;border:1px solid var(--rule);border-radius:8px;background:#fff}.record,.impact{padding:18px 22px;min-width:0}.record{border-right:1px solid var(--rule)}
+  .impact h3{font-size:14px;margin-bottom:9px}.impact h3 span{font:12px var(--mono);color:#655c7d}.impact button{display:inline-flex;align-items:center;gap:8px;margin:0 5px 5px 0;border:1px solid #d5cde3;background:#f8f5fc;border-radius:4px;padding:4px 8px;font-size:12px}.impact small{color:#736786;font:10px var(--mono)}
+  .mobile-trace{display:none}
+  @container(max-width:650px){.diagram{display:none}.mobile-trace{display:grid;gap:8px;padding:12px}.mobile-branch{border-left:2px solid #a396bf;padding-left:12px}.mobile-branch h4{font:11px var(--mono);color:#d0c6e3}.mobile-branch button{display:inline-flex;gap:6px;align-items:center;border:1px solid #756d89;border-radius:4px;background:#38364d;color:#fff;padding:5px 8px;margin:4px 4px 0 0;font-size:13px}.mobile-branch small{font-size:10px;color:#dfd2fa}.mobile-focus{display:flex;gap:8px;align-items:baseline;padding:9px 12px;width:fit-content;border-radius:4px;background:#e0d8f4;color:#2d233a}.mobile-focus small{font-size:11px}.trace-notes{grid-template-columns:1fr}.record{border:0;border-bottom:1px solid var(--rule)}.record,.impact{padding:14px}.headings{display:none}.diagram{max-height:45vh}}
 </style>

@@ -3,9 +3,12 @@ ViewModel 角色工作量分布
   title: 角色工作量分布
   purpose: 比较各角色承担的节点数量，点选分组核对明细。
   locale: zh-CN
+  compact: false
   items:
     type: 节点
     sort: 顺序
   summary: 说明
   group: 角色
   details: [验证状态]
+  options:
+    breakdownField: 验证状态

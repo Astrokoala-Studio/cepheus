@@ -1,0 +1,15 @@
+ViewModel dependencies
+  presentation: graph
+  title: Dependency trace
+  purpose: Follow incoming links, outgoing links and downstream impacts.
+  locale: en
+  compact: false
+  nodes:
+    type: WorkItem
+    sort: rank
+  label: title
+  summary: note
+  group: owner
+  details: [stage]
+  options:
+    relations: [next, approved, rework]

@@ -88,25 +88,45 @@ const style = `
   .hint{position:absolute;bottom:26px;left:50%;transform:translateX(-50%);font-size:11px;color:#8991a5;pointer-events:none;white-space:nowrap}
   .empty{position:absolute;inset:0;display:grid;place-content:center;text-align:center;padding:24px;pointer-events:none}.empty h3{font-size:18px;font-weight:500}.empty p{color:#8d97ab;line-height:1.7}
   .footer{display:flex;justify-content:space-between;gap:12px;padding:9px 18px;border-top:1px solid #202531;color:#8993a8;font-size:10px;line-height:1.5}.notice{color:#d6b783}
+  .atlas{min-height:0;min-width:0;display:flex}.atlas .stage{flex:1;min-width:0}
+  .cluster-index{width:clamp(156px,18cqw,245px);flex:none;overflow:auto;background:#1e3032;border-right:1px solid #405356;padding:18px 12px}.cluster-index h3{margin:0 5px 12px;font-size:15px;color:#dae3db}
+  .cluster-key{display:flex;align-items:center;gap:8px;width:100%;padding:10px 8px;border:0;border-bottom:1px solid #3a4b4c;background:transparent;color:#d7e0d9;text-align:left;font-size:13px}.cluster-key i{width:8px;height:8px;flex:none;border-radius:50%}.cluster-key b{margin-left:auto;font:12px ui-monospace,monospace;color:#b3c3b8}.cluster-key[aria-pressed=true]{background:#354a48;color:white}.cluster-members{display:grid;padding:3px 0 8px 24px}.cluster-members button{padding:5px 2px;border:0;background:transparent;color:#d2ddcf;text-align:left;font-size:12px}
+  .toolbar,.footer{background:#1a2a2e}.toolbar .title::before{display:none}.title{font-size:18px;white-space:normal;overflow-wrap:anywhere}.detail{background:#22373a;border-color:#667c73}.view input,.view select,.tool{background:#263a3d;color:#e1e8e2;border-color:#4e6462}
+  @container(max-width:700px){.atlas{flex-direction:column}.cluster-index{width:100%;padding:4px 7px;display:flex;align-items:center;gap:7px;border:0;border-bottom:1px solid #405356;overflow:auto}.cluster-index h3{flex:none;margin:0;font-size:11px}.index-keys,.cluster-members{display:flex;gap:4px;align-items:center}.cluster-key,.cluster-members button{width:auto;white-space:nowrap;border:1px solid #405356;border-radius:3px;padding:4px 6px;font-size:11px}.cluster-key b{font-size:10px}.cluster-members{padding:0}}
   @container(max-width:650px){.toolbar{gap:9px;padding:11px 12px}.title{font-size:12px}.count{font-size:10px}.search-wrap{order:3;flex:1 1 calc(100% - 110px);min-width:0;width:auto;margin-left:0}select{order:4}.legend{left:12px;top:12px;max-width:90%;gap:7px 12px}.detail{right:12px;top:auto;bottom:60px;width:calc(100% - 24px);max-height:42%}.hint{display:none}.footer{padding:8px 12px;flex-wrap:wrap}.controls{bottom:14px}.left{left:12px}.right{right:12px}}
 `;
 
 export function mount(element, initial) {
   let props = initial;
+  const english = String(initial.options?.locale ?? document.documentElement.lang).startsWith('en');
+  const l = (cn,en) => english ? en : cn;
   const root = element.shadowRoot ?? element.attachShadow({ mode: 'open' });
   root.innerHTML = `<style>${style}</style><section class="view" aria-label="星图关系视图">
     <header class="toolbar"><span class="title"></span><span class="count" role="status"></span>
       <div class="search-wrap"><input type="search" aria-label="搜索星图节点" placeholder="搜索节点…" autocomplete="off" spellcheck="false"><div class="results" hidden></div></div>
       <select aria-label="筛选节点类型"><option value="">全部类型</option></select></header>
+    <div class="atlas"><nav class="cluster-index" aria-label="${l('分组索引','Cluster index')}"><h3></h3><div class="index-keys"></div></nav>
     <div class="stage"><canvas class="canvas" tabindex="0" aria-label="关系星图，拖拽旋转，滚轮缩放。也可使用搜索与缩放按钮。"></canvas>
       <div class="legend"></div><aside class="card hover" hidden></aside><aside class="card detail" aria-label="选中节点详情" hidden></aside>
       <div class="empty" hidden><h3>暂无可展示的节点</h3><p>当前查询或筛选没有匹配内容。</p></div>
       <div class="hint">拖拽旋转 · 滚轮缩放 · 点击聚焦邻居</div>
       <div class="controls left"><button class="tool" data-action="rotate" aria-label="自动旋转" aria-pressed="false">◌</button><button class="tool" data-action="reset" aria-label="回到全景">⟲</button></div>
       <div class="controls right"><button class="tool" data-action="in" aria-label="放大">＋</button><button class="tool" data-action="out" aria-label="缩小">−</button><button class="tool" data-action="fit" aria-label="适应视图">⤢</button></div>
-    </div><footer class="footer"><span class="scope"></span><span class="notice" role="status"></span></footer>
+    </div></div><footer class="footer"><span class="scope"></span><span class="notice" role="status"></span></footer>
   </section>`;
   const $ = (selector) => root.querySelector(selector);
+  if (english) {
+    $('.view').setAttribute('aria-label','Relationship atlas');
+    $('input').setAttribute('aria-label','Search nodes'); $('input').placeholder='Find a node…';
+    $('select').setAttribute('aria-label','Filter node type');
+    $('.canvas').setAttribute('aria-label','Relationship atlas. Drag to rotate, scroll to zoom or use search.');
+    $('.detail').setAttribute('aria-label','Selected node'); $('.empty h3').textContent='No nodes';
+    $('.empty p').textContent='No matching nodes in this query or filter.';
+    $('.hint').textContent='Drag to rotate · Scroll to zoom · Select to trace';
+    for (const [key,label] of Object.entries({rotate:'Auto rotate',reset:'Overview',in:'Zoom in',out:'Zoom out',fit:'Fit view'})) {
+      $('[data-action='+key+']').setAttribute('aria-label',label);
+    }
+  }
   const canvas = $('.canvas'), ctx = canvas.getContext('2d'), stage = $('.stage');
   if (!ctx) throw new Error('Star map requires a Canvas 2D context.');
   const search = $('input'), filter = $('select'), results = $('.results'), hover = $('.hover'), detail = $('.detail');
@@ -118,7 +138,34 @@ export function mount(element, initial) {
   let visible = true, dirty = true;
   const camera = { yaw: .42, pitch: -.18, zoom: 1, targetZoom: 1 };
   const on = (target, event, handler, options = {}) => target.addEventListener(event, handler, { ...options, signal: listeners.signal });
-  const color = (key) => palette[hashString(key) % palette.length];
+  const swatches = new Map();
+  let highlighted = null, clusterGroups = new Map();
+  const color = key => swatches.get(key) ?? palette[hashString(key) % palette.length];
+  function renderIndex() {
+    const rail = $('.cluster-index');
+    rail.hidden = !props.options?.clusterField || !clusterGroups.size;
+    $('.legend').hidden = !rail.hidden;
+    rail.querySelector('h3').textContent = props.options?.clusterField ?? l('分组','Clusters');
+    const keys = rail.querySelector('.index-keys');
+    keys.replaceChildren();
+    for (const [key,members] of clusterGroups) {
+      const button=document.createElement('button');
+      button.className='cluster-key'; button.dataset.group=key;
+      button.setAttribute('aria-pressed',String(key===highlighted));
+      const dot=document.createElement('i'); dot.style.backgroundColor=color(key);
+      const name=document.createElement('span'); name.textContent=key;
+      const count=document.createElement('b'); count.textContent=members.length;
+      button.append(dot,name,count); keys.append(button);
+      if(key!==highlighted) continue;
+      const list=document.createElement('div'); list.className='cluster-members';
+      for(const node of members) {
+        const member=document.createElement('button');
+        member.dataset.member=node.id; member.textContent=node.label;
+        list.append(member);
+      }
+      keys.append(list);
+    }
+  }
   const nodeById = (id) => active.find((node) => node.id === id);
   function cluster(node) {
     const value = node.record[props.options?.clusterField];
@@ -164,14 +211,16 @@ export function mount(element, initial) {
     detail.hidden = !node;
     if (!node) { detail.replaceChildren(); return; }
     const related = connections(node.id);
-    detail.innerHTML = `<button class="close" aria-label="关闭节点详情">×</button><div class="eyebrow">${escapeHtml(node.type)} · ${escapeHtml(cluster(node))}</div><h3>${escapeHtml(node.label)}</h3>
+    detail.innerHTML = `<button class="close" aria-label="${l('关闭节点详情','Close details')}">×</button><div class="eyebrow">${escapeHtml(node.type)} · ${escapeHtml(cluster(node))}</div><h3>${escapeHtml(node.label)}</h3>
       <p>${node.partial ? '当前视图仅载入了这个关系端点的 ID。' : escapeHtml(describe(node))}</p>
-      <p>${related.length} 条当前范围内的直接联系</p>`;
+      <p>${related.length} ${l('条当前范围内的直接联系','direct connections in scope')}</p>`;
     const summary = document.createElement('div');
-    for (const field of ['字', '回目', '相关回目', '地点', '阵营经历', '$members']) {
+    for (const binding of props.options?.detailFields ?? ['字','回目','相关回目','地点','阵营经历','$members']) {
+      const field = typeof binding === 'string' ? binding : binding.field;
+      const label = typeof binding === 'string' ? binding : binding.label ?? field;
       const value = node.record[field];
       if (value == null || isMissing(value)) continue;
-      const line = document.createElement('p'); line.textContent = `${field === '$members' ? '成员' : field}：${Array.isArray(value) ? value.map(display).join('、') : display(value)}`;
+      const line = document.createElement('p'); line.textContent = `${field === '$members' ? l('成员','Members') : label}：${Array.isArray(value) ? value.map(display).join('、') : display(value)}`;
       summary.append(line);
     }
     detail.append(summary);
@@ -203,6 +252,9 @@ export function mount(element, initial) {
       byCluster.get(key).push(node);
     }
     const clusters = [...byCluster.keys()].sort();
+    clusterGroups = new Map(clusters.map(key=>[key,byCluster.get(key)]));
+    if (!clusterGroups.has(highlighted)) highlighted = null;
+    renderIndex();
     // Keep categories apart on the initial reading plane. The spiral separates
     // records within a category without a moving force simulation.
     clusters.forEach((key, index) => {
@@ -225,7 +277,7 @@ export function mount(element, initial) {
       degrees.set(entry.source, degrees.get(entry.source) + 1); degrees.set(entry.target, degrees.get(entry.target) + 1);
     }
     $('.legend').innerHTML = clusters.slice(0, 10).map((key) => `<span class="key"><i style="background:${color(key)}"></i>${escapeHtml(key)}</span>`).join('') + (clusters.length > 10 ? `<span>另 ${clusters.length - 10} 类</span>` : '');
-    $('.count').textContent = `${active.length} 节点 · ${graph.edges.filter((e) => positions.has(e.source) && positions.has(e.target)).length} 联系`;
+    $('.count').textContent = `${active.length} ${l('节点','nodes')} · ${graph.edges.filter((e) => positions.has(e.source) && positions.has(e.target)).length} ${l('联系','links')}`;
     $('.empty').hidden = active.length !== 0;
     if (focusId && !nodeById(focusId)) setFocus(null); else renderDetail();
     projected.clear(); dirty = true;
@@ -233,13 +285,15 @@ export function mount(element, initial) {
   function update(next) {
     if (disposed) return;
     props = next; graph = graphData(props.data, props.options);
+    swatches.clear();
+    [...new Set(graph.nodes.map(cluster))].sort().forEach((key,i)=>swatches.set(key,palette[i%palette.length]));
     $('.title').textContent = props.options?.title ?? props.scene.presentation.title ?? '关系星图';
-    $('.scope').textContent = props.options?.scopeLabel ?? '点越大，当前关联越多 · 虚线表示群体成员';
+    $('.scope').textContent = props.options?.scopeLabel ?? l('点越大，当前关联越多 · 虚线表示群体成员','Node size reflects degree · Dashed links show membership');
     const partialNodes = graph.nodes.filter((node) => node.partial).length;
     const notes = [graph.partial ? '部分查询结果有截断' : '', graph.omittedEdges ? `${graph.omittedEdges} 条联系的端点未展示` : '', partialNodes ? `${partialNodes} 个端点仅载入 ID` : ''];
     $('.notice').textContent = notes.filter(Boolean).join(' · ');
     const selectedType = filter.value;
-    filter.replaceChildren(new Option('全部类型', ''), ...[...new Set(graph.nodes.map((node) => node.type))].sort().map((kind) => new Option(kind, kind)));
+    filter.replaceChildren(new Option(l('全部类型','All types'), ''), ...[...new Set(graph.nodes.map((node) => node.type))].sort().map((kind) => new Option(kind, kind)));
     filter.value = [...filter.options].some((option) => option.value === selectedType) ? selectedType : '';
     applyFilter();
     const selected = props.context.selection?.id;
@@ -254,23 +308,33 @@ export function mount(element, initial) {
   }
   function render() {
     ctx.clearRect(0, 0, width, height);
-    ctx.fillStyle = '#20292c'; ctx.fillRect(0, 0, width, height);
-    ctx.strokeStyle = '#354245'; ctx.lineWidth = 1;
-    for (let radius = 70; radius < Math.hypot(width,height)/2; radius += 85) {
-      ctx.beginPath(); ctx.arc(width/2,height/2,radius,0,2*Math.PI); ctx.stroke();
-    }
+    ctx.fillStyle = '#162428'; ctx.fillRect(0, 0, width, height);
     const base = positions.get(focusId), neighboursOfFocus = focusId ? neighbours(focusId) : null;
     projected = new Map(active.map((node) => [node.id, { ...project(positions.get(node.id), base), node,
-      alpha: focusId ? (neighboursOfFocus.has(node.id) ? 1 : 1 - focusMix) : 1 }]));
+      alpha: focusId ? (neighboursOfFocus.has(node.id) ? 1 : 1-focusMix) : highlighted!==null && cluster(node)!==highlighted ? .28 : 1 }]));
+    if (!focusId && props.options?.clusterField) {
+      for (const [key,members] of clusterGroups) {
+        if ((clusterGroups.size>12 || highlighted!==null) && key!==highlighted) continue;
+        const points=members.map(node=>projected.get(node.id));
+        const xs=points.map(p=>p.x), ys=points.map(p=>p.y);
+        const left=Math.min(...xs), right=Math.max(...xs), top=Math.min(...ys), bottom=Math.max(...ys);
+        const cx=(left+right)/2,cy=(top+bottom)/2;
+        ctx.fillStyle=color(key); ctx.strokeStyle=color(key); ctx.lineWidth=1; ctx.setLineDash([3,4]);
+        ctx.beginPath(); ctx.ellipse(cx,cy,(right-left)*.65+38,(bottom-top)*.65+29,0,0,Math.PI*2);
+        ctx.globalAlpha=.07;ctx.fill();ctx.globalAlpha=.48;ctx.stroke();
+        ctx.setLineDash([]);ctx.globalAlpha=.95;ctx.font='600 12px system-ui,sans-serif';
+        ctx.fillText(key,cx-ctx.measureText(key).width/2,cy-(bottom-top)*.65-33);
+      }
+    }
     for (const entry of graph.edges) {
       const a = projected.get(entry.source), b = projected.get(entry.target);
       if (!a || !b || (focusId && entry.source !== focusId && entry.target !== focusId)) continue;
       const alpha = Math.min(a.alpha, b.alpha) * (focusId ? .85 : .5);
       if (alpha < .01) continue;
       ctx.globalAlpha = alpha; ctx.strokeStyle = entry.membership ? '#8ebaaa' : focusId ? '#d9c9a0' : '#7f98bd';
-      ctx.lineWidth = focusId ? 1.2 : .65; ctx.setLineDash(entry.membership ? [4, 5] : []);
+      ctx.lineWidth = focusId ? 1.8 : 1.25; ctx.setLineDash(entry.membership ? [4, 5] : []);
       ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
-      if (focusId && !entry.membership) {
+      if ((focusId || highlighted!==null || active.length<=24) && !entry.membership) {
         const angle = Math.atan2(b.y - a.y, b.x - a.x), x = b.x - Math.cos(angle) * 9, y = b.y - Math.sin(angle) * 9;
         ctx.beginPath(); ctx.moveTo(x - Math.cos(angle - .5) * 6, y - Math.sin(angle - .5) * 6); ctx.lineTo(x, y);
         ctx.lineTo(x - Math.cos(angle + .5) * 6, y - Math.sin(angle + .5) * 6); ctx.stroke();
@@ -285,7 +349,7 @@ export function mount(element, initial) {
       ctx.fillStyle = tint; ctx.beginPath(); ctx.arc(point.x,point.y,radius,0,Math.PI*2); ctx.fill();
       if (selected || hovered) { ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(point.x,point.y,radius+4,0,Math.PI*2); ctx.stroke(); }
       if (focusId ? neighboursOfFocus.has(point.node.id) : active.length <= 40 || camera.zoom >= 1.6 || hovered) {
-        ctx.font = `${selected ? '600' : '500'} ${selected ? 13 : 11}px system-ui,"Microsoft YaHei",sans-serif`;
+        ctx.font = `${selected ? '600' : '500'} ${selected ? 14 : 12}px system-ui,"Microsoft YaHei",sans-serif`;
         ctx.fillStyle = selected ? '#fff0c3' : '#c4cadd'; ctx.fillText(point.node.label, point.x + 10, point.y + 5);
       }
     }
@@ -349,13 +413,21 @@ export function mount(element, initial) {
     results.hidden = !term; results.replaceChildren();
     if (!term) return;
     const matches = active.filter((node) => `${node.id} ${node.label} ${node.type} ${cluster(node)}`.toLowerCase().includes(term)).slice(0, 10);
-    if (!matches.length) { const empty = document.createElement('div'); empty.className = 'no-results'; empty.textContent = '当前范围内没有匹配节点'; results.append(empty); }
+    if (!matches.length) { const empty = document.createElement('div'); empty.className = 'no-results'; empty.textContent = l('当前范围内没有匹配节点','No matching nodes'); results.append(empty); }
     for (const node of matches) {
       const button = document.createElement('button'); button.className = 'result'; button.type = 'button'; button.dataset.node = node.id;
       const label = document.createElement('span'), type = document.createElement('small'); label.textContent = node.label; type.textContent = node.type;
       button.append(label, type); results.append(button);
     }
   }
+  on($('.index-keys'),'click',event=>{
+    const button=event.target.closest('button');
+    if (!button) return;
+    if (button.hasAttribute('data-member')) {setFocus(button.dataset.member);return;}
+    highlighted=highlighted===button.dataset.group ? null : button.dataset.group;
+    setFocus(null); renderIndex();
+    [...$('.index-keys').querySelectorAll('[data-group]')].find(b=>b.dataset.group===button.dataset.group)?.focus({preventScroll:true});
+  });
   on(search, 'input', runSearch);
   on(results, 'click', (event) => { const id = event.target.closest('button')?.dataset.node; if (id) { setFocus(id); search.focus(); } });
   on(search, 'keydown', (event) => {
@@ -369,7 +441,7 @@ export function mount(element, initial) {
     if (action === 'rotate') { autoRotate = !autoRotate; button.setAttribute('aria-pressed', String(autoRotate)); }
     if (action === 'in') camera.targetZoom = Math.min(4, camera.targetZoom + .2);
     if (action === 'out') camera.targetZoom = Math.max(.4, camera.targetZoom - .2);
-    if (action === 'reset' || action === 'fit') { setFocus(null); camera.yaw = .42; camera.pitch = -.18; camera.targetZoom = 1; }
+    if (action === 'reset' || action === 'fit') { highlighted=null; renderIndex(); setFocus(null); camera.yaw = .42; camera.pitch = -.18; camera.targetZoom = 1; }
     dirty = true;
   });
   $('[data-action=rotate]').setAttribute('aria-pressed', String(autoRotate));

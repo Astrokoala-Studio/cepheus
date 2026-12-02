@@ -3,6 +3,7 @@ ViewModel 联调排期
   title: 联调排期
   purpose: 查看各环节的计划周期和重叠日期。
   locale: zh-CN
+  compact: false
   items:
     type: 节点
     sort: 顺序

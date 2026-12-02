@@ -3,6 +3,7 @@ ViewModel 环节档案
   title: 环节档案
   purpose: 查阅操作说明、责任方和当前验证状态。
   locale: zh-CN
+  compact: false
   records:
     type: 节点
     sort: 顺序

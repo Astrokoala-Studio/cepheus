@@ -21,8 +21,16 @@ await connect({
     catalog.textContent = zh ? '视图库' : 'View library';
     const preset = presets[view?.module?.slice(8)];
     header.querySelector('small').textContent = preset?.[zh ? 'zh' : 'en'] ?? '';
+    const mode = view?.module?.replace('builtin:', '');
+    const options = view?.options ?? {};
+    const hasHeading = ['gantt','infographic','graph','star-map'].includes(mode)
+      || (mode === 'flow' && options.flowMode === 'swimlanes')
+      || (mode === 'card' && !options.compact)
+      || (mode === 'kanban' && options.showHeader !== false)
+      || (mode === 'timeline' && options.timelineMode === 'agenda' && options.orientation !== 'horizontal');
+    header.classList.toggle('has-view-heading', hasHeading);
     main.setAttribute('aria-label', scene.presentation.title);
-    main.dataset.mode = view?.module?.replace('builtin:', '') ?? '';
+    main.dataset.mode = mode ?? '';
     status.hidden = !scene.model.stale && !Object.values(scene.datasets).some((dataset) => dataset.truncated);
   },
   onError() { status.hidden = false; },

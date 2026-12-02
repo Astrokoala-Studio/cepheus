@@ -1,0 +1,50 @@
+# Illustrative release plan. The dates and states belong only to this sample.
+WorkItem brief
+  title: Release brief
+  owner: Product
+  stage: Verified
+  rank: 1
+  note: Agree on the change set and acceptance criteria.
+  starts: "2027-02-02"
+  ends: "2027-02-02"
+  next: @build
+
+WorkItem build
+  title: Build candidate
+  owner: Engineering
+  stage: Verified
+  rank: 2
+  note: Package a candidate from the approved commit.
+  starts: "2027-02-03"
+  ends: "2027-02-05"
+  next: @verify
+
+WorkItem verify
+  title: Verify candidate
+  owner: QA
+  stage: Reviewing
+  rank: 3
+  note: Pass the release suite or return the candidate for another build.
+  starts: "2027-02-06"
+  ends: "2027-02-09"
+  approved: @publish
+  rework: @build
+
+WorkItem publish
+  title: Publish release
+  owner: Operations
+  stage: Planned
+  rank: 4
+  note: Publish the verified artifact and its release notes.
+  starts: "2027-02-10"
+  ends: "2027-02-10"
+  next: @observe
+
+WorkItem observe
+  title: Monitor adoption
+  owner: Operations
+  stage: Planned
+  rank: 5
+  note: Observe the rollout and record the outcome.
+  starts: "2027-02-11"
+  ends: "2027-02-17"

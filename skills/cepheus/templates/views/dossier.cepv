@@ -1,0 +1,14 @@
+ViewModel dossier
+  presentation: card
+  title: Record comparison
+  purpose: Read the bound fields or compare two work items side by side.
+  locale: en
+  compact: false
+  records:
+    type: WorkItem
+    sort: rank
+  label: title
+  summary: note
+  details: [owner, stage, starts, ends, next, approved, rework]
+  options:
+    cardMode: compare

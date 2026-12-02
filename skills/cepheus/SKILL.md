@@ -41,6 +41,8 @@ card → one record
 
 default: one focused view.
 
+Copy a working [view template](templates/views/README.md) for a swimlane, handoff map, dependency trace or matrix, schedule, board, calendar journal, comparison sheet, distribution report or cluster atlas. Bind it to the actual project fields.
+
 Step 4 — write one `*.cepv`
 
 do: select the presentation, select records, map fields with `label`, `summary`, `details`, etc. The runtime infers the projection and supplies rendering, interaction and updates.

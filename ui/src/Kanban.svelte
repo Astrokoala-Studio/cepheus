@@ -7,6 +7,9 @@
   let assigneeFilter = $state('');
   let collapsed = $state({});
   let sortMode = $state('order');
+  let grouping = $state(null);
+  const zh = $derived((options.locale ?? document.documentElement.lang).startsWith('zh'));
+  const byOwner = $derived((grouping ?? options.boardMode) === 'owners' && Boolean(options.assigneeField));
   let sortInitialized = $state(false);
   const options = $derived(view.props.options ?? {});
   const initialSort = $derived(['order', 'due', 'progress', 'label'].includes(options.sort) ? options.sort : 'order');
@@ -86,6 +89,18 @@
     cards: sortCards(column.items.filter(matches)),
   })));
 
+  const ownerRows = $derived.by(() => {
+    const owners = new Map();
+    for (const column of board) for (const card of column.cards) {
+      const name = card.assignee?.name ?? null;
+      if (!owners.has(name)) owners.set(name, {name,count:0,cells:new Map()});
+      const row = owners.get(name); row.count++;
+      if (!row.cells.has(column.id)) row.cells.set(column.id,[]);
+      row.cells.get(column.id).push(card);
+    }
+    return [...owners.values()].sort((a,b)=>(a.name ?? '').localeCompare(b.name ?? ''));
+  });
+
   function toggleColumn(id) {
     collapsed = { ...collapsed, [id]: !collapsed[id] };
   }
@@ -107,11 +122,60 @@
   }
 </script>
 
+{#snippet card(item)}
+  <article class="card" data-id={item.id} data-selected={isSelected(item, view.selection)}>
+    <button type="button" class="card-main" onclick={() => view.select(selectedId === item.id ? null : item.id)} aria-pressed={isSelected(item, view.selection)}>
+      <span class="card-top">
+        {#if item.assignee}<span class="avatar" title={item.assignee.name} aria-hidden="true">{item.assignee.initials}</span>{/if}
+        <span class="card-label">{item.label}</span>
+        {#if item.priority}<span class="priority" data-tone={item.priorityTone}>{item.priority}</span>{/if}
+      </span>
+      {#if item.summary}<span class="card-summary">{item.summary}</span>{/if}
+      {#if item.tags.length}
+        <span class="tags">
+          {#each item.tags.slice(0, 3) as tag}<span class="tag">{tag}</span>{/each}
+          {#if item.tags.length > 3}<span class="tag more">+{item.tags.length - 3}</span>{/if}
+        </span>
+      {/if}
+      {#if item.type || item.due || item.badges.length}
+        <span class="card-meta">
+          {#if item.type}<span class="pill type"><Value value={item.type} /></span>{/if}
+          {#each item.badges.slice(0, 2) as badge}<span class="pill badge">{badge.label} <strong>{badge.value}</strong></span>{/each}
+          {#if item.due}<span class="pill due">{words.due} {item.due}</span>{/if}
+        </span>
+      {/if}
+      {#if showProgress && item.progress}
+        <span class="progress" aria-label={`${words.progress} ${item.progress.text}`}>
+          <span class="progress-track"><span class="progress-fill" style={`width:${item.progress.percent}%`}></span></span>
+          <span class="progress-text">{item.progress.text}</span>
+        </span>
+      {/if}
+    </button>
+    {#if isSelected(item, view.selection)}
+      <div class="card-details">
+        <div class="detail-head"><span>{words.details}</span><button type="button" class="detail-close" aria-label={words.close} onclick={() => view.select(null)}>×</button></div>
+        <dl>
+          {#if item.type}<dt>{words.type}</dt><dd><Value value={item.type} /></dd>{/if}
+          {#if item.statusText}<dt>{words.status}</dt><dd title={item.statusLabel !== item.statusText ? item.statusText : null}>{item.statusLabel || item.statusText}</dd>{/if}
+          {#if item.assignee}<dt>{words.assignee}</dt><dd>{item.assignee.name}</dd>{/if}
+          {#if item.priority}<dt>{words.priority}</dt><dd><span class="priority inline" data-tone={item.priorityTone}>{item.priority}</span></dd>{/if}
+          {#if item.progress}<dt>{words.progress}</dt><dd>{item.progress.text}</dd>{/if}
+          {#if item.due}<dt>{words.due}</dt><dd>{item.due}</dd>{/if}
+          {#if item.tags.length}<dt>{words.tags}</dt><dd class="tag-list">{#each item.tags as tag}<span class="tag">{tag}</span>{/each}</dd>{/if}
+          {#each item.badges as badge}<dt>{badge.label}</dt><dd>{badge.value}</dd>{/each}
+          {#each item.details as detail}<dt>{detail.label}</dt><dd><Value value={detail.raw} /></dd>{/each}
+        </dl>
+        {#if item.links.length}<div class="sources">{#each item.links as url, index}<a href={url} target="_blank" rel="noopener noreferrer">{words.source}{item.links.length > 1 ? ` ${index + 1}` : ''} ↗</a>{/each}</div>{/if}
+      </div>
+    {/if}
+  </article>
+{/snippet}
+
 <section class="kanban-view" class:compact={options.compact} aria-label={title}>
   {#if showHeader}
     <header class="board-head">
       <div class="board-heading">
-        <span class="eyebrow">{words.board}</span>
+
         <h2>{title}</h2>
         {#if purpose}<p class="purpose">{purpose}</p>{/if}
       </div>
@@ -129,6 +193,10 @@
       </div>
     {/if}
     <div class="toolbar">
+      {#if options.assigneeField}<div class="group-switch">
+        <button aria-pressed={!byOwner} onclick={()=>grouping='status'}>{zh?'状态列':'Status columns'}</button>
+        <button aria-pressed={byOwner} onclick={()=>grouping='owners'}>{zh?'负责人泳道':'Owner lanes'}</button>
+      </div>{/if}
       <label class="search">
         <svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"></circle><path d="m15.5 15.5 4 4"></path></svg>
         <input type="search" aria-label={options.searchPlaceholder || words.search} placeholder={options.searchPlaceholder || words.search} bind:value={query} onkeydown={searchKey} />
@@ -185,6 +253,19 @@
         {#if hasFilter}<button type="button" class="action" onclick={clearFilters}>{words.clearFilters}</button>{/if}
       </div>
     {/if}
+    {#if byOwner}
+      <div class="owner-board">
+        <table><thead><tr><th scope="col">{words.assignee}</th>
+          {#each board as column}<th scope="col" style={`--lane-color:${column.color}`}><span class="owner-column">{column.label} <b>{column.cards.length}</b></span>
+            {#if column.wipLimit!=null}<span class="wip" class:over={column.overLimit}>WIP {column.total}/{column.wipLimit}</span>{/if}
+          </th>{/each}</tr></thead>
+          <tbody>{#each ownerRows as row}<tr><th scope="row">{row.name ?? (zh?'未指派':'Unassigned')} <small>{row.count}</small></th>
+            {#each board as column}<td style={`--lane-color:${column.color}`}>
+              {#each row.cells.get(column.id) ?? [] as item (item.id)}{@render card(item)}{:else}<span class="vacant">—</span>{/each}
+            </td>{/each}</tr>{/each}</tbody>
+        </table>
+      </div>
+    {:else}
     <div class="board" role="list" aria-label={words.board}>
       {#each board as column (column.id)}
         <section class="lane" class:collapsed={column.collapsed} role="listitem" data-column={column.id} style={`--lane-color:${column.color}`} aria-label={`${column.label}: ${column.cards.length} ${words.cards}`}>
@@ -207,58 +288,14 @@
             <div class="cards">
               {#if !column.cards.length}<p class="lane-empty">{column.total && hasFilter ? words.noMatch : words.noCards}</p>{/if}
               {#each column.cards as item (item.id)}
-                <article class="card" data-id={item.id} data-selected={isSelected(item, view.selection)}>
-                  <button type="button" class="card-main" onclick={() => view.select(selectedId === item.id ? null : item.id)} aria-pressed={isSelected(item, view.selection)}>
-                    <span class="card-top">
-                      {#if item.assignee}<span class="avatar" title={item.assignee.name} aria-hidden="true">{item.assignee.initials}</span>{/if}
-                      <span class="card-label">{item.label}</span>
-                      {#if item.priority}<span class="priority" data-tone={item.priorityTone}>{item.priority}</span>{/if}
-                    </span>
-                    {#if item.summary}<span class="card-summary">{item.summary}</span>{/if}
-                    {#if item.tags.length}
-                      <span class="tags">
-                        {#each item.tags.slice(0, 3) as tag}<span class="tag">{tag}</span>{/each}
-                        {#if item.tags.length > 3}<span class="tag more">+{item.tags.length - 3}</span>{/if}
-                      </span>
-                    {/if}
-                    {#if item.type || item.due || item.badges.length}
-                      <span class="card-meta">
-                        {#if item.type}<span class="pill type"><Value value={item.type} /></span>{/if}
-                        {#each item.badges.slice(0, 2) as badge}<span class="pill badge">{badge.label} <strong>{badge.value}</strong></span>{/each}
-                        {#if item.due}<span class="pill due">{words.due} {item.due}</span>{/if}
-                      </span>
-                    {/if}
-                    {#if showProgress && item.progress}
-                      <span class="progress" aria-label={`${words.progress} ${item.progress.text}`}>
-                        <span class="progress-track"><span class="progress-fill" style={`width:${item.progress.percent}%`}></span></span>
-                        <span class="progress-text">{item.progress.text}</span>
-                      </span>
-                    {/if}
-                  </button>
-                  {#if isSelected(item, view.selection)}
-                    <div class="card-details">
-                      <div class="detail-head"><span>{words.details}</span><button type="button" class="detail-close" aria-label={words.close} onclick={() => view.select(null)}>×</button></div>
-                      <dl>
-                        {#if item.type}<dt>{words.type}</dt><dd><Value value={item.type} /></dd>{/if}
-                        {#if item.statusText}<dt>{words.status}</dt><dd title={item.statusLabel !== item.statusText ? item.statusText : null}>{item.statusLabel || item.statusText}</dd>{/if}
-                        {#if item.assignee}<dt>{words.assignee}</dt><dd>{item.assignee.name}</dd>{/if}
-                        {#if item.priority}<dt>{words.priority}</dt><dd><span class="priority inline" data-tone={item.priorityTone}>{item.priority}</span></dd>{/if}
-                        {#if item.progress}<dt>{words.progress}</dt><dd>{item.progress.text}</dd>{/if}
-                        {#if item.due}<dt>{words.due}</dt><dd>{item.due}</dd>{/if}
-                        {#if item.tags.length}<dt>{words.tags}</dt><dd class="tag-list">{#each item.tags as tag}<span class="tag">{tag}</span>{/each}</dd>{/if}
-                        {#each item.badges as badge}<dt>{badge.label}</dt><dd>{badge.value}</dd>{/each}
-                        {#each item.details as detail}<dt>{detail.label}</dt><dd><Value value={detail.raw} /></dd>{/each}
-                      </dl>
-                      {#if item.links.length}<div class="sources">{#each item.links as url, index}<a href={url} target="_blank" rel="noopener noreferrer">{words.source}{item.links.length > 1 ? ` ${index + 1}` : ''} ↗</a>{/each}</div>{/if}
-                    </div>
-                  {/if}
-                </article>
+                {@render card(item)}
               {/each}
             </div>
           {/if}
         </section>
       {/each}
     </div>
+    {/if}
   {/if}
   {#if options.caption}<footer class="caption">{options.caption}</footer>{/if}
 </section>
@@ -268,7 +305,6 @@
   .compact{border:0;border-radius:0;box-shadow:none}
   .board-head{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;flex-wrap:wrap;padding:24px 24px 14px}
   .board-heading{min-width:0;flex:1 1 320px}
-  .eyebrow{display:block;margin-bottom:6px;font-size:9px;font-weight:650;letter-spacing:.14em;text-transform:uppercase;color:#7d9688}
   h2{margin:0;font-size:21px;line-height:1.18;font-weight:720;letter-spacing:-.015em;color:var(--ink)}
   .purpose{max-width:72ch;margin:7px 0 0;font-size:12px;line-height:1.55;color:var(--muted)}
   .stats{display:flex;align-items:center;gap:7px;flex-wrap:wrap;padding-bottom:2px}
@@ -367,7 +403,6 @@
   .collapsed-wip{writing-mode:vertical-rl;text-orientation:upright;color:#83958a;font-size:7px;font-weight:650;letter-spacing:.05em}
   .collapsed-wip.over{color:#a34a33}
   .compact .board-head{padding:16px 15px 9px;gap:10px}
-  .compact .eyebrow{font-size:8px;margin-bottom:3px}
   .compact h2{font-size:16px}
   .compact .purpose{display:block;max-width:62ch;margin-top:4px;font-size:9px;line-height:1.45;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .compact .stats{gap:5px}
@@ -405,7 +440,7 @@
   .kanban-view,.kanban-view.compact{background:#f2f3ee;border:0;border-radius:0;color:#202a2c}
   .board-head,.compact .board-head{background:#f8f8f5;color:#222936;padding:clamp(14px,2.6cqw,32px);align-items:end}
   .board-head h2,.compact h2{font-size:clamp(20px,3cqw,36px);line-height:1.2;color:#222936;letter-spacing:-.04em}
-  .board-head .purpose{color:#5f6869;font-size:12px}.board-head .eyebrow{color:#635f54}
+  .board-head .purpose{color:#5f6869;font-size:12px}
   .stats .stat{background:transparent;border:0;border-radius:0;border-left:1px solid #cdd2ce;color:#5e6567;box-shadow:none}.stats .stat strong{font:600 20px monospace;color:#27313a}
   .status-strip{display:flex;height:3px;gap:2px}.status-strip i{flex-basis:0}
   .toolbar,.compact .toolbar{background:#fff;padding:12px clamp(12px,2.6cqw,32px);border-bottom:1px solid #cbd2ce}
@@ -418,4 +453,8 @@
   .card-main,.compact .card-main{padding:14px}.card-label,.compact .card-label{font-size:15px;color:#252e30}
   .card-summary,.compact .card-summary{font-size:12px;color:#596664}.avatar{order:1}.lane-count{font:600 16px monospace;background:none;color:#536361}
   .compact .lane.collapsed{min-width:46px;flex-basis:46px}
+  .group-switch{display:flex;gap:2px;border:1px solid #c4cec9;border-radius:5px;padding:3px;background:#fff}.group-switch button{border:0;border-radius:3px;padding:4px 9px;background:transparent;color:#526158;font-size:12px}.group-switch button[aria-pressed=true]{background:#33483e;color:#fff}
+  .owner-board{overflow:auto;max-height:70vh;margin:18px clamp(10px,2.6cqw,32px);border:1px solid #c5cfc9;border-radius:7px;background:#fbfcf9}.owner-board table{min-width:100%;border-collapse:separate;border-spacing:0;text-align:left;font-size:13px}
+  .owner-board th,.owner-board td{padding:9px;border-bottom:1px solid #d6ded7;border-right:1px solid #d6ded7}.owner-board thead th{position:sticky;top:0;background:#e9eee8;z-index:2;padding:10px 12px}.owner-board tr th:first-child{position:sticky;left:0;z-index:1;min-width:105px;max-width:160px;background:#e9eee8;overflow-wrap:anywhere}.owner-board thead th:first-child{z-index:3}
+  .owner-board td{min-width:180px;max-width:300px;vertical-align:top}.owner-board tbody th small,.owner-column b{font:11px ui-monospace,monospace;color:#58665d}.owner-column{border-left:4px solid var(--lane-color);padding-left:7px}.owner-board .vacant{color:#7d887e}.owner-board .card+.card{margin-top:5px}.owner-board .card-main{padding:7px 9px}.owner-board .card-summary,.owner-board .avatar,.owner-board .type{display:none}.owner-board .card-label{font-size:13px}
 </style>

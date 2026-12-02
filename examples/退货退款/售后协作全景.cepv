@@ -3,10 +3,12 @@ ViewModel 售后协作全景
   title: 售后协作全景
   purpose: 按角色聚集流程节点，点选一个环节查看直接联系。
   locale: zh-CN
+  compact: false
   nodes:
     type: 节点
     sort: 顺序
   summary: 说明
+  details: [验证状态, 联调结束]
   options:
     clusterField: 角色
     relations: [下一步, 签收, 拒收, 通过, 不通过]

@@ -1,0 +1,17 @@
+ViewModel agenda
+  presentation: timeline
+  title: Milestone journal
+  purpose: Inspect the events planned for a particular day.
+  locale: en
+  compact: false
+  items:
+    type: WorkItem
+    sort: [starts, rank]
+  label: title
+  summary: note
+  date: starts
+  end: ends
+  group: owner
+  details: [stage]
+  options:
+    timelineMode: agenda

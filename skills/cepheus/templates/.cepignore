@@ -1,0 +1,2 @@
+# Template sources become project views when copied into the model directory.
+/views/

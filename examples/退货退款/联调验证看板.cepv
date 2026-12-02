@@ -3,6 +3,7 @@ ViewModel 联调验证看板
   title: 联调验证看板
   purpose: 按验证状态对照每个环节的责任方和截止时间。
   locale: zh-CN
+  compact: false
   items:
     type: 节点
     sort: 顺序

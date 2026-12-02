@@ -451,14 +451,17 @@ Set<String> _inferredFields(
       }
     }
     if (role == 'items') {
-      if (preset == 'infographic') add(options['groupField'] ?? r'$type');
+      if (preset == 'infographic') {
+        add(options['groupField'] ?? r'$type');
+        add(options['breakdownField']);
+      }
       add(options['dateField'] ?? 'start');
       add(options['endField'] ?? 'end');
       add(options['orderField']);
     }
     if (role == 'items' ||
         role == 'records' ||
-        ['flow', 'graph'].contains(preset) && role == 'nodes') {
+        ['flow', 'graph', 'star-map'].contains(preset) && role == 'nodes') {
       add(options['linkField']);
       final details = options['detailFields'];
       if (details is List) {

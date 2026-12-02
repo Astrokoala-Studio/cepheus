@@ -1,39 +1,93 @@
 <script>
   import { isMissing } from '../../web/client.js';
   import Value from './Value.svelte';
+  import TemplateHeading from './TemplateHeading.svelte';
   let { state: view } = $props();
-  const options = $derived(view.props.options ?? {});
-  const zh = $derived((options.locale ?? document.documentElement.lang).startsWith('zh'));
-  const items = $derived(view.model.items);
-  const activeId = $derived(view.selection?.id ?? options.id ?? items[0]?.id);
-  const active = $derived(items.find(item => item.id === activeId));
-  function fields(item) {
-    const configured = options.detailFields ?? Object.keys(item.record).filter(key =>
-      !['$id','$type',options.labelField,options.summaryField].includes(key));
-    return configured.map(key => typeof key === 'string' ? {field:key,label:key} : key)
-      .filter(({field}) => Object.hasOwn(item.record, field) && !(options.hideMissing && isMissing(item.record[field])));
+  let query=$state(''), comparison=$state(null), compareMode=$state(null), differences=$state(false);
+  const options=$derived(view.props.options ?? {});
+  const zh=$derived((options.locale ?? document.documentElement.lang).startsWith('zh'));
+  const items=$derived(view.model.items);
+  const comparing=$derived(items.length>1 && (compareMode ?? (options.cardMode==='compare')));
+  const active=$derived(items.find(item=>item.id===(view.selection?.id ?? options.id ?? items[0]?.id)));
+  const choices=$derived(items.filter(item=>item.id!==active?.id));
+  const other=$derived(choices.find(item=>item.id===comparison) ?? choices[0]);
+  const matches=$derived(items.filter(item=>[item.label,item.id,item.type].join(' ').toLowerCase().includes(query.trim().toLowerCase())));
+  function fields(first,second) {
+    if(!first) return [];
+    const excluded = new Set(['$id','$type',options.labelField ?? 'label',options.summaryField ?? 'summary']);
+    const keys = new Set([...Object.keys(first.record),...Object.keys(second?.record ?? {})]);
+    const configured = options.detailFields ?? [...keys].filter(key=>!excluded.has(key));
+    return configured.map(key=>typeof key==='string'?{field:key,label:key}:key).filter(({field})=>{
+      return [first,second].some(item=>item && Object.hasOwn(item.record,field) && !(options.hideMissing && isMissing(item.record[field])));
+    });
   }
+  // Compare nested values independently of object-key insertion order.
+  function signature(value) {
+    return JSON.stringify(value,(_,v)=>v && typeof v==='object' && !Array.isArray(v)
+      ? Object.fromEntries(Object.entries(v).sort(([a],[b])=>a.localeCompare(b))) : v);
+  }
+  const rows=$derived(fields(active,comparing?other:null).map(field=>{
+    const a=active.record[field.field], b=other?.record[field.field];
+    const missing=value=>value===undefined || isMissing(value);
+    const changed=comparing && (missing(a)||missing(b) ? missing(a)!==missing(b) : signature(a)!==signature(b));
+    return {...field,a,b,changed};
+  }));
+  const visible=$derived(rows.filter(row=>!comparing || !differences || row.changed));
+  const small=$derived(items.length===1 && options.compact);
 </script>
 
-<section class="sheet">
-  <header><h2>{zh ? '对象档案' : 'Record files'}</h2><small>{items.length} {zh ? '份档案' : 'records'}</small></header>
-  <div class="files" class:single={items.length < 2}>
-    {#if items.length > 1}<nav aria-label={zh ? '对象目录' : 'Record index'}>
-      {#each items as item}<button aria-pressed={activeId === item.id} onclick={() => view.select(item.id)}><small>{item.type}</small><strong>{item.label}</strong></button>{/each}
+{#snippet value(raw)}
+  {#if raw===undefined || isMissing(raw)}<span class="unknown">{zh?'未填写':'Missing'}</span>
+  {:else if raw===null}<span class="unknown">{zh?'空值':'Null'}</span>
+  {:else}<Value value={raw}/>{/if}
+{/snippet}
+<section class="work files" class:small>
+  {#if !small}<TemplateHeading {view} fallback={zh?'对象档案':'Record files'}>
+    {#if items.length>1}<div class="segmented"><button aria-pressed={!comparing} onclick={()=>compareMode=false}>{zh?'档案':'Record'}</button>
+      <button aria-pressed={comparing} onclick={()=>compareMode=true}>{zh?'并排对比':'Compare'}</button></div>{/if}
+  </TemplateHeading>{/if}
+  <div class="cabinet" class:indexed={items.length>1}>
+    {#if items.length>1}<nav aria-label={zh?'对象目录':'Record index'}>
+      <div class="index-head"><h3>{zh?'对象索引':'Index'}</h3><span>{items.length}</span></div>
+      <input type="search" bind:value={query} aria-label={zh?'搜索档案':'Search records'} placeholder={zh?'搜索档案':'Find a record'}/>
+      <div class="index-list">{#each matches as item}<button class="file-tab" aria-pressed={item.id===active?.id} onclick={()=>view.select(item.id)}>
+        <i aria-hidden="true"></i><span>{item.label}</span><small>{item.type}</small>
+      </button>{:else}<p>{zh?'无匹配档案':'No matches'}</p>{/each}</div>
     </nav>{/if}
     {#if active}<article>
-      <div class="cover"><small>{active.type}</small><h3>{active.label}</h3>{#if active.label !== active.id}<small>{active.id}</small>{/if}
-        {#if active.summary}<p>{active.summary}</p>{/if}
+      <div class="covers" class:double={comparing}>
+        {#each (comparing ? [active,other] : [active]) as item,i}
+          <div class="cover" class:second={i===1}>
+            <div class="kind">{item.type}{#if i===1}<select aria-label={zh?'对比对象':'Comparison record'} value={other.id} onchange={e=>comparison=e.currentTarget.value}>{#each choices as candidate}<option value={candidate.id}>{candidate.label}</option>{/each}</select>{/if}</div>
+            <h3>{item.label}</h3>{#if item.id!==item.label}<code>{item.id}</code>{/if}
+            {#if item.summary}<p>{item.summary}</p>{/if}
+          </div>
+        {/each}
       </div>
-      <dl>{#each fields(active) as field}<div><dt>{field.label}</dt><dd><Value value={active.record[field.field]} /></dd></div>{/each}</dl>
-    </article>{:else}<p class="empty">{zh ? '当前查询中没有对应档案' : 'No record in this query'}</p>{/if}
+      <div class="field-bar"><h4>{zh?'字段':'Fields'} <span>{rows.length}</span></h4>
+        {#if comparing}<label><input type="checkbox" bind:checked={differences}/> {zh?'只看差异':'Differences only'} · {rows.filter(r=>r.changed).length}</label>{/if}
+      </div>
+      <div class="field-scroll"><table class:comparison={comparing}>
+        {#if comparing}<thead><tr><th scope="col">{zh?'字段名':'Field'}</th><th scope="col">{active.label}</th><th scope="col">{other.label}</th></tr></thead>{/if}
+        <tbody>{#each visible as row}<tr class:changed={row.changed}>
+          <th scope="row">{row.label}</th><td>{@render value(row.a)}</td>{#if comparing}<td>{@render value(row.b)}</td>{/if}
+        </tr>{/each}</tbody>
+      </table></div>
+      {#if !visible.length}<p class="empty">{comparing && differences?(zh?'绑定字段的值一致':'All bound field values match'):(zh?'没有可显示的字段':'No fields to display')}</p>{/if}
+    </article>{:else}<p class="empty">{zh?'当前查询中没有对应档案':'No matching record in this query'}</p>{/if}
   </div>
 </section>
 
 <style>
-  .files{display:grid;grid-template-columns:minmax(120px,1fr) minmax(0,3fr);gap:clamp(16px,3cqw,40px)}.files.single{grid-template-columns:1fr}
-  nav{display:flex;flex-direction:column;max-height:70vh;overflow:auto;align-self:start}nav button{display:grid;gap:3px;padding:12px 8px;border-bottom:1px solid var(--rule)!important;overflow-wrap:anywhere}nav button[aria-pressed=true]{border-left:3px solid var(--signal);background:#e9ecf0}
-  article{background:white;border:1px solid var(--rule);align-self:start}.cover{padding:clamp(16px,3cqw,40px);background:#202b3d;color:#fff;border-top:1px solid #7686a3}.cover h3{font-size:clamp(26px,4cqw,60px);line-height:1.2;letter-spacing:-.04em;overflow-wrap:anywhere}.cover small{color:#d8e1dd}.cover p{margin-top:15px;line-height:1.7;white-space:pre-line}
-  dl{margin:0;padding:0 clamp(16px,3cqw,40px)}dl div{display:grid;grid-template-columns:minmax(70px,1fr) 3fr;gap:15px;padding:14px 0;border-bottom:1px solid var(--rule)}dl div:last-child{border:0}
-  @container(max-width:540px){.files{grid-template-columns:1fr}nav{flex-direction:row;gap:5px;max-width:100%}nav button{min-width:max-content;padding:5px 10px}}
+  .files{--paper:#f4f2ed;--ink:#38372f;--muted:#696857;--rule:#d6d2c6;--signal:#7c5d36;--wash:#ebe6d8}
+  .cabinet{display:grid;grid-template-columns:minmax(0,1fr);border:1px solid #c6c5b6;border-radius:8px;overflow:hidden;background:#fffef9}.cabinet.indexed{grid-template-columns:clamp(190px,21cqw,290px) minmax(0,1fr)}
+  nav{background:#343c34;color:#f3f0e3;padding:18px 12px}.index-head{display:flex;align-items:center;justify-content:space-between;margin:0 3px 13px}.index-head h3{font-size:14px}.index-head span{font:12px var(--mono);color:#c4cbbb}
+  nav input[type=search]{width:100%;padding:7px 9px;background:#444c43;border-color:#687064;color:#fff}nav input::placeholder{color:#d3d4c8}.index-list{margin-top:10px;max-height:52vh;overflow:auto}.index-list p{padding:8px;font-size:12px}
+  .file-tab{display:flex;align-items:center;gap:9px;width:100%;padding:9px 7px;border:0;border-bottom:1px solid #51584c;border-radius:2px;background:transparent;color:#ebece2;text-align:left}.file-tab i{display:block;width:9px;height:12px;flex:none;border:1px solid currentColor;border-radius:1px}.file-tab span{font-size:13px;overflow-wrap:anywhere}.file-tab small{margin-left:auto;white-space:nowrap;font-size:10px;opacity:.8}.file-tab[aria-pressed=true]{background:#eee9d7;color:#384333}.file-tab:hover:not([aria-pressed=true]){background:#454c42}
+  article{min-width:0}.covers{display:grid;grid-template-columns:1fr}.covers.double{grid-template-columns:1fr 1fr}.cover{padding:clamp(15px,2.4cqw,36px);background:#e9e4d4;border-top:4px solid #937746;min-width:0}.cover.second{background:#e1e9e3;border-color:#738777;border-left:1px solid #c6c8bb}
+  .cover h3{font:650 clamp(23px,3.2cqw,45px)/1.3 var(--serif);overflow-wrap:anywhere}.kind{display:flex;align-items:center;justify-content:space-between;gap:5px;min-height:28px;margin-bottom:5px;color:#5b5d4e;font-size:12px}.kind select{max-width:80%;padding:3px 4px;background:#f6f7f0}
+  .cover p{margin-top:9px;color:#535849;line-height:1.8;font-size:13px;white-space:pre-line;overflow-wrap:anywhere}.cover code{font:11px var(--mono);color:#636452;overflow-wrap:anywhere}
+  .field-bar{padding:12px 18px;display:flex;align-items:center;justify-content:space-between;gap:6px;border-block:1px solid #d5d2c6}.field-bar h4{font-size:14px}.field-bar span,.field-bar label{color:#676b5b;font-size:11px}.field-bar input{accent-color:#737e5a}
+  .field-scroll{overflow:auto;padding:0 16px}table{width:100%;border-collapse:collapse;font-size:13px;table-layout:fixed}th,td{padding:11px 9px;text-align:left;border-bottom:1px solid #e4e0d4;overflow-wrap:anywhere}th{width:25%;color:#626451;font-weight:550}td{white-space:pre-wrap}.comparison th:not(:first-child){width:38%}thead th{font-size:11px}.changed td{background:#f4f0e2}.changed th:first-child{box-shadow:inset 3px 0 #af935d}.unknown{color:#757969;font-size:12px}.small{padding:0}.small .cabinet{border:0}.small .cover{padding:12px}.small .field-bar{padding:8px 12px}
+  @container(max-width:650px){.cabinet.indexed{grid-template-columns:1fr}nav{padding:10px}.index-head{display:none}.index-list{display:flex;gap:6px;max-height:none;overflow:auto;margin-top:6px}.file-tab{width:auto;flex:none;max-width:180px;gap:4px;padding:4px 7px}.file-tab small,.file-tab i{display:none}.cover{padding:12px}.covers.double{grid-template-columns:1fr 1fr}.kind{display:block}.kind select{max-width:100%}.field-scroll{padding:0 5px}th,td{padding:8px 5px}}
 </style>

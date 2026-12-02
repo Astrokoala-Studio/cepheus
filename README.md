@@ -460,7 +460,9 @@ OpenFreeMap、OpenMapTiles 与 OpenStreetMap 提供。
 
 ## 退货退款视图示例
 
-运行 `dart run bin/cepheus.dart serve --root examples/退货退款`，从 Home 的「呈现」打开八个视图。
+运行 `dart run bin/cepheus.dart serve --root examples/退货退款`，从 Home 的「呈现」打开十个视图。
 先看「退款放行条件」，点击质检能核对通过和不通过的去向。「质检的上下游」可以沿同一批引用继续追踪。
 星图按角色展示协作关系，看板、甘特图和时间线读取示范性联调计划，档案和分布信息图支持逐项核对。
 日期、状态和角色都保存在同一个 [流程模型](examples/退货退款/流程.cep) 中。
+
+[可复用 View 模板](skills/cepheus/templates/views/README.md) 包含职责泳道、跨组交接、依赖追踪、关系矩阵、甘特排期、看板、里程碑日历、对象对比、构成报告和分组星图。每个模板都是可以直接复制的 `.cepv`。运行 `cepheus init` 或 `cepheus upgrade` 后，可以在项目的 `.agents/skills/cepheus/templates/views/` 中找到同一套模板。
