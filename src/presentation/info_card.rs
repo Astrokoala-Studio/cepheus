@@ -156,7 +156,7 @@ impl InfoCardService {
                 if module == "builtin:card" {
                     "/cepheus/views/card.js".to_string()
                 } else {
-                    project_asset_url(&name, &module_path(path, module))
+                    project_asset_url(project.unwrap_or(&self.host.default_project), &module_path(path, module))
                 }
             } else {
                 "/cepheus/views/card.js".to_string()

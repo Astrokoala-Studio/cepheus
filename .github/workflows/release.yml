@@ -11,8 +11,40 @@ jobs:
   build:
     uses: ./.github/workflows/build.yml
 
-  release:
+  sign-harmonyos:
     needs: build
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: unsigned-harmonyos-pc-arm64
+          path: unsigned
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Sign HarmonyOS PC executable
+        env:
+          OHOS_SIGNING_KEYSTORE_B64: ${{ secrets.OHOS_SIGNING_KEYSTORE_B64 }}
+          OHOS_SIGNING_KEYSTORE_PASSWORD: ${{ secrets.OHOS_SIGNING_KEYSTORE_PASSWORD }}
+          OHOS_SIGNING_KEY_ALIAS: ${{ secrets.OHOS_SIGNING_KEY_ALIAS }}
+          OHOS_SIGNING_CERT_CHAIN_B64: ${{ secrets.OHOS_SIGNING_CERT_CHAIN_B64 }}
+          OHOS_SIGNING_KEY_PASSWORD: ${{ secrets.OHOS_SIGNING_KEY_PASSWORD }}
+        run: |
+          tar -xzf unsigned/cepheus-harmonyos-pc-arm64-unsigned.tar.gz -C unsigned cepheus
+          mkdir signed
+          tool/ohos/sign.sh unsigned/cepheus signed/cepheus
+          chmod +x signed/cepheus
+          tar -czf cepheus-harmonyos-pc-arm64.tar.gz -C signed cepheus
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cepheus-harmonyos-pc-arm64
+          path: cepheus-harmonyos-pc-arm64.tar.gz
+          if-no-files-found: error
+
+  release:
+    needs: sign-harmonyos
     runs-on: ubuntu-24.04
     permissions:
       contents: write

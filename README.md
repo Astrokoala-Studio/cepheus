@@ -65,7 +65,19 @@ Cargo 会把 `web/` 和 `skills/cepheus/` 打入二进制。修改 `ui/src/` 后
 | Linux | x86-64（glibc） | `cepheus-linux-x64.tar.gz` |
 | 鸿蒙 PC | ARM64（OHOS ABI） | `cepheus-harmonyos-pc-arm64.tar.gz` |
 
-鸿蒙包提供原生命令行程序，可在支持执行本地二进制的 ARM64 鸿蒙终端中使用。交叉构建使用 OpenHarmony 5.1 公共 SDK，可在 x86-64 Linux 上复现：
+鸿蒙发布包内含企业签名的 ELF 命令行程序。拉取请求的鸿蒙构建产物以 `-unsigned.tar.gz` 结尾，可用于开发验证。正式标签构建成功后，发布作业使用华为二进制签名工具签名并检查签名，再发布四个平台的文件。[华为二进制证书说明](https://developer.huawei.com/consumer/en/doc/app/agc-help-binary-cert-0000002408063605/) · [签名工具说明](https://developer.huawei.com/consumer/en/doc/harmonyos-guides/binary-sign-tool/)
+
+仓库管理员在 **Settings → Secrets and variables → Actions** 中配置以下 repository secrets。文件型的值使用单行 Base64。
+
+| Secret | 内容 |
+| --- | --- |
+| `OHOS_SIGNING_KEYSTORE_B64` | 与证书匹配的 PKCS#12 密钥库文件（Base64） |
+| `OHOS_SIGNING_KEYSTORE_PASSWORD` | 密钥库密码 |
+| `OHOS_SIGNING_KEY_ALIAS` | 对应私钥的别名 |
+| `OHOS_SIGNING_CERT_CHAIN_B64` | 华为签发的二进制证书 PEM 链（叶证书、中间 CA、根 CA，整体 Base64） |
+| `OHOS_SIGNING_KEY_PASSWORD` | 私钥密码与库密码不同时配置 |
+
+交叉构建使用 OpenHarmony 5.1 公共 SDK，可在 x86-64 Linux 上复现：
 
 ```sh
 rustup target add aarch64-unknown-linux-ohos
@@ -442,7 +454,8 @@ npm test --prefix ui
 
 ```sh
 cargo build --locked --release
-npm install --prefix target/browser-check --no-package-lock playwright
+npm install --prefix target/browser-check --no-package-lock playwright@1.58.0
+npx --prefix target/browser-check playwright install chromium
 node tool/verify_browser_storage.mjs
 node tool/verify_browser_editing.mjs
 node tool/verify_browser_search.mjs

@@ -9,7 +9,7 @@ const repo=path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const { chromium }=createRequire(path.join(repo,'target/browser-check/package.json'))('playwright');
 const root=await mkdtemp(path.join(tmpdir(),'cepheus-mixed-ui-'));
 await writeFile(path.join(root,'facts.cep'),'Faction F0\n  name: Zero\n  alternate: Another\nPerson P0\n  owner: @F0\n');
-const server=spawn(path.join(repo,'target','release',process.platform==='win32'?'cepheus.exe':'cepheus'),['serve','--root',root,'--port','0'],{windowsHide:true,env:{...process.env,CEPHEUS_WEB_DIR:path.join(repo,'web')}});
+const server=spawn(process.env.CEPHEUS_BIN??path.join(repo,'target','release',process.platform==='win32'?'cepheus.exe':'cepheus'),['serve','--root',root,'--port','0'],{windowsHide:true,env:{...process.env,CEPHEUS_WEB_DIR:path.join(repo,'web')}});
 const base=await new Promise((resolve,reject)=>{server.on('error',reject);server.stdout.on('data',chunk=>{const match=String(chunk).match(/listening on (http:\/\/[^\s]+)/);if(match)resolve(match[1]);});});
 const browser=await chromium.launch({headless:true,...(process.platform==='win32'?{channel:'msedge'}:{})});const context=await browser.newContext({viewport:{width:1200,height:820},locale:'zh-CN'});
 const legacy=await context.newPage();

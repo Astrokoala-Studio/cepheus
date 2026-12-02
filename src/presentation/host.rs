@@ -73,15 +73,17 @@ impl ProjectHost {
         let requested = project.unwrap_or(&self.default_project).trim();
         let candidate = normalize(&self.root.join(requested));
         if !candidate.starts_with(&self.root) {
-            return Err(error(
+            return Err(ModelError::with_details(
                 "PROJECT_SCOPE",
                 "Project must stay inside the authorized root.",
+                json!({"root":self.root,"project":candidate}),
             ));
         }
         if !candidate.is_dir() {
-            return Err(error(
+            return Err(ModelError::with_details(
                 "PROJECT_NOT_FOUND",
                 "Project directory does not exist.",
+                json!({"project":candidate}),
             ));
         }
         let root = fs::canonicalize(&self.root)

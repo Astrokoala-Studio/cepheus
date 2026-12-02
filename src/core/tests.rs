@@ -176,3 +176,30 @@ fn native_watches_debounce_and_skip_ignored_sources() {
     assert_eq!(runtime.watch_status()["lastTrigger"], "fileEvent");
     assert_eq!(runtime.store.revision, 2);
 }
+
+#[test]
+fn bounded_discovery_includes_uppercase_extensions_and_reports_partial_results() {
+    let root = tempfile::tempdir().unwrap();
+    fs::write(root.path().join("Alpha.CEPV"), "").unwrap();
+    fs::write(root.path().join("Beta.cepv"), "").unwrap();
+    fs::write(root.path().join("Ignored.CEPV"), "").unwrap();
+    fs::write(root.path().join(".cepignore"), "/Ignored.CEPV").unwrap();
+    assert_eq!(
+        discover_files(root.path(), "cepv").unwrap(),
+        vec![root.path().join("Beta.cepv")]
+    );
+    let (files, partial) =
+        discover_bounded(root.path(), ".cepv", true, 2, Duration::from_secs(3)).unwrap();
+    assert_eq!(
+        files,
+        vec![
+            root.path().join("Alpha.CEPV"),
+            root.path().join("Beta.cepv")
+        ]
+    );
+    assert!(!partial);
+    let (files, partial) =
+        discover_bounded(root.path(), ".cepv", true, 1, Duration::from_secs(3)).unwrap();
+    assert_eq!(files.len(), 1);
+    assert!(partial);
+}

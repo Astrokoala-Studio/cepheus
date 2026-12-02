@@ -21,7 +21,7 @@ window.a=createViewContext({project:'.'});window.b=createViewContext({project:'o
 for(const context of [a,b])context.refreshReferences({model:{revision:1},views:[{options:{locale:'zh'}}]});
 renderValue(document.querySelector('#a'),{$map:{person:{$ref:'Ada'}}});renderValue(document.querySelector('#b'),{$ref:'Ada'});window.ready=true;
 </script>`);
-const server=spawn(path.join(repo,'target','release',process.platform==='win32'?'cepheus.exe':'cepheus'),['serve','--root',root,'--port','0'],{windowsHide:true,env:{...process.env,CEPHEUS_WEB_DIR:path.join(repo,'web')}});
+const server=spawn(process.env.CEPHEUS_BIN??path.join(repo,'target','release',process.platform==='win32'?'cepheus.exe':'cepheus'),['serve','--root',root,'--port','0'],{windowsHide:true,env:{...process.env,CEPHEUS_WEB_DIR:path.join(repo,'web')}});
 let browser;
 try {
  const base=await new Promise((resolve,reject)=>{server.on('error',reject);server.stdout.on('data',chunk=>{const match=String(chunk).match(/listening on (http:\/\/[^\s]+)/);if(match)resolve(match[1]);});server.on('exit',code=>reject(new Error('Server exited: '+code)));});

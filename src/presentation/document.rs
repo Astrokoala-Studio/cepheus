@@ -1,37 +1,32 @@
 use super::host::normalize;
 use super::view_model::{compile, presentation_layout, properties};
 use super::*;
-use crate::core::{ModelQuery, ModelStore, discover_files, parse_source};
+use crate::core::{ModelQuery, ModelStore, discover_bounded, parse_source};
 use base64::{Engine, engine::general_purpose::URL_SAFE_NO_PAD};
-use percent_encoding::{AsciiSet, CONTROLS, utf8_percent_encode};
+use percent_encoding::{AsciiSet, NON_ALPHANUMERIC, utf8_percent_encode};
 use regex::Regex;
 use serde_json::Map;
 use std::{
     collections::{BTreeMap, BTreeSet, HashMap, HashSet},
     fs,
     path::{Path, PathBuf},
-    sync::Mutex,
+    sync::{LazyLock, Mutex},
     time::{Duration, Instant, UNIX_EPOCH},
 };
 
 const DOCUMENT_LIMIT: usize = 1024 * 1024;
-const SEGMENT_ENCODE: &AsciiSet = &CONTROLS
-    .add(b' ')
-    .add(b'"')
-    .add(b'#')
-    .add(b'%')
-    .add(b'/')
-    .add(b'<')
-    .add(b'>')
-    .add(b'?')
-    .add(b'[')
-    .add(b'\\')
-    .add(b']')
-    .add(b'^')
-    .add(b'`')
-    .add(b'{')
-    .add(b'|')
-    .add(b'}');
+// RFC 2396 component escaping is used for the project asset namespace.
+const QUERY_ENCODE: &AsciiSet = &NON_ALPHANUMERIC
+    .remove(b'-')
+    .remove(b'.')
+    .remove(b'_')
+    .remove(b'~');
+const SEGMENT_ENCODE: &AsciiSet = &QUERY_ENCODE
+    .remove(b'!')
+    .remove(b'\'')
+    .remove(b'(')
+    .remove(b')')
+    .remove(b'*');
 const PRESETS: &[(&str, &str)] = &[
     ("flow", "nodes"),
     ("kanban", "items"),
@@ -76,11 +71,16 @@ pub fn project_asset_url(project: &str, path: &str) -> String {
 
 pub fn presentation_url(project: &str, path: &str) -> String {
     if path.ends_with(".cepv") || path.ends_with(".json") {
-        let parameters = url::form_urlencoded::Serializer::new(String::new())
-            .append_pair("project", project)
-            .append_pair("viewmodel", path)
-            .finish();
-        format!("/present.html?{parameters}")
+        let encode = |value: &str| {
+            utf8_percent_encode(value, QUERY_ENCODE)
+                .to_string()
+                .replace("%20", "+")
+        };
+        format!(
+            "/present.html?project={}&viewmodel={}",
+            encode(project),
+            encode(path)
+        )
     } else {
         project_asset_url(project, path)
     }
@@ -264,12 +264,14 @@ impl PresentationDocument {
             let raw = if json_model {
                 source
             } else {
-                let scripts =
-                    Regex::new(r"(?is)<!--.*?-->|<script\b([^>]*)>(.*?)</script\s*>").unwrap();
-                let script_type =
-                    Regex::new(r#"(?i)(?:^|\s)type\s*=\s*(?:"([^"]*)"|'([^']*)')"#).unwrap();
-                let mut specifications = scripts.captures_iter(source).filter_map(|matched| {
-                    let kind = script_type.captures(matched.get(1)?.as_str())?;
+                static SCRIPTS: LazyLock<Regex> = LazyLock::new(|| {
+                    Regex::new(r"(?is)<!--.*?-->|<script\b([^>]*)>(.*?)</script\s*>").unwrap()
+                });
+                static SCRIPT_TYPE: LazyLock<Regex> = LazyLock::new(|| {
+                    Regex::new(r#"(?i)(?:^|\s)type\s*=\s*(?:"([^"]*)"|'([^']*)')"#).unwrap()
+                });
+                let mut specifications = SCRIPTS.captures_iter(source).filter_map(|matched| {
+                    let kind = SCRIPT_TYPE.captures(matched.get(1)?.as_str())?;
                     (kind.get(1).or_else(|| kind.get(2))?.as_str() == "application/cepheus+json")
                         .then(|| matched.get(2).unwrap().as_str())
                 });
@@ -610,14 +612,15 @@ impl PresentationIndex {
     pub fn list(&self, host: &ProjectHost, project: Option<&str>) -> ModelResult<Value> {
         let root = host.project_directory(project)?;
         let mut entries = Vec::new();
-        let mut truncated = false;
         let start = Instant::now();
+        let budget = Duration::from_secs(3);
+        let (discovered, mut truncated) = discover_bounded(&root, ".cepv", true, 500, budget)?;
         let mut cache = self
             .cache
             .lock()
             .unwrap_or_else(|poisoned| poisoned.into_inner());
-        for (index, file) in discover_files(&root, ".cepv")?.into_iter().enumerate() {
-            if index >= 500 || start.elapsed() > Duration::from_secs(3) {
+        for file in discovered {
+            if start.elapsed() > budget {
                 truncated = true;
                 break;
             }
@@ -627,6 +630,9 @@ impl PresentationIndex {
                 .unwrap_or(&file)
                 .to_string_lossy()
                 .replace(std::path::MAIN_SEPARATOR, "/");
+            let Ok(file) = project_file(&root, &relative) else {
+                continue;
+            };
             let Ok(metadata) = fs::metadata(&file) else {
                 continue;
             };
@@ -718,5 +724,35 @@ impl PresentationIndex {
         Ok(
             json!({"project":host.project_name(project)?,"projectPath":project.unwrap_or(&host.default_project),"count":entries.len(),"truncated":truncated,"presentations":entries}),
         )
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn index_reports_bounded_discovery_and_invalid_documents() {
+        let directory = tempfile::tempdir().unwrap();
+        let host = ProjectHost::new(directory.path(), None);
+        let index = PresentationIndex::default();
+        let source = "ViewModel Steps\n  presentation: flow\n  nodes:\n    type: Step\n";
+        fs::write(directory.path().join("upper.CEPV"), source).unwrap();
+        let listed = index.list(&host, None).unwrap();
+        assert_eq!(listed["count"], 1);
+        assert_eq!(listed["presentations"][0]["path"], "upper.CEPV");
+        assert_eq!(listed["presentations"][0]["valid"], false);
+        assert_eq!(listed["truncated"], false);
+
+        for ordinal in 0..500 {
+            fs::write(
+                directory.path().join(format!("example-{ordinal}.cepv")),
+                source,
+            )
+            .unwrap();
+        }
+        let listed = index.list(&host, None).unwrap();
+        assert_eq!(listed["count"], 500);
+        assert_eq!(listed["truncated"], true);
     }
 }

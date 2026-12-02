@@ -34,7 +34,7 @@ jobs:
           - platform: macos-arm64
             os: macos-15
             target: aarch64-apple-darwin
-          - platform: harmonyos-pc-arm64
+          - platform: harmonyos-pc-arm64-unsigned
             os: ubuntu-24.04
             target: aarch64-unknown-linux-ohos
     runs-on: ${{ matrix.os }}
@@ -53,24 +53,38 @@ jobs:
           version=$(cargo metadata --locked --no-deps --format-version 1 | jq -r '.packages[0].version')
           test "v$version" = "$GITHUB_REF_NAME"
       - name: Test and compile native executable
-        if: matrix.platform != 'harmonyos-pc-arm64'
+        if: matrix.platform != 'harmonyos-pc-arm64-unsigned'
         run: |
           cargo test --locked --target "$TARGET"
           cargo build --locked --release --target "$TARGET"
           "target/$TARGET/release/cepheus" --version
           "target/$TARGET/release/cepheus" validate --root examples/三国 --json
+      - uses: actions/setup-node@v4
+        if: matrix.platform == 'linux-x64'
+        with:
+          node-version: 22
+      - name: Test browser workflows against the release binary
+        if: matrix.platform == 'linux-x64'
+        run: |
+          npm install --prefix target/browser-check --no-package-lock playwright@1.58.0
+          target/browser-check/node_modules/.bin/playwright install --with-deps --only-shell chromium
+          export CEPHEUS_BIN="$PWD/target/$TARGET/release/cepheus"
+          node tool/verify_browser_storage.mjs
+          node tool/verify_browser_editing.mjs
+          node tool/verify_browser_search.mjs
+          node tool/verify_reference_surfaces.mjs
       - name: Cache verified OpenHarmony SDK
-        if: matrix.platform == 'harmonyos-pc-arm64'
+        if: matrix.platform == 'harmonyos-pc-arm64-unsigned'
         id: sdk
         uses: actions/cache@v4
         with:
           path: ${{ runner.temp }}/ohos-sdk
           key: ohos-native-linux-${{ hashFiles('tool/ohos/install-sdk.sh') }}
       - name: Install OpenHarmony SDK
-        if: matrix.platform == 'harmonyos-pc-arm64' && steps.sdk.outputs.cache-hit != 'true'
+        if: matrix.platform == 'harmonyos-pc-arm64-unsigned' && steps.sdk.outputs.cache-hit != 'true'
         run: tool/ohos/install-sdk.sh "$RUNNER_TEMP/ohos-sdk"
       - name: Compile and verify HarmonyOS ARM64 ELF
-        if: matrix.platform == 'harmonyos-pc-arm64'
+        if: matrix.platform == 'harmonyos-pc-arm64-unsigned'
         run: OHOS_NATIVE_HOME="$RUNNER_TEMP/ohos-sdk/native" tool/ohos/build.sh
       - name: Package archive
         if: runner.os != 'Windows'
@@ -85,6 +99,6 @@ jobs:
           Compress-Archive "target/$env:TARGET/release/cepheus.exe" "dist/cepheus-$env:PLATFORM.zip"
       - uses: actions/upload-artifact@v4
         with:
-          name: cepheus-${{ matrix.platform }}
+          name: ${{ matrix.platform == 'harmonyos-pc-arm64-unsigned' && 'unsigned-harmonyos-pc-arm64' || format('cepheus-{0}', matrix.platform) }}
           path: dist/*
           if-no-files-found: error

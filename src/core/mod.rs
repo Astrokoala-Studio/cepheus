@@ -7,7 +7,9 @@ mod runtime;
 mod schema;
 mod store;
 
-pub use runtime::{ModelRuntime, discover_files, knowledge_directory, read_source};
+pub use runtime::{
+    ModelRuntime, discover_bounded, discover_files, knowledge_directory, read_source,
+};
 use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
 

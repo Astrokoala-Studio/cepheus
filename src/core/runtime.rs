@@ -32,7 +32,24 @@ struct Discovery {
     directories: BTreeMap<PathBuf, Rules>,
     error: Option<ModelError>,
 }
-fn discover(root: &Path, extension: &str) -> Discovery {
+#[derive(Clone, Copy)]
+struct DiscoveryLimits {
+    case_insensitive: bool,
+    max_files: usize,
+    timeout: Duration,
+}
+
+impl Default for DiscoveryLimits {
+    fn default() -> Self {
+        Self {
+            case_insensitive: false,
+            max_files: 4096,
+            timeout: Duration::from_secs(10),
+        }
+    }
+}
+
+fn discover(root: &Path, extension: &str, limits: DiscoveryLimits) -> Discovery {
     let mut output = Discovery {
         files: Vec::new(),
         directories: BTreeMap::new(),
@@ -82,7 +99,7 @@ fn discover(root: &Path, extension: &str) -> Discovery {
             output.directories.insert(directory.clone(), rules.clone());
             for entry in fs::read_dir(&directory).map_err(read_error)? {
                 entries += 1;
-                if entries > 100000 || started.elapsed() > Duration::from_secs(10) {
+                if entries > 100000 || started.elapsed() > limits.timeout {
                     return Err(ModelError::new(
                         "MODEL_BUDGET_EXCEEDED",
                         "Project discovery budget exceeded.",
@@ -94,15 +111,22 @@ fn discover(root: &Path, extension: &str) -> Discovery {
                 if kind.is_dir() && !ignore.excludes(&path, &rules, true) {
                     queue.push((path, rules.clone()));
                 } else if kind.is_file()
-                    && path
-                        .file_name()
-                        .is_some_and(|name| name.to_string_lossy().ends_with(extension))
+                    && path.file_name().is_some_and(|name| {
+                        let name = name.to_string_lossy();
+                        if limits.case_insensitive {
+                            name.as_bytes()
+                                .get(name.len().saturating_sub(extension.len())..)
+                                .is_some_and(|tail| tail.eq_ignore_ascii_case(extension.as_bytes()))
+                        } else {
+                            name.ends_with(extension)
+                        }
+                    })
                     && !ignore.excludes(&path, &rules, false)
                 {
-                    if output.files.len() >= 4096 {
+                    if output.files.len() >= limits.max_files {
                         return Err(ModelError::new(
                             "MODEL_BUDGET_EXCEEDED",
-                            "Project exceeds 4096 model files.",
+                            format!("Project exceeds {} model files.", limits.max_files),
                         ));
                     }
                     output.files.push(path);
@@ -115,17 +139,46 @@ fn discover(root: &Path, extension: &str) -> Discovery {
     output.files.sort();
     output
 }
-pub fn discover_files(root: &Path, extension: &str) -> ModelResult<Vec<PathBuf>> {
-    let extension = if extension.starts_with('.') {
-        extension.to_owned()
+fn extension_with_dot(extension: &str) -> std::borrow::Cow<'_, str> {
+    if extension.starts_with('.') {
+        extension.into()
     } else {
-        format!(".{extension}")
-    };
-    let discovery = discover(root, &extension);
+        format!(".{extension}").into()
+    }
+}
+
+pub fn discover_files(root: &Path, extension: &str) -> ModelResult<Vec<PathBuf>> {
+    let discovery = discover(
+        root,
+        &extension_with_dot(extension),
+        DiscoveryLimits::default(),
+    );
     if let Some(error) = discovery.error {
         return Err(error);
     }
     Ok(discovery.files)
+}
+
+/// Lists project files within a caller-selected discovery budget. The boolean
+/// reports whether discovery stopped at its file, entry, or time limit.
+pub fn discover_bounded(
+    root: &Path,
+    extension: &str,
+    case_insensitive: bool,
+    max_files: usize,
+    timeout: Duration,
+) -> ModelResult<(Vec<PathBuf>, bool)> {
+    let limits = DiscoveryLimits {
+        case_insensitive,
+        max_files,
+        timeout,
+    };
+    let discovery = discover(root, &extension_with_dot(extension), limits);
+    match discovery.error {
+        Some(error) if error.code == "MODEL_BUDGET_EXCEEDED" => Ok((discovery.files, true)),
+        Some(error) => Err(error),
+        None => Ok((discovery.files, false)),
+    }
 }
 
 pub fn read_source(root: &Path, path: &Path) -> ModelResult<String> {
@@ -409,7 +462,7 @@ impl ModelRuntime {
     }
 
     pub fn refresh(&mut self) -> Value {
-        let discovery = discover(&self.root, ".cep");
+        let discovery = discover(&self.root, ".cep", DiscoveryLimits::default());
         let mut seen = BTreeSet::new();
         let mut changes = BTreeMap::new();
         let mut errors = Vec::new();
