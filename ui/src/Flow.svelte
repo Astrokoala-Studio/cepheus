@@ -1,5 +1,6 @@
 <script>
   import { SvelteFlow, Controls, MiniMap, Background, MarkerType, Position, getSmoothStepPath, useSvelteFlow } from '@xyflow/svelte';
+  import { themeChange } from '../../web/theme.js';
   import { tick, onMount } from 'svelte';
   import FlowNode from './FlowNode.svelte';
   import FlowEdge from './FlowEdge.svelte';
@@ -17,6 +18,7 @@
   let layout = $state.raw(null), overrides = $state.raw({}), draft = $state.raw({});
   let saving = $state(false), saveError = $state(''), dragging = $state(false), lastDrag = -Infinity, pendingChange, externalLayout = '';
   let reducedMotion = $state(false);
+  let colorMode = $state(document.documentElement.style.colorScheme);
   let reset = $state(0);
   let hoveredEdgeId = $state(null), hoverPoint = $state({x:0,y:0});
   let canvas, trigger;
@@ -69,8 +71,10 @@
   onMount(() => {
     const media = window.matchMedia('(prefers-reduced-motion: reduce)');
     const update = () => { reducedMotion = media.matches; };
+    const themeChanged = ({detail}) => { colorMode = detail.scheme; };
+    window.addEventListener(themeChange, themeChanged);
     const outside = (event) => {
-      if (!focused && !focusedEdge) return;
+      if ((!focused && !focusedEdge) || event.target.closest?.('[data-theme-picker]')) return;
       const path = event.composedPath();
       if (path.some(node => node?.classList?.contains('node-popup') && canvas?.contains(node) ||
           node?.dataset?.cepheusInfo != null || (node?.classList?.contains('node-card') || node?.classList?.contains('position-control') || node?.classList?.contains('svelte-flow__edge') || node?.classList?.contains('edge-label')) && canvas?.contains(node))) return;
@@ -85,6 +89,7 @@
     document.addEventListener('click', outside, true);
     document.addEventListener('keydown', escape, true);
     return () => {
+      window.removeEventListener(themeChange, themeChanged);
       media.removeEventListener('change', update);
       document.removeEventListener('click', outside, true);
       document.removeEventListener('keydown', escape, true);
@@ -135,9 +140,9 @@
         type: 'cepheus', data: {...(automatic.has(edge.source) && automatic.has(edge.target) ? layout.routes.get(edge.id) : {}),
           chosen,ariaLabel,select,hover,leave:()=>{hoveredEdgeId=null;}}, animated,selected:chosen,focusable:true,ariaRole:'button',ariaLabel,interactionWidth:24,
         domAttributes:{'aria-pressed':String(chosen),onkeydown:(event)=>{if(['Enter',' '].includes(event.key)){event.preventDefault();event.stopPropagation();select(event.currentTarget);}}},
-        markerEnd: { type: MarkerType.ArrowClosed, color: chosen||hovered?'#48628c':'#647679' },
-        style: `stroke:${chosen||hovered||related?'#48628c':'#78888a'};stroke-width:${chosen?3.2:hovered?2.8:related?2.2:1.6}`,
-        labelStyle: `color:${chosen?'#37527e':'#404e51'};font-size:11px;padding:2px 6px;border-radius:4px;background:${chosen?'#e1e7f3':'#f7f8f6'}`,
+        markerEnd: { type: MarkerType.ArrowClosed, color: chosen||hovered?'var(--cp-accent)':'var(--cp-muted)' },
+        style: `stroke:${chosen||hovered||related?'var(--cp-accent)':'var(--cp-muted)'};stroke-width:${chosen?3.2:hovered?2.8:related?2.2:1.6}`,
+        labelStyle: `color:${chosen?'var(--cp-accent-ink)':'var(--cp-fg)'};font-size:11px;padding:2px 6px;border-radius:4px;background:${chosen?'var(--cp-selected)':'var(--cp-bg)'}`,
       };
     });
   });
@@ -212,7 +217,7 @@
   <div class="canvas" bind:this={canvas} bind:clientWidth bind:clientHeight style:--default-flow-height={`${Math.max(260, Math.min(1000, Number(options.height) || 420))}px`}>
     {#if !matching.length}<div class="empty">{words.empty}</div>{/if}
     <SvelteFlow bind:nodes bind:edges {nodeTypes} {edgeTypes} fitView minZoom={.15} maxZoom={2.5} nodesDraggable={editable && !saving} nodesConnectable={false}
-      edgesReconnectable={false} deleteKey={null} preventScrolling={true} zoomOnScroll={true} panOnScroll={false} zoomOnPinch={true} colorMode="light"
+      edgesReconnectable={false} deleteKey={null} preventScrolling={true} zoomOnScroll={true} panOnScroll={false} zoomOnPinch={true} {colorMode}
       onpaneclick={() => view.select(null)}
       onedgepointerenter={({edge,event})=>hoverEdge(edge,event)} onedgepointerleave={()=>{hoveredEdgeId=null;}}
       onedgeclick={({edge,event})=>{event.stopPropagation();selectEdge(edge,event.currentTarget);}}
@@ -221,9 +226,9 @@
       oninit={() => { camera = getViewport(); fitView({ padding: fitPadding, duration: 0, maxZoom: 1 }); }}
       ariaLabelConfig={{ 'controls.zoomIn.ariaLabel': words.zoomIn, 'controls.zoomOut.ariaLabel': words.zoomOut,
         'controls.fitView.ariaLabel': words.fit, 'minimap.ariaLabel': words.minimap }}>
-      <Background gap={20} color="#aeb9b7" />
+      <Background gap={20} color="var(--cp-line)" />
       <Controls showLock={false} fitViewOptions={{ padding: fitPadding, duration, maxZoom: 1 }} />
-      {#if options.minimap !== false}<MiniMap pannable zoomable nodeColor="#9dbbb2" />{/if}
+      {#if options.minimap !== false}<MiniMap pannable zoomable nodeColor="var(--cp-accent)" />{/if}
     </SvelteFlow>
     {#if hoveredEdge && !focusedEdge}
       <FlowEdgeTooltip edge={hoveredEdge} point={hoverPoint} width={clientWidth} height={clientHeight} {words} />
@@ -254,16 +259,27 @@
 </section>
 
 <style>
-  .flow-view{border:1px solid #dce5e1;border-radius:12px;overflow:hidden;background:#fff}.canvas{height:var(--cepheus-flow-height,var(--default-flow-height,420px));position:relative;background:#f7f8f6}.canvas>.empty{position:absolute;inset:0;z-index:2;pointer-events:none;display:grid;place-items:center}
-  .node-list{display:flex;gap:10px;align-items:center;padding:10px 20px;border-top:1px solid #e2e7e8}.node-list select{width:min(320px,70%)}
-  .layout-actions{position:absolute;top:8px;right:8px;z-index:6;display:flex;align-items:center;gap:7px;padding:4px 6px;border:1px solid #dce5e1;border-radius:6px;background:#fffffff0;color:#587266;font-size:11px;max-width:calc(100% - 16px)}.layout-actions button{border:0;border-radius:4px;padding:3px 6px;background:#edf5f0;color:#286d5c;font:inherit;cursor:pointer}.layout-actions button:disabled{opacity:.5}.save-error{color:#9b4935}
+  .canvas {
+    --xy-background-color:var(--cp-bg);
+    --xy-controls-button-background-color:var(--cp-surface);
+    --xy-controls-button-background-color-hover:var(--cp-hover);
+    --xy-controls-button-border-color:var(--cp-line);
+    --xy-controls-button-color:var(--cp-fg);
+    --xy-controls-button-color-hover:var(--cp-accent-ink);
+    --xy-minimap-background-color:var(--cp-panel);
+    --xy-minimap-mask-background-color:color-mix(in srgb,var(--cp-bg) 66%,transparent);
+    --xy-attribution-background-color:var(--cp-surface);
+  }
+  .flow-view{border:1px solid var(--cp-line);border-radius:12px;overflow:hidden;background:var(--cp-surface)}.canvas{height:var(--cepheus-flow-height,var(--default-flow-height,420px));position:relative;background:var(--cp-bg)}.canvas>.empty{position:absolute;inset:0;z-index:2;pointer-events:none;display:grid;place-items:center}
+  .node-list{display:flex;gap:10px;align-items:center;padding:10px 20px;border-top:1px solid var(--cp-line)}.node-list select{width:min(320px,70%)}
+  .layout-actions{position:absolute;top:8px;right:8px;z-index:6;display:flex;align-items:center;gap:7px;padding:4px 6px;border:1px solid var(--cp-line);border-radius:6px;background:color-mix(in srgb,var(--cp-surface) 94%,transparent);color:var(--cp-muted);font-size:11px;max-width:calc(100% - 16px)}.layout-actions button{border:0;border-radius:4px;padding:3px 6px;background:var(--cp-hover);color:var(--cp-fg);font:inherit;cursor:pointer}.layout-actions button:disabled{opacity:.5}.save-error{color:var(--cp-danger-ink)}
   .flow-view.compact{height:100%;display:flex;flex-direction:column;border:0;border-radius:0}.compact .toolbar,.compact .node-list{display:none}.compact .canvas{flex:1;height:auto;min-height:120px}.compact .caption{padding:3px 8px;font-size:10px}.compact .notice{padding:4px 8px;font-size:11px}
   :global(.svelte-flow__edge.animated path.svelte-flow__edge-path){animation-duration:1.6s;stroke-dasharray:4 7}
   :global(.svelte-flow__edge-path){transition:stroke .2s ease,stroke-width .2s ease}
-  :global(.svelte-flow__edge-interaction){cursor:pointer}:global(.svelte-flow__edge:focus-visible .svelte-flow__edge-path){stroke:#b98636!important;stroke-width:3}
+  :global(.svelte-flow__edge-interaction){cursor:pointer}:global(.svelte-flow__edge:focus-visible .svelte-flow__edge-path){stroke:var(--cp-muted)!important;stroke-width:3}
   .motionless :global(*),.motionless :global(*::before),.motionless :global(*::after){animation:none!important;transition:none!important}
-  :global(.svelte-flow__node-cepheus){border-radius:10px}:global(.svelte-flow__attribution){font-size:9px}:global(.svelte-flow__handle){width:7px;height:7px;background:#6f9d91;border-color:#fff}
-  :global(.svelte-flow__minimap){border:1px solid #dce5e1;border-radius:7px;overflow:hidden}:global(.svelte-flow__controls){box-shadow:0 2px 6px #14362c20}
+  :global(.svelte-flow__node-cepheus){border-radius:10px}:global(.svelte-flow__attribution){font-size:9px}:global(.svelte-flow__handle){width:7px;height:7px;background:var(--cp-accent);border-color:var(--cp-line)}
+  :global(.svelte-flow__minimap){border:1px solid var(--cp-line);border-radius:7px;overflow:hidden}:global(.svelte-flow__controls){box-shadow:0 2px 6px var(--cp-shadow)}
   @container(max-width:600px){:global(.svelte-flow__minimap){display:none}.node-list{padding:10px 13px}}
 </style>
 

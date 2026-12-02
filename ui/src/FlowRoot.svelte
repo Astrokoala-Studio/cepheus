@@ -23,7 +23,7 @@
 {:else}<SvelteFlowProvider><Flow state={view}/></SvelteFlowProvider>{/if}
 
 <style>
-  .flow-work{height:100%;min-height:0;overflow:auto;--paper:#f2f5ee;--ink:#223b31;--muted:#547061;--rule:#ccd6cb}
-  .drafting{display:flex;flex-direction:column}.canvas-pane{flex:1;min-height:300px;border:1px solid var(--rule);border-radius:8px;overflow:hidden}
+  .flow-work{height:100%;min-height:0;overflow:auto;}
+  .drafting{display:flex;flex-direction:column}.canvas-pane{flex:1;min-height:300px;border:1px solid var(--cp-line);border-radius:8px;overflow:hidden}
   :global(.cepheus-component:has(.flow-work)){height:100%}
 </style>

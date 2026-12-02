@@ -17,10 +17,7 @@ ViewModel board
     columns:
       Planned:
         order: 1
-        color: "#748598"
       Reviewing:
         order: 2
-        color: "#ae753d"
       Verified:
         order: 3
-        color: "#508672"

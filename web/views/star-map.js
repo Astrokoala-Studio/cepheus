@@ -1,6 +1,7 @@
 import { rows, display, isMissing } from '/cepheus/client.js';
 
-const palette = ['#ff8767', '#b4d2c0', '#ffce90', '#99c8d2', '#e5a4aa', '#c3b8d6', '#cdd88c', '#a4bce4'];
+import { userTheme, themeChange } from '../theme.js';
+import { seriesScale, seriesPaint } from '../themes/series.js';
 const hashString = (value) => {
   let hash = 2166136261;
   for (const code of String(value)) hash = Math.imul(hash ^ code.codePointAt(0), 16777619);
@@ -66,33 +67,33 @@ export function graphData(data, options = {}) {
 }
 
 const style = `
-  :host{display:block;position:relative;height:100%;min-height:320px;min-width:0;container-type:inline-size;color:#f2ede2;color-scheme:dark;font:13px ui-sans-serif,system-ui,-apple-system,"Microsoft YaHei",sans-serif}
+  :host{display:block;position:relative;height:100%;min-height:320px;min-width:0;container-type:inline-size;color:var(--cp-fg);color-scheme:inherit;font:13px ui-sans-serif,system-ui,-apple-system,"Microsoft YaHei",sans-serif}
   *{box-sizing:border-box} [hidden]{display:none!important} button,input,select{font:inherit} button,select{cursor:pointer}
-  button:focus-visible,input:focus-visible,select:focus-visible,canvas:focus-visible{outline:2px solid #e8c886;outline-offset:3px}
-  .view{height:100%;display:grid;grid-template-rows:auto minmax(0,1fr) auto;background:#1b2326;overflow:hidden;border:1px solid #202531;border-radius:inherit}
-  .toolbar{display:flex;align-items:center;gap:14px;padding:13px 18px;border-bottom:1px solid #202531;background:#1b2326;position:relative;z-index:3;flex-wrap:wrap}
-  .title{font-weight:600;letter-spacing:.03em;white-space:nowrap}.title::before{content:'';display:inline-block;width:8px;height:18px;background:#ff805e;vertical-align:middle;margin-right:10px}
-  .count{font-size:11px;color:#9198aa;white-space:nowrap}.search-wrap{margin-left:auto;position:relative;min-width:140px;width:clamp(160px,26%,300px)}
-  input{width:100%;height:34px;padding:0 12px;background:#151a25;color:#f2ede2;border:1px solid #303747;border-radius:4px}
-  select{height:34px;max-width:120px;background:#151a25;color:#bfc5d3;border:1px solid #303747;border-radius:4px;padding:0 9px;font-size:11px}
-  .results{position:absolute;top:41px;left:0;right:0;max-height:300px;overflow:auto;background:#111621;border:1px solid #3c3c37;border-radius:4px;box-shadow:0 16px 30px #0009}
-  .result{display:flex;gap:10px;width:100%;padding:10px 12px;border:0;background:none;color:#f2ede2;text-align:left}.result:hover,.result:focus{background:#28281f}.result small{color:#9099ad;margin-left:auto}
-  .no-results{padding:14px;color:#9da6b8;font-size:12px}.stage{position:relative;min-height:0;overflow:hidden}.canvas{width:100%;height:100%;display:block;cursor:grab;touch-action:none}.canvas.dragging{cursor:grabbing}
-  .legend{position:absolute;top:18px;left:18px;display:flex;gap:9px 15px;flex-wrap:wrap;max-width:min(70%,650px);pointer-events:none;font-size:10px;color:#a1aabd}
+  button:focus-visible,input:focus-visible,select:focus-visible,canvas:focus-visible{outline:2px solid var(--cp-accent-ink);outline-offset:3px}
+  .view{height:100%;display:grid;grid-template-rows:auto minmax(0,1fr) auto;background:var(--cp-bg);overflow:hidden;border:1px solid var(--cp-line-strong);border-radius:inherit}
+  .toolbar{display:flex;align-items:center;gap:14px;padding:13px 18px;border-bottom:1px solid var(--cp-line-strong);background:var(--cp-bg);position:relative;z-index:3;flex-wrap:wrap}
+  .title{font-weight:600;letter-spacing:.03em;white-space:nowrap}.title::before{content:'';display:inline-block;width:8px;height:18px;background:var(--cp-accent);vertical-align:middle;margin-right:10px}
+  .count{font-size:11px;color:var(--cp-muted);white-space:nowrap}.search-wrap{margin-left:auto;position:relative;min-width:140px;width:clamp(160px,26%,300px)}
+  input{width:100%;height:34px;padding:0 12px;background:var(--cp-surface);color:var(--cp-fg);border:1px solid var(--cp-line-strong);border-radius:4px}
+  select{height:34px;max-width:120px;background:var(--cp-surface);color:var(--cp-fg);border:1px solid var(--cp-line-strong);border-radius:4px;padding:0 9px;font-size:11px}
+  .results{position:absolute;top:41px;left:0;right:0;max-height:300px;overflow:auto;background:var(--cp-surface);border:1px solid var(--cp-line-strong);border-radius:4px;box-shadow:0 16px 30px var(--cp-shadow)}
+  .result{display:flex;gap:10px;width:100%;padding:10px 12px;border:0;background:none;color:var(--cp-fg);text-align:left}.result:hover,.result:focus{background:var(--cp-hover)}.result small{color:var(--cp-muted);margin-left:auto}
+  .no-results{padding:14px;color:var(--cp-muted);font-size:12px}.stage{position:relative;min-height:0;overflow:hidden}.canvas{width:100%;height:100%;display:block;cursor:grab;touch-action:none}.canvas.dragging{cursor:grabbing}
+  .legend{position:absolute;top:18px;left:18px;display:flex;gap:9px 15px;flex-wrap:wrap;max-width:min(70%,650px);pointer-events:none;font-size:10px;color:var(--cp-muted)}
   .key{white-space:nowrap}.key i{display:inline-block;width:6px;height:6px;border-radius:50%;margin-right:5px}
-  .card{position:absolute;width:250px;max-width:calc(100% - 24px);padding:15px;border:1px solid #6d5b3c;border-radius:10px;background:#1f292cf7;box-shadow:0 14px 40px #0008;z-index:2;pointer-events:none;overflow-wrap:anywhere}
-  .card .eyebrow{color:#e8c886;font-size:10px;letter-spacing:.12em}.card h3{margin:7px 0 10px;font-size:18px}.card p{margin:8px 0;color:#b9c0ce;font-size:12px;line-height:1.7;white-space:pre-line}.card .links{color:#c8b58f;font-size:11px;line-height:1.8}
-  .detail{position:absolute;right:18px;top:18px;width:270px;max-height:calc(100% - 90px);overflow:auto;pointer-events:auto}.detail .close{float:right;background:none;border:0;color:#abb3c4;font-size:19px;line-height:1;padding:0 2px}
-  .detail .relation{padding-top:6px;border-top:1px solid #ffffff0d;margin-top:6px}.detail .relation button{background:none;border:0;color:#d6bc87;text-align:left;padding:0}.detail .relation small{color:#8b95a8;font-size:10px;display:block;margin:3px 0 0}
-  .controls{position:absolute;bottom:18px;display:flex;gap:6px;z-index:2}.left{left:18px}.right{right:18px}.tool{width:34px;height:34px;border:1px solid #333a49;border-radius:4px;background:#101622e8;color:#abb5c8;font-size:17px}.tool:hover,.tool[aria-pressed=true]{color:#f0d69b;border-color:#8c7447}
-  .hint{position:absolute;bottom:26px;left:50%;transform:translateX(-50%);font-size:11px;color:#8991a5;pointer-events:none;white-space:nowrap}
-  .empty{position:absolute;inset:0;display:grid;place-content:center;text-align:center;padding:24px;pointer-events:none}.empty h3{font-size:18px;font-weight:500}.empty p{color:#8d97ab;line-height:1.7}
-  .footer{display:flex;justify-content:space-between;gap:12px;padding:9px 18px;border-top:1px solid #202531;color:#8993a8;font-size:10px;line-height:1.5}.notice{color:#d6b783}
+  .card{position:absolute;width:250px;max-width:calc(100% - 24px);padding:15px;border:1px solid var(--cp-line-strong);border-radius:10px;background:color-mix(in srgb,var(--cp-panel) 97%,transparent);box-shadow:0 14px 40px var(--cp-shadow);z-index:2;pointer-events:none;overflow-wrap:anywhere}
+  .card .eyebrow{color:var(--cp-accent-ink);font-size:10px;letter-spacing:.12em}.card h3{margin:7px 0 10px;font-size:18px}.card p{margin:8px 0;color:var(--cp-muted);font-size:12px;line-height:1.7;white-space:pre-line}.card .links{color:var(--cp-muted);font-size:11px;line-height:1.8}
+  .detail{position:absolute;right:18px;top:18px;width:270px;max-height:calc(100% - 90px);overflow:auto;pointer-events:auto}.detail .close{float:right;background:none;border:0;color:var(--cp-muted);font-size:19px;line-height:1;padding:0 2px}
+  .detail .relation{padding-top:6px;border-top:1px solid color-mix(in srgb,var(--cp-line) 5%,transparent);margin-top:6px}.detail .relation button{background:none;border:0;color:var(--cp-muted);text-align:left;padding:0}.detail .relation small{color:var(--cp-muted);font-size:10px;display:block;margin:3px 0 0}
+  .controls{position:absolute;bottom:18px;display:flex;gap:6px;z-index:2}.left{left:18px}.right{right:18px}.tool{width:34px;height:34px;border:1px solid var(--cp-line-strong);border-radius:4px;background:color-mix(in srgb,var(--cp-panel) 91%,transparent);color:var(--cp-muted);font-size:17px}.tool:hover,.tool[aria-pressed=true]{color:var(--cp-accent-ink);border-color:var(--cp-accent)}
+  .hint{position:absolute;bottom:26px;left:50%;transform:translateX(-50%);font-size:11px;color:var(--cp-muted);pointer-events:none;white-space:nowrap}
+  .empty{position:absolute;inset:0;display:grid;place-content:center;text-align:center;padding:24px;pointer-events:none}.empty h3{font-size:18px;font-weight:500}.empty p{color:var(--cp-muted);line-height:1.7}
+  .footer{display:flex;justify-content:space-between;gap:12px;padding:9px 18px;border-top:1px solid var(--cp-line-strong);color:var(--cp-muted);font-size:10px;line-height:1.5}.notice{color:var(--cp-warning-ink)}
   .atlas{min-height:0;min-width:0;display:flex}.atlas .stage{flex:1;min-width:0}
-  .cluster-index{width:clamp(156px,18cqw,245px);flex:none;overflow:auto;background:#1e3032;border-right:1px solid #405356;padding:18px 12px}.cluster-index h3{margin:0 5px 12px;font-size:15px;color:#dae3db}
-  .cluster-key{display:flex;align-items:center;gap:8px;width:100%;padding:10px 8px;border:0;border-bottom:1px solid #3a4b4c;background:transparent;color:#d7e0d9;text-align:left;font-size:13px}.cluster-key i{width:8px;height:8px;flex:none;border-radius:50%}.cluster-key b{margin-left:auto;font:12px ui-monospace,monospace;color:#b3c3b8}.cluster-key[aria-pressed=true]{background:#354a48;color:white}.cluster-members{display:grid;padding:3px 0 8px 24px}.cluster-members button{padding:5px 2px;border:0;background:transparent;color:#d2ddcf;text-align:left;font-size:12px}
-  .toolbar,.footer{background:#1a2a2e}.toolbar .title::before{display:none}.title{font-size:18px;white-space:normal;overflow-wrap:anywhere}.detail{background:#22373a;border-color:#667c73}.view input,.view select,.tool{background:#263a3d;color:#e1e8e2;border-color:#4e6462}
-  @container(max-width:700px){.atlas{flex-direction:column}.cluster-index{width:100%;padding:4px 7px;display:flex;align-items:center;gap:7px;border:0;border-bottom:1px solid #405356;overflow:auto}.cluster-index h3{flex:none;margin:0;font-size:11px}.index-keys,.cluster-members{display:flex;gap:4px;align-items:center}.cluster-key,.cluster-members button{width:auto;white-space:nowrap;border:1px solid #405356;border-radius:3px;padding:4px 6px;font-size:11px}.cluster-key b{font-size:10px}.cluster-members{padding:0}}
+  .cluster-index{width:clamp(156px,18cqw,245px);flex:none;overflow:auto;background:var(--cp-panel);border-right:1px solid var(--cp-line-strong);padding:18px 12px}.cluster-index h3{margin:0 5px 12px;font-size:15px;color:var(--cp-muted)}
+  .cluster-key{display:flex;align-items:center;gap:8px;width:100%;padding:10px 8px;border:0;border-bottom:1px solid var(--cp-line-strong);background:transparent;color:var(--cp-muted);text-align:left;font-size:13px}.cluster-key i{width:8px;height:8px;flex:none;border-radius:50%}.cluster-key b{margin-left:auto;font:12px ui-monospace,monospace;color:var(--cp-muted)}.cluster-key[aria-pressed=true]{background:var(--cp-accent);color:var(--cp-on-accent)}.cluster-members{display:grid;padding:3px 0 8px 24px}.cluster-members button{padding:5px 2px;border:0;background:transparent;color:var(--cp-muted);text-align:left;font-size:12px}
+  .toolbar,.footer{background:var(--cp-surface)}.toolbar .title::before{display:none}.title{font-size:18px;white-space:normal;overflow-wrap:anywhere}.detail{background:var(--cp-panel);border-color:var(--cp-line-strong)}.view input,.view select,.tool{background:var(--cp-surface);color:var(--cp-fg);border-color:var(--cp-line-strong)}
+  @container(max-width:700px){.atlas{flex-direction:column}.cluster-index{width:100%;padding:4px 7px;display:flex;align-items:center;gap:7px;border:0;border-bottom:1px solid var(--cp-line-strong);overflow:auto}.cluster-index h3{flex:none;margin:0;font-size:11px}.index-keys,.cluster-members{display:flex;gap:4px;align-items:center}.cluster-key,.cluster-members button{width:auto;white-space:nowrap;border:1px solid var(--cp-line-strong);border-radius:3px;padding:4px 6px;font-size:11px}.cluster-key b{font-size:10px}.cluster-members{padding:0}}
   @container(max-width:650px){.toolbar{gap:9px;padding:11px 12px}.title{font-size:12px}.count{font-size:10px}.search-wrap{order:3;flex:1 1 calc(100% - 110px);min-width:0;width:auto;margin-left:0}select{order:4}.legend{left:12px;top:12px;max-width:90%;gap:7px 12px}.detail{right:12px;top:auto;bottom:60px;width:calc(100% - 24px);max-height:42%}.hint{display:none}.footer{padding:8px 12px;flex-wrap:wrap}.controls{bottom:14px}.left{left:12px}.right{right:12px}}
 `;
 
@@ -138,9 +139,11 @@ export function mount(element, initial) {
   let visible = true, dirty = true;
   const camera = { yaw: .42, pitch: -.18, zoom: 1, targetZoom: 1 };
   const on = (target, event, handler, options = {}) => target.addEventListener(event, handler, { ...options, signal: listeners.signal });
-  const swatches = new Map();
+  let inks = userTheme().colors, swatches = new Map();
+  on(window, themeChange, ({detail}) => { inks = detail.colors; dirty = true; });
   let highlighted = null, clusterGroups = new Map();
-  const color = key => swatches.get(key) ?? palette[hashString(key) % palette.length];
+  const role = key => swatches.get(key) ?? 'muted';
+  const color = key => inks[role(key)];
   function renderIndex() {
     const rail = $('.cluster-index');
     rail.hidden = !props.options?.clusterField || !clusterGroups.size;
@@ -152,7 +155,7 @@ export function mount(element, initial) {
       const button=document.createElement('button');
       button.className='cluster-key'; button.dataset.group=key;
       button.setAttribute('aria-pressed',String(key===highlighted));
-      const dot=document.createElement('i'); dot.style.backgroundColor=color(key);
+      const dot=document.createElement('i'); dot.style.backgroundColor=seriesPaint(role(key));
       const name=document.createElement('span'); name.textContent=key;
       const count=document.createElement('b'); count.textContent=members.length;
       button.append(dot,name,count); keys.append(button);
@@ -276,7 +279,7 @@ export function mount(element, initial) {
     for (const entry of graph.edges) if (positions.has(entry.source) && positions.has(entry.target)) {
       degrees.set(entry.source, degrees.get(entry.source) + 1); degrees.set(entry.target, degrees.get(entry.target) + 1);
     }
-    $('.legend').innerHTML = clusters.slice(0, 10).map((key) => `<span class="key"><i style="background:${color(key)}"></i>${escapeHtml(key)}</span>`).join('') + (clusters.length > 10 ? `<span>另 ${clusters.length - 10} 类</span>` : '');
+    $('.legend').innerHTML = clusters.slice(0, 10).map((key) => `<span class="key"><i style="background:${seriesPaint(role(key))}"></i>${escapeHtml(key)}</span>`).join('') + (clusters.length > 10 ? `<span>另 ${clusters.length - 10} 类</span>` : '');
     $('.count').textContent = `${active.length} ${l('节点','nodes')} · ${graph.edges.filter((e) => positions.has(e.source) && positions.has(e.target)).length} ${l('联系','links')}`;
     $('.empty').hidden = active.length !== 0;
     if (focusId && !nodeById(focusId)) setFocus(null); else renderDetail();
@@ -285,8 +288,7 @@ export function mount(element, initial) {
   function update(next) {
     if (disposed) return;
     props = next; graph = graphData(props.data, props.options);
-    swatches.clear();
-    [...new Set(graph.nodes.map(cluster))].sort().forEach((key,i)=>swatches.set(key,palette[i%palette.length]));
+    swatches = seriesScale(graph.nodes.map(cluster));
     $('.title').textContent = props.options?.title ?? props.scene.presentation.title ?? '关系星图';
     $('.scope').textContent = props.options?.scopeLabel ?? l('点越大，当前关联越多 · 虚线表示群体成员','Node size reflects degree · Dashed links show membership');
     const partialNodes = graph.nodes.filter((node) => node.partial).length;
@@ -308,7 +310,7 @@ export function mount(element, initial) {
   }
   function render() {
     ctx.clearRect(0, 0, width, height);
-    ctx.fillStyle = '#162428'; ctx.fillRect(0, 0, width, height);
+    ctx.fillStyle = inks.bg; ctx.fillRect(0, 0, width, height);
     const base = positions.get(focusId), neighboursOfFocus = focusId ? neighbours(focusId) : null;
     projected = new Map(active.map((node) => [node.id, { ...project(positions.get(node.id), base), node,
       alpha: focusId ? (neighboursOfFocus.has(node.id) ? 1 : 1-focusMix) : highlighted!==null && cluster(node)!==highlighted ? .28 : 1 }]));
@@ -322,16 +324,16 @@ export function mount(element, initial) {
         ctx.fillStyle=color(key); ctx.strokeStyle=color(key); ctx.lineWidth=1; ctx.setLineDash([3,4]);
         ctx.beginPath(); ctx.ellipse(cx,cy,(right-left)*.65+38,(bottom-top)*.65+29,0,0,Math.PI*2);
         ctx.globalAlpha=.07;ctx.fill();ctx.globalAlpha=.48;ctx.stroke();
-        ctx.setLineDash([]);ctx.globalAlpha=.95;ctx.font='600 12px system-ui,sans-serif';
+        ctx.setLineDash([]);ctx.globalAlpha=1;ctx.fillStyle=inks[role(key)+'-ink'] ?? inks.fg;ctx.font='600 12px system-ui,sans-serif';
         ctx.fillText(key,cx-ctx.measureText(key).width/2,cy-(bottom-top)*.65-33);
       }
     }
     for (const entry of graph.edges) {
       const a = projected.get(entry.source), b = projected.get(entry.target);
       if (!a || !b || (focusId && entry.source !== focusId && entry.target !== focusId)) continue;
-      const alpha = Math.min(a.alpha, b.alpha) * (focusId ? .85 : .5);
+      const alpha = Math.min(a.alpha, b.alpha) * (focusId ? .95 : .65);
       if (alpha < .01) continue;
-      ctx.globalAlpha = alpha; ctx.strokeStyle = entry.membership ? '#8ebaaa' : focusId ? '#d9c9a0' : '#7f98bd';
+      ctx.globalAlpha = alpha; ctx.strokeStyle = entry.membership ? inks['series-3'] : focusId ? inks.accent : inks.muted;
       ctx.lineWidth = focusId ? 1.8 : 1.25; ctx.setLineDash(entry.membership ? [4, 5] : []);
       ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
       if ((focusId || highlighted!==null || active.length<=24) && !entry.membership) {
@@ -345,12 +347,12 @@ export function mount(element, initial) {
     for (const point of ordered) {
       const selected = point.node.id === focusId, hovered = point.node.id === hoverId;
       const radius = (selected || hovered ? 8 : 3 + Math.min(5, Math.sqrt(degrees.get(point.node.id)))) * Math.max(.65, point.scale);
-      const tint = point.node.partial ? '#8b94a5' : color(cluster(point.node)); ctx.globalAlpha = point.alpha;
+      const tint = point.node.partial ? inks.muted : color(cluster(point.node)); ctx.globalAlpha = point.alpha;
       ctx.fillStyle = tint; ctx.beginPath(); ctx.arc(point.x,point.y,radius,0,Math.PI*2); ctx.fill();
-      if (selected || hovered) { ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(point.x,point.y,radius+4,0,Math.PI*2); ctx.stroke(); }
+      if (selected || hovered) { ctx.strokeStyle = inks.fg; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(point.x,point.y,radius+4,0,Math.PI*2); ctx.stroke(); }
       if (focusId ? neighboursOfFocus.has(point.node.id) : active.length <= 40 || camera.zoom >= 1.6 || hovered) {
         ctx.font = `${selected ? '600' : '500'} ${selected ? 14 : 12}px system-ui,"Microsoft YaHei",sans-serif`;
-        ctx.fillStyle = selected ? '#fff0c3' : '#c4cadd'; ctx.fillText(point.node.label, point.x + 10, point.y + 5);
+        ctx.fillStyle = selected ? inks['accent-ink'] : inks.fg; ctx.fillText(point.node.label, point.x + 10, point.y + 5);
       }
     }
     ctx.globalAlpha = 1;

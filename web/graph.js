@@ -3,6 +3,9 @@
 import { mount } from '/cepheus/views/star-map.js';
 import { createViewContext } from '/cepheus/client.js';
 
+import { setupThemePicker } from './theme.js';
+
+setupThemePicker(document.querySelector('[data-theme-picker]'), 'zh');
 const scene = document.getElementById('scene');
 const status = document.querySelector('[data-cepheus-status]');
 const homeLink = document.querySelector('[data-home]');

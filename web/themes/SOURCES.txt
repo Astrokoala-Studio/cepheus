@@ -1,0 +1,13 @@
+Palette colors extracted from the following upstream revisions. Cepheus selects and maps these values to interface and chart roles, and derives contrast and surface tints locally.
+
+robb0wen/synthwave-vscode
+https://github.com/robb0wen/synthwave-vscode/blob/ecfa2fe1279f7233663fa3f98a96e6756000567b/themes/synthwave-color-theme.json
+License reproduced in synthwave-LICENSE.txt
+
+folke/tokyonight.nvim
+https://github.com/folke/tokyonight.nvim/blob/d8e9ca64c0b8e574051f14bf1486ecd12b81de89/extras/lua/tokyonight_night.lua
+License reproduced in tokyonight-LICENSE.txt
+
+catppuccin/palette
+https://github.com/catppuccin/palette/blob/07d02aa110ef9eb7e7427afca5c73ba9cf7f8ebd/palette.json
+License reproduced in catppuccin-LICENSE.txt

@@ -403,6 +403,8 @@ status, progress or order back to the model.
 | `compact` | Tight chrome and dense cards; the identity/search strip stays visible |
 | `locale` | `en` by default; `zh` / `zh-CN` for Chinese control labels |
 
+Columns use the reader’s categorical palette. An existing `color` value supplies a hue family, so a warning or success column keeps its meaning when the reader switches themes.
+
 `columns` is a mapping, not a list: CEP list items are scalars, so write
 `columns:` then `todo:` and its definition. A column's `values` may be a scalar
 or a list of scalars, written inline (`[0, "待办"]`) or as an indented list.

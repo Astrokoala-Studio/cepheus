@@ -66,37 +66,24 @@ usually holds two claims.
 Documents: serif body at 17px, 60–75 characters per line, one accent; line
 height 1.7 by default, 1.75–1.9 for CJK prose.
 Dense tools and tables: sans at 14px/1.4, full width, tighter spacing.
-Chinese and Latin need their own fallbacks in both stacks.
+Chinese and Latin need their own fallbacks in both stacks. The client applies the reader’s saved palette to the document root. Use `--cp-bg`, `--cp-surface`, `--cp-fg`, `--cp-muted`, `--cp-line` and `--cp-accent-ink` in HTML and SVG. Use `--cp-series-1` through `--cp-series-8` for categories. For Canvas, read `userTheme().colors` from `/cepheus/theme.js` and redraw on the exported `themeChange` event.
 
 ```css
 :root {
-  --bg: #fafaf7; --surface: #fff; --ink: #1a1a1f; --ink-soft: #555560;
-  --rule: #e7e5df; --accent: #6b5bd2; --warn: #d97706;
-  --danger: #b91c1c; --ok: #15803d;
   --serif: "Source Han Serif SC", "Noto Serif CJK SC", Songti SC,
            Charter, Georgia, serif;
   --sans: "Source Han Sans SC", "Noto Sans CJK SC", "PingFang SC",
           Inter, system-ui, sans-serif;
   --mono: ui-monospace, "JetBrains Mono", Menlo, monospace;
 }
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --bg: #0e0e12; --surface: #16161c; --ink: #f1f1f4;
-    --ink-soft: #a8a8b3; --rule: #2a2a32; --accent: #a78bfa;
-  }
-}
-:root[data-theme="dark"] {
-  --bg: #0e0e12; --surface: #16161c; --ink: #f1f1f4;
-  --ink-soft: #a8a8b3; --rule: #2a2a32; --accent: #a78bfa;
-}
-html { background: var(--bg); color: var(--ink); }
+html { background: var(--cp-bg); color: var(--cp-fg); }
 body { font: 17px/1.7 var(--serif); max-width: 70ch; margin: 3rem auto;
        padding: 0 1.25rem; text-wrap: pretty; }
-:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+:focus-visible { outline: 2px solid var(--cp-accent); outline-offset: 2px; }
 h1 { font-size: 2.1rem; line-height: 1.2; }
 h2 { font-size: 1.35rem; margin-top: 2.2em; }
 table { border-collapse: collapse; width: 100%; }
-th, td { padding: .5rem .75rem; border-bottom: 1px solid var(--rule);
+th, td { padding: .5rem .75rem; border-bottom: 1px solid var(--cp-line);
          text-align: left; vertical-align: top; }
 .nums { font-variant-numeric: tabular-nums; text-align: right; }
 ```

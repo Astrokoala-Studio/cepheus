@@ -291,6 +291,8 @@ scene JSON             同一 model publication 上求值的 datasets + views
 关系星图保留在 `/graph.html`。HTML 与 view JavaScript 是可信项目内容；compiler 不执行
 它们。组件开发构建见 [ui/README.md](ui/README.md)。
 
+首页和独立 View 的「外观」共用一份浏览器偏好。可以跟随系统，或指定 Catppuccin Latte、Catppuccin Mocha、Tokyo Night 和 SynthWave ’84。同一服务地址下的项目与已打开的标签页同步切换。分享 `.cepv` 时，接收者沿用自己的主题。
+
 ## MCP
 
 ```sh

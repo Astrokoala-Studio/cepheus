@@ -1,4 +1,5 @@
 <script>
+  import { seriesScale, seriesPaint } from '../../web/themes/series.js';
   let { view, zh, nodes, go } = $props();
   let internal=$state(false), selected=$state(null);
   let available=$state(680);
@@ -6,9 +7,8 @@
   const margin=$derived(Math.min(155,width*.25));
   const field=$derived(view.props.options?.groupField);
   const group=id=>nodes.get(id)?.group || (zh?'未分组':'Ungrouped');
-  const colors=['#258177','#b97843','#6c76aa','#99719a','#648d63','#ac655e','#618598','#928354'];
   const model=$derived.by(()=>{
-    const pairs=new Map(),sources=new Map(),targets=new Map(),kinds=new Set();
+    const pairs=new Map(),sources=new Map(),targets=new Map();
     let within=0;
     for (const edge of view.model.edges) {
       const from=group(edge.source),to=group(edge.target);
@@ -17,9 +17,8 @@
       if(!pairs.has(key)) pairs.set(key,{key,from,to,edges:[]});
       pairs.get(key).edges.push(edge);
       sources.set(from,(sources.get(from)??0)+1); targets.set(to,(targets.get(to)??0)+1);
-      kinds.add(from); kinds.add(to);
     }
-    const palette=new Map([...kinds].sort().map((name,i)=>[name,colors[i%colors.length]]));
+    const palette=seriesScale([...nodes.keys()].map(group));
     const total=[...sources.values()].reduce((sum,n)=>sum+n,0);
     const unit=Math.min(28,Math.max(7,200/Math.max(1,total)));
     const ordered=counts=>[...counts].sort(([a],[b])=>a.localeCompare(b));
@@ -29,7 +28,7 @@
       for(const [key,n] of ordered(counts)) {
         const h=n*unit, row=Math.max(40,h);
         const top=offset+(row-h)/2;
-        bands.set(key,{key,n,top,h,cursor:top,color:palette.get(key)});
+        bands.set(key,{key,n,top,h,cursor:top,color:seriesPaint(palette.get(key))});
         offset+=row+15;
       }
       return {bands,height:offset};
@@ -94,13 +93,13 @@
 </div>
 
 <style>
-  .handoff{background:#fcfcf7;border:1px solid #c7d1c6;border-radius:8px;overflow:hidden}.panel-bar{background:#e7eee3;color:#2c4434;border-color:#c8d3c5}.panel-bar label{font-size:12px;cursor:pointer}.panel-bar input{accent-color:#387860}
-  .map-grid{display:grid;grid-template-columns:minmax(0,1fr) clamp(210px,23cqw,320px)}.stream{padding:15px 12px;min-width:0}.endpoints{display:flex;justify-content:space-between;padding:0 14px 8px;color:#5b6d5d;font-size:12px;font-weight:600}
+  .handoff{background:var(--cp-surface);border:1px solid var(--cp-line);border-radius:8px;overflow:hidden}.panel-bar{background:var(--cp-bg);color:var(--cp-fg);border-color:var(--cp-line)}.panel-bar label{font-size:12px;cursor:pointer}.panel-bar input{accent-color:var(--cp-accent)}
+  .map-grid{display:grid;grid-template-columns:minmax(0,1fr) clamp(210px,23cqw,320px)}.stream{padding:15px 12px;min-width:0}.endpoints{display:flex;justify-content:space-between;padding:0 14px 8px;color:var(--cp-muted);font-size:12px;font-weight:600}
   .stream-scroll{overflow:auto;max-height:62vh}.stream svg{display:block;width:100%;min-width:0}
-  .ribbon{opacity:.40;cursor:pointer;stroke:#fff;stroke-width:.7;transition:opacity .15s}.ribbon:hover,.ribbon:focus-visible,.ribbon.chosen{opacity:.90}.ribbon:focus-visible{outline:none;stroke:#212d31;stroke-width:2}
-  .endpoint{display:flex;justify-content:center;align-items:flex-start;flex-direction:column;gap:1px;height:100%;font-size:13px;line-height:1.2}.endpoint.left{align-items:flex-end}.endpoint strong{max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.endpoint span{color:#526d58;font:11px var(--mono)}
-  aside{background:#263e34;padding:clamp(14px,2cqw,26px);color:#f5f7ec;min-width:0}aside>small,.edge-row small{display:block;color:#c5d9c3;font-size:11px}aside>select{margin-top:8px;width:100%;background:#385042;color:#fff;border-color:#60745f}
-  aside h3{font:600 clamp(18px,2.3cqw,31px)/1.15 var(--serif);margin:18px 0;overflow-wrap:anywhere}aside h3 span{display:block;font:17px/1.4 var(--mono);color:#b5cfae}.raw{border-top:1px solid #667965;padding-top:12px;max-height:35vh;overflow:auto}.raw h4{font-size:13px}
-  .edge-row{padding:8px 0}.edge-row div{display:flex;align-items:center;gap:5px;flex-wrap:wrap}.edge-row button{background:transparent;border:0;border-bottom:1px dotted #c6d3bc;padding:1px 0;color:#fff;text-align:left;font-size:13px}.edge-row span{color:#aec1aa}.key-note{padding:8px 16px;border-top:1px solid #d7dfd2;font:11px var(--mono);color:#596d5d}
+  .ribbon{opacity:.40;cursor:pointer;stroke:var(--cp-surface);stroke-width:.7;transition:opacity .15s}.ribbon:hover,.ribbon:focus-visible,.ribbon.chosen{opacity:.90}.ribbon:focus-visible{outline:none;stroke:var(--cp-accent);stroke-width:2}
+  .endpoint{display:flex;justify-content:center;align-items:flex-start;flex-direction:column;gap:1px;height:100%;font-size:13px;line-height:1.2}.endpoint.left{align-items:flex-end}.endpoint strong{max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.endpoint span{color:var(--cp-muted);font:11px var(--mono)}
+  aside{background:var(--cp-panel);padding:clamp(14px,2cqw,26px);color:var(--cp-fg);min-width:0}aside>small,.edge-row small{display:block;color:var(--cp-muted);font-size:11px}aside>select{margin-top:8px;width:100%;background:var(--cp-surface);color:var(--cp-fg);border-color:var(--cp-line-strong)}
+  aside h3{font:600 clamp(18px,2.3cqw,31px)/1.15 var(--serif);margin:18px 0;overflow-wrap:anywhere}aside h3 span{display:block;font:17px/1.4 var(--mono);color:var(--cp-accent)}.raw{border-top:1px solid var(--cp-line-strong);padding-top:12px;max-height:35vh;overflow:auto}.raw h4{font-size:13px}
+  .edge-row{padding:8px 0}.edge-row div{display:flex;align-items:center;gap:5px;flex-wrap:wrap}.edge-row button{background:transparent;border:0;border-bottom:1px dotted var(--cp-line);padding:1px 0;color:var(--cp-fg);text-align:left;font-size:13px}.edge-row span{color:var(--cp-muted)}.key-note{padding:8px 16px;border-top:1px solid var(--cp-line);font:11px var(--mono);color:var(--cp-muted)}
   @container(max-width:720px){.map-grid{grid-template-columns:1fr}.stream{padding:12px 5px}aside h3{margin:8px 0}aside h3 span{display:inline;padding:0 10px}.raw{max-height:150px}}
 </style>

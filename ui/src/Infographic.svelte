@@ -1,4 +1,5 @@
 <script>
+  import { seriesScale, seriesPaint } from '../../web/themes/series.js';
   import { valueText } from './data.js';
   import TemplateHeading from './TemplateHeading.svelte';
   import ItemFacts from './ItemFacts.svelte';
@@ -10,7 +11,6 @@
   const field=$derived(options.groupField ?? '$type'), split=$derived(options.breakdownField);
   const dimension=$derived(field==='$type' ? (zh?'类型':'Type') : field);
   const items=$derived(view.model.items), total=$derived(items.length);
-  const colors=['#aad6b0','#f3c37f','#83b9ce','#c6abd1','#e9a998','#b2be8e','#91a6d2','#ddc48f'];
   const groupOf=(item,key)=>valueText(item.record[key],unknown);
   const groups=$derived.by(()=>{
     const buckets=new Map();
@@ -21,9 +21,10 @@
       if(split){const sub=groupOf(item,split);bucket.sub.set(sub,(bucket.sub.get(sub)??0)+1);}
     }
     let offset=0;
-    return [...buckets.values()].sort((a,b)=>b.items.length-a.items.length || a.key.localeCompare(b.key)).map((bucket,i)=>{
+    const palette = seriesScale(buckets.keys());
+    return [...buckets.values()].sort((a,b)=>b.items.length-a.items.length || a.key.localeCompare(b.key)).map(bucket=>{
       const start=offset;offset+=bucket.items.length;
-      return {...bucket,color:colors[i%colors.length],start,share:bucket.items.length/total*100};
+      return {...bucket,color:seriesPaint(palette.get(bucket.key)),start,share:bucket.items.length/total*100};
     });
   });
   const selectedGroup=$derived(groups.find(g=>g.key===filter));
@@ -44,7 +45,7 @@
       <figure class="plot">
         <figcaption>{dimension} · {zh?'占比':'Share'}</figcaption>
         <svg viewBox="0 0 244 244" role="img" aria-label={(selectedGroup?.key ?? dimension)+' · '+list.length+' / '+total}>
-          <circle cx="122" cy="122" r="109" fill="none" stroke="#48665b" stroke-dasharray="1 5"/>
+          <circle cx="122" cy="122" r="109" fill="none" stroke="var(--cp-line-strong)" stroke-dasharray="1 5"/>
           {#each groups as g}
             <circle class="arc" class:faded={selectedGroup && selectedGroup!==g} cx="122" cy="122" r="88" pathLength="100" fill="none" stroke={g.color} stroke-width="29"
               stroke-dasharray={g.share+' '+(100-g.share)} stroke-dashoffset={-g.start/total*100} transform="rotate(-90 122 122)"><title>{g.key} · {g.items.length} · {share(g.share)}</title></circle>
@@ -74,7 +75,7 @@
           <tbody>{#each groups as g}<tr><th scope="row">{g.key}</th>{#each subKeys as key}
             {@const count=g.sub.get(key)??0}
             <td>{#if count}<button class="crosscell" class:active={g===selectedGroup && sub===key} aria-label={g.key+' · '+key+' · '+count}
-              style:--strength={(12+count/g.items.length*42)+'%'} onclick={()=>pick(g.key,key)}>{count}</button>{:else}<span>—</span>{/if}</td>
+              style:--strength={(8+count/g.items.length*22)+'%'} onclick={()=>pick(g.key,key)}>{count}</button>{:else}<span>—</span>{/if}</td>
           {/each}</tr>{/each}</tbody>
         </table></div>
       </div>{/if}
@@ -91,21 +92,20 @@
 </section>
 
 <style>
-  .report{--paper:#f8f6ed;--ink:#243c31;--muted:#5f6a5e;--rule:#cfd2c3;--signal:#2e6953;--wash:#e4eadd}
   .report :global(.work-heading h2){font-family:var(--serif);font-weight:650}
-  .exhibit{display:grid;grid-template-columns:minmax(200px,.88fr) minmax(300px,1.5fr);border-block:1px solid #afbdad;background:#fffef8}
-  .plot{background:#1f4134;color:#fff6dc;padding:15px clamp(15px,2.5cqw,36px);display:grid;grid-template-rows:auto 1fr auto;align-items:center;gap:2px}
-  figcaption,.plot-caption,.rank-head{display:flex;align-items:center;justify-content:space-between;font-size:12px}.plot-caption{border-top:1px solid #587566;padding-top:9px;color:#d1e0cf}.plot-caption strong{font:14px var(--mono);color:#fbefcf}
+  .exhibit{display:grid;grid-template-columns:minmax(200px,.88fr) minmax(300px,1.5fr);border-block:1px solid var(--cp-line);background:var(--cp-surface)}
+  .plot{background:var(--cp-panel);color:var(--cp-fg);padding:15px clamp(15px,2.5cqw,36px);display:grid;grid-template-rows:auto 1fr auto;align-items:center;gap:2px}
+  figcaption,.plot-caption,.rank-head{display:flex;align-items:center;justify-content:space-between;font-size:12px}.plot-caption{border-top:1px solid var(--cp-line-strong);padding-top:9px;color:var(--cp-muted)}.plot-caption strong{font:14px var(--mono);color:var(--cp-accent-ink)}
   .plot svg{display:block;max-width:100%;width:clamp(170px,20cqw,270px);height:auto;margin:auto}.arc{transition:opacity .18s}.faded{opacity:.18}
-  .figure-number{font:500 63px Georgia,serif;fill:#fffae9}.figure-label{font:12px system-ui,sans-serif;fill:#cfddce}
+  .figure-number{font:500 63px Georgia,serif;fill:var(--cp-fg)}.figure-label{font:12px system-ui,sans-serif;fill:var(--cp-muted)}
   .ranking{align-self:center;padding:18px clamp(18px,3cqw,50px);min-width:0}.rank-head{margin-bottom:12px}.rank-head h3,.evidence h3{font-size:17px;font-weight:650}.rank-head span,.rank-label,.percent,.bucket b{font:12px var(--mono)}
-  .rank-label,.bucket{display:grid;grid-template-columns:1fr 48px 64px;align-items:center;text-align:right;gap:4px 8px}.rank-label{font-size:10px;color:var(--muted);padding:0 0 4px;border-bottom:1px solid var(--rule)}.rank-label span:first-child{text-align:left}
-  .rank-rows{max-height:330px;overflow:auto}.bucket{position:relative;width:100%;border:0;border-bottom:1px solid #e7e7dc;background:transparent;padding:6px 0;line-height:1.35}.bucket:hover,.bucket[aria-pressed=true]{background:#eeefe3}
-  .rank-name{display:flex;gap:7px;align-items:center;text-align:left;overflow-wrap:anywhere;font-size:13px;font-weight:600}.rank-name i{width:9px;height:9px;flex:none;border-radius:50%;border:1px solid #0002}
-  .bar-track{grid-column:1/-1;height:4px;background:#e8e9df}.bar-track i{height:100%;display:block}.bucket b{text-align:right;font-weight:650}.percent{color:#56645a;text-align:right}
+  .rank-label,.bucket{display:grid;grid-template-columns:1fr 48px 64px;align-items:center;text-align:right;gap:4px 8px}.rank-label{font-size:10px;color:var(--cp-muted);padding:0 0 4px;border-bottom:1px solid var(--cp-line)}.rank-label span:first-child{text-align:left}
+  .rank-rows{max-height:330px;overflow:auto}.bucket{position:relative;width:100%;border:0;border-bottom:1px solid var(--cp-line);background:transparent;padding:6px 0;line-height:1.35}.bucket:hover,.bucket[aria-pressed=true]{background:var(--cp-selected)}
+  .rank-name{display:flex;gap:7px;align-items:center;text-align:left;overflow-wrap:anywhere;font-size:13px;font-weight:600}.rank-name i{width:9px;height:9px;flex:none;border-radius:50%;border:1px solid color-mix(in srgb,var(--cp-line-strong) 13%,transparent)}
+  .bar-track{grid-column:1/-1;height:4px;background:var(--cp-bg)}.bar-track i{height:100%;display:block}.bucket b{text-align:right;font-weight:650}.percent{color:var(--cp-muted);text-align:right}
   .evidence{display:grid;grid-template-columns:1.1fr 1fr;gap:clamp(18px,4cqw,66px);padding:22px 0}.evidence.single{grid-template-columns:1fr}.cross,.ledger{min-width:0}.cross-scroll,.entries{overflow:auto;max-height:310px;margin-top:10px}
-  table{border-spacing:0;border-collapse:collapse;width:100%;font-size:12px}th,td{padding:5px 6px;border-bottom:1px solid #d7dacd;text-align:center}th:first-child{text-align:left}th{font-weight:550}thead th{color:#526153;background:#efefe5}
-  .crosscell{width:100%;min-width:28px;border:0;border-radius:3px;background:color-mix(in srgb,#7ea88a var(--strength),#f8f8f1);padding:3px;color:#284835;font:600 12px var(--mono)}.crosscell.active{outline:2px solid #395e48}td span{color:#899486}
-  .ledger-title{display:flex;align-items:center;justify-content:space-between;gap:6px}.ledger-title small{font:12px var(--mono);color:#5a695c}.entry{width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:7px 3px;border:0;border-bottom:1px solid #d7dacd;background:transparent;text-align:left}.entry[aria-pressed=true]{background:#e0eadc}.entry strong{font-size:13px}.entry small{color:#627364;font-size:11px}.ledger :global(.facts){padding:12px 0}
+  table{border-spacing:0;border-collapse:collapse;width:100%;font-size:12px}th,td{padding:5px 6px;border-bottom:1px solid var(--cp-line);text-align:center}th:first-child{text-align:left}th{font-weight:550}thead th{color:var(--cp-muted);background:var(--cp-bg)}
+  .crosscell{width:100%;min-width:28px;border:0;border-radius:3px;background:color-mix(in srgb,var(--cp-accent) var(--strength),var(--cp-surface));padding:3px;color:var(--cp-fg);font:600 12px var(--mono)}.crosscell.active{outline:2px solid var(--cp-accent)}td span{color:var(--cp-muted)}
+  .ledger-title{display:flex;align-items:center;justify-content:space-between;gap:6px}.ledger-title small{font:12px var(--mono);color:var(--cp-muted)}.entry{width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:7px 3px;border:0;border-bottom:1px solid var(--cp-line);background:transparent;text-align:left}.entry[aria-pressed=true]{background:var(--cp-selected)}.entry strong{font-size:13px}.entry small{color:var(--cp-muted);font-size:11px}.ledger :global(.facts){padding:12px 0}
   @container(max-width:640px){.exhibit{grid-template-columns:1fr}.plot{grid-template-columns:1fr 1.3fr;grid-template-rows:auto 1fr;align-items:end}.plot svg{grid-column:2;grid-row:1/3;width:150px}.plot-caption{align-self:start;gap:6px;flex-wrap:wrap}.evidence{grid-template-columns:1fr}.ranking{padding:14px}.rank-head{margin-bottom:6px}.rank-rows{max-height:240px}}
 </style>

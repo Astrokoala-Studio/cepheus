@@ -1,5 +1,6 @@
 import { connect } from '/cepheus/client.js';
 
+import { setupThemePicker } from './theme.js';
 import { presets } from './view-catalog.js';
 
 const header = document.querySelector('header');
@@ -9,6 +10,9 @@ catalog.href = '/browser.html?' + new URLSearchParams({project,view:'presentatio
 const heading = document.querySelector('h1');
 const main = document.getElementById('cepheus-view');
 const status = document.querySelector('[data-cepheus-status]');
+const picker = document.querySelector('[data-theme-picker]');
+const standalone = window.self === window.top;
+let pickerLocale, unbindPicker;
 await connect({
   onScene(scene) {
     const view = scene.views[0];
@@ -17,7 +21,15 @@ await connect({
     const locale = view?.options?.locale ?? navigator.language;
     document.documentElement.lang = locale;
     const zh = locale.startsWith('zh');
-    header.hidden = window.top !== window.self ? view?.options?.showTitle !== true : view?.options?.showTitle === false;
+    const showTitle = standalone ? view?.options?.showTitle !== false : view?.options?.showTitle === true;
+    header.hidden = !standalone && !showTitle;
+    header.classList.toggle('picker-only', !showTitle);
+    picker.hidden = !standalone;
+    if (standalone && locale !== pickerLocale) {
+      unbindPicker?.();
+      unbindPicker = setupThemePicker(picker, locale);
+      pickerLocale = locale;
+    }
     catalog.textContent = zh ? '视图库' : 'View library';
     const preset = presets[view?.module?.slice(8)];
     header.querySelector('small').textContent = preset?.[zh ? 'zh' : 'en'] ?? '';

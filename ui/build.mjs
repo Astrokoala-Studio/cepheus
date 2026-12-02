@@ -66,7 +66,9 @@ async function sourceFiles(directory) {
 }
 await sourceFiles(path.join(ui, 'src'));
 for (const name of ['build.mjs', 'package.json', 'package-lock.json']) sources[name] = fingerprint(await readFile(path.join(ui, name), 'utf8'));
-sources['../web/client.js'] = fingerprint(await readFile(path.join(ui, '../web/client.js'), 'utf8'));
+for (const name of ['../web/client.js', '../web/theme.js', '../web/themes/palettes.js', '../web/themes/series.js']) {
+  sources[name] = fingerprint(await readFile(path.join(ui, name), 'utf8'));
+}
 await writeFile(path.join(outputRoot, 'build.json'), JSON.stringify({
   hashFormat: 'utf8-lf-sha256', packages: Object.fromEntries(sorted.map(([name, { version, license }]) => [name, { version, license }])), files, sources,
 }, null, 2) + '\n');

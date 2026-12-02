@@ -90,13 +90,13 @@ function spindle(cx,cy,size) {
       const x=r*Math.cos(a),y=r*Math.sin(a),z=size*.31*Math.sin(t)+size*.24*Math.sin(2*a+.45);
       pts.push(xy([cx+x*.91-y*.39,cy+x*.21+y*.50-z]));
     }
-    rings.push(`<polyline points="${pts.join(' ')}" stroke="${i%7===0?'#dec49d':'#9bb5ec'}" opacity="${i%7===0?.82:.49}" stroke-width=".74"/>`);
+    rings.push(`<polyline points="${pts.join(' ')}" stroke="${i%7===0?'var(--cp-series-2)':'var(--cp-series-1)'}" opacity="${i%7===0?.82:.49}" stroke-width=".74"/>`);
   }
   return rings.join('');
 }
 const sculpture = spindle(185,118,103);
 function tag(x,y,label,anchor='start') {
-  return `<text x="${x}" y="${y}" text-anchor="${anchor}" fill="#f0f3ff" font-size="13" font-family="system-ui,sans-serif">${shorten(label,17)}</text>`;
+  return `<text x="${x}" y="${y}" text-anchor="${anchor}" fill="var(--cp-fg)" font-size="13" font-family="system-ui,sans-serif">${shorten(label,17)}</text>`;
 }
 export function flowCover(model) {
   const items = new Map(model?.items.map(item=>[item.id,item]));
@@ -111,11 +111,11 @@ export function flowCover(model) {
   if(source) labels.push(tag(185,214,items.get(source[0]).label,'middle'));
   for(const [i,edge] of edges.entries()) {
     const endY=edges.length===1?120:65+i*103;
-    labels.push(`<path d="M260 118 C313 118 314 ${endY} 386 ${endY}H420" stroke="#a8bfee" stroke-width="1.2"/>
-      <path d="m413 ${endY-3} 7 3-7 3" stroke="#e3ccaa"/>
-      <circle cx="435" cy="${endY}" r="6" stroke="#e3ccaa"/><circle cx="435" cy="${endY}" r="2" fill="#f4debf"/>
+    labels.push(`<path d="M260 118 C313 118 314 ${endY} 386 ${endY}H420" stroke="var(--cp-series-1)" stroke-width="1.2"/>
+      <path d="m413 ${endY-3} 7 3-7 3" stroke="var(--cp-accent)"/>
+      <circle cx="435" cy="${endY}" r="6" stroke="var(--cp-accent)"/><circle cx="435" cy="${endY}" r="2" fill="var(--cp-accent)"/>
       ${tag(451,endY+4,items.get(edge.target).label)}
-      <text x="368" y="${endY-8}" text-anchor="middle" fill="#bcc5d7" font-size="11">${shorten(edge.label,12)}</text>`);
+      <text x="368" y="${endY-8}" text-anchor="middle" fill="var(--cp-muted)" font-size="11">${shorten(edge.label,12)}</text>`);
   }
-  return svg(`<g stroke="#adbbd4" opacity=".16"><ellipse cx="185" cy="126" rx="139" ry="70" transform="rotate(-14 185 126)" stroke-dasharray="3 5"/><path d="M18 126h83m124 0h40M185 22v24m0 126v17"/></g>${sculpture}${labels.join('')}`, '0 0 615 242');
+  return svg(`<g stroke="var(--cp-fg)" opacity=".16"><ellipse cx="185" cy="126" rx="139" ry="70" transform="rotate(-14 185 126)" stroke-dasharray="3 5"/><path d="M18 126h83m124 0h40M185 22v24m0 126v17"/></g>${sculpture}${labels.join('')}`, '0 0 615 242');
 }

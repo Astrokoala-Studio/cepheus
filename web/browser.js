@@ -1,3 +1,4 @@
+import { userTheme, themeOptions, selectTheme, themeChange, readPreferences, savePreference, preferenceKey } from './theme.js';
 import {cover, flowCover} from './view-covers.js';
 import {presets as PRESET_META} from './view-catalog.js';
 import {valueType, editValue, fieldUpdate, fieldRemoval, fieldSources, preferredFieldSource} from './field-editor.js';
@@ -12,21 +13,19 @@ const legacyStorageKey = `cepheus.browser:${project}`;
 const storageKey = `cepheus.browser.v2:${project}`;
 const readSaved = (key) => { try { return JSON.parse(localStorage.getItem(key)) ?? {}; } catch { return {}; } };
 const versionedSaved = readSaved(storageKey);
-const saved = versionedSaved.version === 2 ? versionedSaved : readSaved(legacyStorageKey), preferences = readSaved('cepheus.preferences');
+const saved = versionedSaved.version === 2 ? versionedSaved : readSaved(legacyStorageKey), preferences = readPreferences();
 const state = {
   mode: saved.mode === 'schema' ? 'schema' : 'items',
   kind: ['all','object','edge','group'].includes(saved.kind) ? saved.kind : 'all',
   type: typeof saved.type === 'string' ? saved.type : '', source: typeof saved.source === 'string' ? saved.source : '',
   view: navigation.get('view') === 'presentations' ? 'presentations' : 'model',
   q: '', page: 0, key: '', field: '', focusField: '', locateRecord: '', hasField: '', related: null, detail: 'properties',
-  theme: ['system','light','dark'].includes(preferences.theme) ? preferences.theme : 'system',
   locale: ['zh','en'].includes(preferences.locale) ? preferences.locale : navigator.language.startsWith('zh') ? 'zh' : 'en',
 };
 if (navigation.has('type')) {state.type = navigation.get('type');state.kind = 'object';state.source = '';}
 if (['items','schema'].includes(navigation.get('mode'))) state.mode = navigation.get('mode');
 if (['all','object','edge','group'].includes(navigation.get('kind'))) state.kind = navigation.get('kind');
-const systemTheme = matchMedia('(prefers-color-scheme: dark)');
-const OTHER_PRESET = {zh:'未识别',en:'Other',color:'#7c869b'};
+const OTHER_PRESET = {zh:'未识别',en:'Other'};
 
 let data = null, error = '', controller, generation = 0, debounce, polling = false;
 let presentationCatalog = null, presentations = [], presentationError = '', presentationSignature = '', presentationRequest = null, presentationQuery = '';
@@ -86,15 +85,16 @@ function remember(changedView) {
     const stored = readSaved(storageKey);
     const latest = normalizedViews(stored.version === 2 ? stored.views : views);
     if (changedView != null) { if (Object.hasOwn(views,changedView)) latest[changedView] = views[changedView]; else delete latest[changedView]; }
-    localStorage.setItem('cepheus.preferences', JSON.stringify({theme:state.theme, locale:state.locale}));
     localStorage.setItem(storageKey, JSON.stringify({version:2,mode:state.mode, kind:state.kind, type:state.type, source:state.source, views:latest}));
     if (changedView != null) { Object.keys(views).forEach(key => delete views[key]); Object.assign(views,latest); }
   } catch { /* Storage can be unavailable in embedded/private contexts. */ }
 }
 function applyTheme() {
-  const theme = state.theme === 'system' ? systemTheme.matches ? 'dark' : 'light' : state.theme;
-  app.style.colorScheme = theme; app.dataset.theme = state.theme; app.dataset.resolvedTheme = theme;
-  document.documentElement.style.colorScheme = theme;
+  const { choice, scheme } = userTheme();
+  app.dataset.theme = choice;
+  app.dataset.resolvedTheme = scheme;
+  const select = app.querySelector('[data-preference="theme"]');
+  if (select) select.value = choice;
 }
 function valueHtml(value) {
   if (value?.$missing === true) return `<span class="mb-missing" aria-label="${l('Missing','缺失')}">—</span>`;
@@ -243,7 +243,7 @@ function cellHtml(record, cell) {
   return `<div class="mb-cell-value">${valueHtml(cell?.value ?? (cell?.value === null ? null : {$missing:true}))}${cell?.truncated ? '<span class="mb-preview-more"> …</span>' : ''}</div>`;
 }
 function header() {
-  return `<header class="mb-header"><span class="mb-brand">Cepheus</span><span class="mb-project">${esc(data?.project ?? project)} <span>›</span> <strong>${l('Project home','项目首页')}</strong></span><span class="mb-status" data-stale="${Boolean(data?.stale)}"><span></span>${data?.stale ? l('Source errors · last good model','源文件有误 · 上次有效模型') : l('Compiled','已编译')}<small>${l('Revision','版本')} ${data?.revision ?? '—'}</small></span><div class="mb-preferences"><label class="mb-preference"><select data-preference="theme" aria-label="${l('Appearance','外观')}">${[['system',l('System','跟随系统')],['light',l('Light','浅色')],['dark',l('Dark','深色')]].map(([value,text]) => `<option value="${value}" ${state.theme === value ? 'selected' : ''}>${text}</option>`).join('')}</select></label><label class="mb-preference"><select data-preference="locale" aria-label="${l('Language','语言')}"><option value="zh" ${state.locale === 'zh' ? 'selected' : ''}>中文</option><option value="en" ${state.locale === 'en' ? 'selected' : ''}>English</option></select></label></div></header>`;
+  return `<header class="mb-header"><span class="mb-brand">Cepheus</span><span class="mb-project">${esc(data?.project ?? project)} <span>›</span> <strong>${l('Project home','项目首页')}</strong></span><span class="mb-status" data-stale="${Boolean(data?.stale)}"><span></span>${data?.stale ? l('Source errors · last good model','源文件有误 · 上次有效模型') : l('Compiled','已编译')}<small>${l('Revision','版本')} ${data?.revision ?? '—'}</small></span><div class="mb-preferences"><label class="mb-preference"><select data-theme-picker data-preference="theme" aria-label="${l('Appearance','外观')}">${themeOptions(state.locale)}</select></label><label class="mb-preference"><select data-preference="locale" aria-label="${l('Language','语言')}"><option value="zh" ${state.locale === 'zh' ? 'selected' : ''}>中文</option><option value="en" ${state.locale === 'en' ? 'selected' : ''}>English</option></select></label></div></header>`;
 }
 function presentationHref(item) {
   return `/present.html?${new URLSearchParams({project: presentationCatalog?.projectPath ?? project, viewmodel: item.path})}`;
@@ -387,7 +387,7 @@ function schemaTable() {
   const paths = visiblePaths(), order = new Map(paths.map((path,index) => [pathKey(path),index]));
   const rows = data.fields.map((field,index) => {
     const key = pathKey(fieldPath(field)), position = order.get(key), checked = position != null, name = pathLabel(fieldPath(field));
-    return `<tr class="mb-row ${key === state.field ? 'selected' : ''}" data-action="field" data-index="${index}" data-field-key="${esc(key)}"><td><div class="mb-schema-field"><span class="mb-drag-slot">${checked ? `<button type="button" draggable="true" class="mb-column-drag" data-column-drag="${esc(key)}" aria-label="${esc(l('Drag to reorder ','拖动排序：') + name)}" title="${l('Drag to reorder columns','拖动调整列顺序')}">⠿</button>` : ''}</span><input type="checkbox" data-column-checkbox="${esc(key)}" aria-label="${esc(l('Show in table: ','在表格中显示：') + name)}" ${checked ? 'checked' : ''} ${!checked && paths.length >= 64 ? 'disabled' : ''}><button class="mb-row-title" data-action="field" data-index="${index}">${esc(name)}</button>${field.relation ? `<button type="button" class="mb-relation-badge" data-action="edit-relation" data-relation="${esc(field.relation)}">${l('Related','关联')}</button>` : ''}</div></td><td><span class="mb-shape">${esc(shapes(field))}</span></td><td>${field.presentCount}<span style="color:var(--mb-muted)"> / ${data.totalRecords}</span></td><td><span class="mb-coverage">${percent(field.coverageRate)}</span></td><td>${checked ? `<div class="mb-column-order"><span>${position + 1}</span><button type="button" class="mb-reorder-button" data-action="move-column" data-column="${esc(key)}" data-direction="-1" aria-label="${esc(l('Move up: ','上移：') + name)}" ${position === 0 ? 'disabled' : ''}>↑</button><button type="button" class="mb-reorder-button" data-action="move-column" data-column="${esc(key)}" data-direction="1" aria-label="${esc(l('Move down: ','下移：') + name)}" ${position === paths.length - 1 ? 'disabled' : ''}>↓</button></div>` : ''}</td></tr>`;
+    return `<tr class="mb-row ${key === state.field ? 'selected' : ''}" data-action="field" data-index="${index}" data-field-key="${esc(key)}"><td><div class="mb-schema-field"><span class="mb-drag-slot">${checked ? `<button type="button" draggable="true" class="mb-column-drag" data-column-drag="${esc(key)}" aria-label="${esc(l('Drag to reorder ','拖动排序：') + name)}" title="${l('Drag to reorder columns','拖动调整列顺序')}">⠿</button>` : ''}</span><input type="checkbox" data-column-checkbox="${esc(key)}" aria-label="${esc(l('Show in table: ','在表格中显示：') + name)}" ${checked ? 'checked' : ''} ${!checked && paths.length >= 64 ? 'disabled' : ''}><button class="mb-row-title" data-action="field" data-index="${index}">${esc(name)}</button>${field.relation ? `<button type="button" class="mb-relation-badge" data-action="edit-relation" data-relation="${esc(field.relation)}">${l('Related','关联')}</button>` : ''}</div></td><td><span class="mb-shape">${esc(shapes(field))}</span></td><td>${field.presentCount}<span style="color:var(--cp-muted)"> / ${data.totalRecords}</span></td><td><span class="mb-coverage">${percent(field.coverageRate)}</span></td><td>${checked ? `<div class="mb-column-order"><span>${position + 1}</span><button type="button" class="mb-reorder-button" data-action="move-column" data-column="${esc(key)}" data-direction="-1" aria-label="${esc(l('Move up: ','上移：') + name)}" ${position === 0 ? 'disabled' : ''}>↑</button><button type="button" class="mb-reorder-button" data-action="move-column" data-column="${esc(key)}" data-direction="1" aria-label="${esc(l('Move down: ','下移：') + name)}" ${position === paths.length - 1 ? 'disabled' : ''}>↓</button></div>` : ''}</td></tr>`;
   }).join('');
   return infiniteTable(`<table class="mb-table mb-schema-table mb-schema-config" aria-label="${l('Observed schema fields','观测到的结构字段')}"><colgroup><col style="width:35%"><col style="width:23%"><col style="width:12%"><col style="width:14%"><col style="width:16%"></colgroup><thead><tr><th>${l('Show field','显示字段')}</th><th>${l('Value shape','值类型')}</th><th>${l('Present','出现')}</th><th>${l('Coverage','覆盖率')}</th><th>${l('Column order','列顺序')}</th></tr></thead><tbody>${rows}</tbody></table>`, `<p class="mb-scope">${l(`Observed from all ${data.totalRecords} matching items.`,`从全部 ${data.totalRecords} 个匹配条目观测得出。`)}</p>`);
 }
@@ -685,7 +685,8 @@ app.addEventListener('change', event => {
     chooseColumns(paths,key); return;
   }
   const preference = event.target.dataset.preference;
-  if (['theme','locale'].includes(preference)) { state[preference] = event.target.value; render(); remember(); }
+  if (preference === 'theme') selectTheme(event.target.value);
+  else if (preference === 'locale') { state.locale = event.target.value; savePreference('locale', state.locale); render(); }
   else if (preference === 'source') { state.source = event.target.value; state.page = 0; load(); }
 });
 app.addEventListener('dragstart',event => {
@@ -759,7 +760,7 @@ app.addEventListener('keydown',event => {
     event.preventDefault();saveField();
   }
 });
-systemTheme.addEventListener('change',applyTheme);
+window.addEventListener(themeChange,applyTheme);
 window.addEventListener('storage', event => {
   if (event.key === storageKey) {
     const before = JSON.stringify(viewSettings()), latest = normalizedViews(readSaved(storageKey).views);
@@ -767,11 +768,9 @@ window.addEventListener('storage', event => {
     if (JSON.stringify(viewSettings()) !== before) { state.page = 0; load(); }
     return;
   }
-  if (event.key !== 'cepheus.preferences') return;
-  const incoming = readSaved('cepheus.preferences');
-  if (['system','light','dark'].includes(incoming.theme)) state.theme = incoming.theme;
-  if (['zh','en'].includes(incoming.locale)) state.locale = incoming.locale;
-  render();
+  if (event.key !== preferenceKey && event.key !== null) return;
+  const {locale} = readPreferences();
+  if (['zh','en'].includes(locale) && locale !== state.locale) { state.locale = locale; render(); }
 });
 const poll = setInterval(async () => {
   if (polling || searchComposing || fieldEditor || document.hidden || app.getAttribute('aria-busy') === 'true' || loadingMore || debounce) return;

@@ -3,16 +3,17 @@
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
   <title>三国演义 · 关系星图</title>
+  <link rel="stylesheet" href="/cepheus/theme-picker.css">
   <style>
-    :root{color-scheme:dark}*{box-sizing:border-box}html,body{height:100%;margin:0;background:#060810;color:#a4aec1;font:12px system-ui,-apple-system,"Microsoft YaHei",sans-serif}
+    *{box-sizing:border-box}html,body{height:100%;margin:0;background:var(--cp-bg);color:var(--cp-fg);font:12px system-ui,-apple-system,"Microsoft YaHei",sans-serif}
     body{display:grid;grid-template-rows:minmax(0,1fr) auto;overflow:hidden}main{min-width:0;min-height:0}
-    footer{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:10px 18px;color:#8993a8;font-size:11px;line-height:1.6}
-    [data-error=true]{color:#efa695}@media(max-width:650px){footer{padding:8px 12px;font-size:10px}}
+    footer{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:10px 18px;color:var(--cp-muted);font-size:11px;line-height:1.6}
+    [data-error=true]{color:var(--cp-danger-ink)}@media(max-width:650px){footer{padding:8px 12px;font-size:10px}}
   </style>
 </head>
 <body>
   <main id="relations" aria-label="三国演义人物、阵营与战事关系"></main>
-  <footer><span>范围：有档案的人物、阵营与主要战役。人物阵营经历跨越不同时期。</span><span data-cepheus-status role="status">读取模型…</span></footer>
+  <footer><span>范围：有档案的人物、阵营与主要战役。人物阵营经历跨越不同时期。</span><span data-cepheus-status role="status">读取模型…</span><select class="theme-picker" data-theme-picker hidden></select></footer>
   <script type="application/cepheus+json">
   {
     "format": "cepheus.presentation",
@@ -83,7 +84,13 @@
   }
   </script>
   <script type="module">
+    import { setupThemePicker } from '/cepheus/theme.js';
     import { connect } from '/cepheus/client.js';
+    const picker = document.querySelector('[data-theme-picker]');
+    if (window.self === window.top) {
+      setupThemePicker(picker, 'zh');
+      picker.hidden = false;
+    }
     await connect();
   </script>
 </body>

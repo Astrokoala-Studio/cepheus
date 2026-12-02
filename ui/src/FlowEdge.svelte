@@ -16,5 +16,5 @@
 {/if}
 
 <style>
-  .edge-label{display:block;border:0;padding:0;background:transparent;color:inherit;font:inherit;cursor:pointer}.edge-label:focus-visible{outline:2px solid #b98636;outline-offset:3px;border-radius:2px}
+  .edge-label{display:block;border:0;padding:0;background:transparent;color:inherit;font:inherit;cursor:pointer}.edge-label:focus-visible{outline:2px solid var(--cp-accent);outline-offset:3px;border-radius:2px}
 </style>
