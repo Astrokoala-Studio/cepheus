@@ -65,8 +65,9 @@ cepheus upgrade --root /path/to/project
 ```
 
 `init` 创建 `.cepignore`、`cepheus/示例.cep` 和完整 skill 包，已有文件默认保留，
-`--force` 可重写。skill 跟随项目约定放在 `.agents/skills/cepheus/` 或
-`agents/skills/cepheus/`。`upgrade` 更新该目录中的 skill 与全部参考文档，保留
+`--force` 可重写。skill 固定在 `.agents/skills/cepheus/`（带点，主流 harness 的项目级
+发现规则都扫这个目录；旧版写在 `agents/skills/cepheus/`，`upgrade` 会自动迁移过去）。
+`upgrade` 更新该目录中的 skill 与全部参考文档，保留
 `.cep`、`.cepv`、节点位置和 `.cepignore`。
 
 存在 `cepheus/` 目录时，事实与默认卡片仅从这个目录发现；其余项目文件不参与扫描。

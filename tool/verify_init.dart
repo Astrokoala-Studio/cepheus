@@ -75,6 +75,16 @@ Future<void> main(List<String> args) async {
         'Automatic type defaults share the dedicated discovery scope');
     final originalFact = file('cepheus/示例.cep').readAsStringSync();
     final ignore = file('.cepignore').readAsStringSync();
+    // An older project put the whole skill in `agents/skills`; init and
+    // upgrade have to move it under `.agents/skills` so harnesses that scan
+    // dotted project roots discover it.
+    final installed =
+        Directory(p.join(project.path, '.agents', 'skills', 'cepheus'));
+    check(installed.existsSync(), 'Init installed the skill under .agents');
+    final legacyDir =
+        Directory(p.join(project.path, 'agents', 'skills', 'cepheus'));
+    legacyDir.parent.createSync(recursive: true);
+    installed.renameSync(legacyDir.path);
     write('agents/skills/cepheus/SKILL.md',
         'Old incompatible presentation instructions');
     write('agents/skills/cepheus/references/presentations.md',
@@ -82,10 +92,12 @@ Future<void> main(List<String> args) async {
     final skipped = runInit(temporary, project: 'demo');
     check(
         skipped['created'].isEmpty &&
-            file('agents/skills/cepheus/SKILL.md')
+            file('.agents/skills/cepheus/SKILL.md')
                 .readAsStringSync()
-                .startsWith('Old'),
-        'Repeated init preserves existing authored files');
+                .startsWith('Old') &&
+            !Directory(p.join(project.path, 'agents', 'skills', 'cepheus'))
+                .existsSync(),
+        'Repeated init preserves existing authored files and migrates the dot-less skill directory');
     final upgraded = await Process.run(executable, [
       ...prefix,
       'upgrade',
@@ -101,10 +113,12 @@ Future<void> main(List<String> args) async {
         'CLI upgrade replaces the old skill and its reference documents');
     for (final entry in bundledSkillAssets.entries) {
       check(
-          file('agents/skills/cepheus/${entry.key}').readAsStringSync() ==
+          file('.agents/skills/cepheus/${entry.key}').readAsStringSync() ==
               entry.value,
           'Every installed skill file matches the canonical portable package');
     }
+    check(!Directory(p.join(project.path, 'agents')).existsSync(),
+        'Upgraded projects carry no stale dot-less skill directory');
     check(
         file('cepheus/示例.cep').readAsStringSync() == originalFact &&
             file('cepheus/示例.cepv').readAsStringSync() == view &&

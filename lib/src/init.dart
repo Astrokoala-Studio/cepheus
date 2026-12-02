@@ -9,6 +9,7 @@ import 'version.dart';
 /// Scaffold facts and the same portable skill used by `guide` and `skill`.
 Json runInit(Directory root, {String? project, bool force = false}) {
   final directory = _projectDirectory(root, project);
+  _migrateLegacySkill(directory);
   final files = <String, String>{
     '.cepignore': _ignoreTemplate,
     'cepheus/示例.cep': _starterTemplate,
@@ -39,6 +40,7 @@ Json runUpgrade(Directory root, {String? project}) {
   if (!directory.existsSync()) {
     throw ModelError('PROJECT_NOT_FOUND', 'Project does not exist.');
   }
+  _migrateLegacySkill(directory);
   final created = <String>[], updated = <String>[], unchanged = <String>[];
   for (final entry in _skillFiles(directory).entries) {
     final file = File(p.join(directory.path, entry.key));
@@ -74,15 +76,30 @@ Map<String, String> _skillFiles(Directory directory) => {
         '${_skillPath(directory)}/${entry.key}': entry.value,
     };
 
-String _skillPath(Directory directory) => p
-    .join(
-        Directory(p.join(directory.path, '.agents')).existsSync()
-            ? '.agents'
-            : 'agents',
-        'skills',
-        'cepheus')
-    .split(p.separator)
-    .join('/');
+/// The portable skill always lands in `.agents/skills/cepheus`. The leading
+/// dot matters: harnesses that discover project skills (`Cruxbot`, Claude
+/// Code, Codex) all scan `.agents/skills`, so a dot-less `agents/skills` copy
+/// is installed but never discovered.
+String _skillPath(Directory directory) => '.agents/skills/cepheus';
+
+/// Move a pre-dot-less `agents/skills/cepheus` installation into the canonical
+/// location, so an older project starts being discovered again. The emptied
+/// `agents/skills` and `agents` folders are removed, never a non-empty one.
+void _migrateLegacySkill(Directory directory) {
+  final canonical =
+      Directory(p.join(directory.path, '.agents', 'skills', 'cepheus'));
+  final legacy =
+      Directory(p.join(directory.path, 'agents', 'skills', 'cepheus'));
+  if (canonical.existsSync() || !legacy.existsSync()) return;
+  canonical.parent.createSync(recursive: true);
+  legacy.renameSync(canonical.path);
+  final emptied = Directory(p.join(directory.path, 'agents', 'skills'));
+  if (emptied.existsSync() && emptied.listSync().isEmpty) {
+    emptied.deleteSync();
+    final parent = Directory(p.join(directory.path, 'agents'));
+    if (parent.existsSync() && parent.listSync().isEmpty) parent.deleteSync();
+  }
+}
 
 Directory _projectDirectory(Directory root, String? project) {
   final base = p.normalize(p.absolute(root.path));
