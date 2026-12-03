@@ -1,78 +1,502 @@
 <template>
   <style>
-    *{box-sizing:border-box}#root{position:absolute;inset:0;overflow:hidden;background:#F3F5F7;color:#111418;font-family:Inter,Arial,sans-serif}.clip{position:absolute}.grid{position:absolute;inset:0;background-image:linear-gradient(rgba(17,20,24,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(17,20,24,.04) 1px,transparent 1px);background-size:80px 80px}.doc-shell{position:absolute;left:110px;top:92px;width:920px;height:890px;background:#fff;border:1px solid #D9DDE2;border-radius:18px;box-shadow:0 30px 80px rgba(17,20,24,.18);overflow:hidden}.doc-bar{position:absolute;left:0;right:0;top:0;height:72px;background:#fff;border-bottom:1px solid #E3E6EA;display:flex;align-items:center;justify-content:space-between;padding:0 34px;z-index:4}.doc-name{font-size:24px;font-weight:800}.doc-meta{font:18px 'JetBrains Mono',monospace;color:#7A818B}.viewport{position:absolute;left:0;right:22px;top:72px;bottom:0;overflow:hidden}.scroll-doc{position:absolute;left:0;top:0;width:100%;padding:54px 62px 200px}.scroll-doc h2{font-size:46px;line-height:1.05;letter-spacing:-.045em;margin:0 0 22px}.scroll-doc h3{font-size:26px;margin:46px 0 18px}.scroll-doc p{font-size:21px;line-height:1.75;color:#4E5661;margin:0 0 18px}.scroll-doc .rule{padding:18px 22px;border-left:5px solid #FF5A36;background:#FFF3EF;font-size:21px;line-height:1.6;margin:24px 0}.scrollbar{position:absolute;right:10px;top:92px;bottom:24px;width:8px;border-radius:99px;background:#E6E9ED}.scrollbar i{position:absolute;left:0;right:0;top:0;height:150px;border-radius:99px;background:#9AA1AA}.read-progress{position:absolute;left:110px;top:1010px;width:920px;display:flex;justify-content:space-between;font:18px 'JetBrains Mono',monospace;color:#7A818B}.hero{position:absolute;left:1110px;top:128px;width:700px}.eyebrow{font:800 20px 'JetBrains Mono',monospace;letter-spacing:.1em;color:#FF5A36;margin-bottom:24px}.hero h1{font-size:116px;line-height:.92;letter-spacing:-.065em;margin:0}.hero h1 span{color:#FF5A36}.hero p{font-size:34px;line-height:1.35;color:#69717C;margin:30px 0 0}.start{position:absolute;left:1130px;top:690px;width:340px;height:96px;border:0;border-radius:14px;background:#FF5A36;color:#fff;font:800 36px Inter,Arial,sans-serif;box-shadow:0 18px 34px rgba(255,90,54,.3);display:grid;place-items:center}.cursor{position:absolute;width:74px;height:74px;filter:drop-shadow(0 8px 10px rgba(0,0,0,.24))}.cursor svg{width:100%;height:100%;fill:#111418;stroke:#fff;stroke-width:1.2}.gamble{position:absolute;inset:0;background:#111418;color:#F3F5F7;display:flex;flex-direction:column;align-items:center;justify-content:center}.gamble .tag{font:800 22px 'JetBrains Mono',monospace;color:#FF7A5C;letter-spacing:.12em}.gamble h2{font-size:128px;line-height:.95;letter-spacing:-.07em;margin:22px 0 30px;text-align:center}.gamble h2 em{font-style:normal;color:#FF5A36}.coin-row{display:flex;align-items:center;gap:54px;margin-top:10px}.coin{width:150px;height:150px;border-radius:50%;background:#FF5A36;color:#111418;display:grid;place-items:center;font-size:58px;font-weight:900;box-shadow:inset 0 0 0 12px #111418,inset 0 0 0 16px #FF5A36,0 20px 50px rgba(255,90,54,.24)}.odds{display:grid;gap:14px}.odds span{padding:14px 22px;border:1px solid #3A4048;border-radius:10px;color:#AEB5BE;font-size:24px}.odds b{color:#F3F5F7}.terminal{position:absolute;left:120px;top:120px;width:1120px;height:800px;background:#0C0F13;border:1px solid #2B3138;border-radius:18px;box-shadow:0 40px 100px rgba(0,0,0,.35);overflow:hidden;color:#D8DEE6}.term-bar{height:64px;background:#171B21;display:flex;align-items:center;gap:10px;padding:0 24px;border-bottom:1px solid #2B3138}.term-bar i{width:12px;height:12px;border-radius:50%;background:#4B535E}.term-title{margin-left:16px;font:18px 'JetBrains Mono',monospace;color:#7F8791}.code{padding:34px 40px;font:21px/1.7 'JetBrains Mono',monospace;white-space:pre-wrap}.code .c{color:#6F7884}.code .k{color:#FF8A70}.code .s{color:#9ED7B6}.counter{position:absolute;right:130px;top:210px;width:570px}.counter .label{font:800 20px 'JetBrains Mono',monospace;color:#FF7A5C;letter-spacing:.1em}.counter .num{font:900 86px/1 'JetBrains Mono',monospace;letter-spacing:-.07em;margin:20px 0 12px;color:#F3F5F7}.counter .unit{font-size:24px;color:#8F97A2}.burn{height:16px;background:#2A3038;border-radius:99px;margin-top:34px;overflow:hidden}.burn i{display:block;height:100%;width:0;background:#FF5A36;border-radius:99px}.counter .note{font-size:28px;line-height:1.35;color:#AEB5BE;margin-top:30px}.end{position:absolute;inset:0;background:#FF5A36;color:#111418;display:flex;align-items:center;padding:150px}.end h2{font-size:126px;line-height:.94;letter-spacing:-.07em;margin:0;max-width:1500px}.end h2 span{color:#fff}.end p{position:absolute;left:150px;bottom:120px;font-size:34px;font-weight:700}
-    .counter{background:#111418;border-radius:18px;padding:34px;box-shadow:0 24px 60px rgba(17,20,24,.2)}
+    #root { position:absolute; inset:0; overflow:hidden; background:#111A2A; }
+    .take, .picture {position:absolute; inset:0; width:100%; height:100%; overflow:hidden;}
   </style>
-  <div id="root" data-composition-id="s1-hook" data-duration="43">
-    <div class="clip grid" data-start="0" data-duration="19" data-track-index="0"></div>
-    <div class="clip doc-shell" data-start="0" data-duration="18.6" data-track-index="1">
-      <div class="doc-bar"><span class="doc-name">需求方案.md</span><span class="doc-meta">8,000 字 · 自动保存</span></div>
-      <div class="viewport"><div id="scrollDoc" class="scroll-doc">
-        <h2>项目需求<br>完整说明</h2><p>这是一份看起来非常完整的文档。它有背景、目标、范围、角色、流程、规则、验收标准，以及附录。</p>
-        <h3>一、项目背景</h3><p>为了提升整体体验，我们需要对现有系统进行一次系统性的升级。整个升级涉及多个角色和多个系统之间的协作。</p><p>在开始之前，请确保所有相关方已经阅读并理解本文档的全部内容。如有疑问，请随时在评论区提出。</p>
-        <div class="rule">重要：本方案涉及多个历史版本，请以评论区的最新决定为准。</div>
-        <h3>二、目标与 non-goals</h3><p>我们的目标是让流程更加清晰，让信息更加透明，让每个角色都能在正确的时间看到正确的信息。</p><p>本次不包含对旧数据的迁移，不包含对第三方系统的改造，也不包含对组织架构的调整。</p>
-        <h3>三、角色与权限</h3><p>系统包含管理员、运营、审核、客服和分析师五种角色。不同角色拥有不同的数据范围和操作权限。</p><p>权限规则需要与现有账号体系保持一致，并支持后续扩展。</p>
-        <h3>四、核心流程</h3><p>用户提交申请之后，系统会自动创建工单，并根据工单类型分配给对应的处理人。</p><p>处理人需要在规定时间内完成操作。如果超过时限，系统会自动升级提醒。</p>
-        <h3>五、状态定义</h3><p>状态包括待处理、处理中、待补充、已完成和已关闭。状态之间只允许按照指定路径流转。</p><p>任何异常关闭都需要记录原因，并通知相关角色。</p>
-        <h3>六、数据与接口</h3><p>所有数据需要保证来源可追踪。接口需要支持幂等，避免重复提交造成数据异常。</p><p>对于第三方接口，需要设计超时、重试和降级策略。</p>
-        <h3>七、异常处理</h3><p>当上游系统不可用时，系统需要保留当前状态，并进入重试队列。</p><p>重试失败三次后，需要自动创建告警工单。</p>
-        <h3>八、通知策略</h3><p>关键节点需要通知用户。通知渠道包括站内信、短信和邮件。</p><p>通知内容需要支持模板化，并记录发送结果。</p>
-        <h3>九、埋点与报表</h3><p>每个关键动作都需要埋点。埋点字段需要与数据仓库保持一致。</p><p>报表需要支持按时间、角色、状态和来源进行筛选。</p>
-        <h3>十、验收标准</h3><p>所有核心流程需要覆盖正常路径和异常路径。性能指标需要满足现有系统的基线要求。</p><p>上线前需要完成回归测试，并准备完整的回滚方案。</p>
-        <h3>附录 A：历史决定</h3><p>本附录记录了项目过程中的关键决定。部分决定可能已经被后续评论覆盖，请结合评论区阅读。</p>
-        <h3>附录 B：接口字段</h3><p>接口字段需要与现有系统保持兼容。新增字段必须是可选的，避免影响旧版本客户端。</p>
-        <h3>附录 C：待确认问题</h3><p>以下问题仍待确认：通知频率、权限粒度、数据保留周期、第三方接口配额。</p>
-        <p>文档还在继续。你已经读了很久，但还没有读到最重要的那一条。</p>
-      </div></div>
-      <div class="scrollbar"><i id="scrollThumb"></i></div>
-    </div>
-    <div class="clip read-progress" data-start="0" data-duration="18.6" data-track-index="1"><span id="readPct">已读 0%</span><span>还剩 7,920 字</span></div>
-    <div class="clip hero" data-start="0.4" data-duration="18.2" data-track-index="2"><div id="heroInner"><div class="eyebrow">AI 三分钟写完了</div><h1>8,000<span> 字</span></h1><p>很完整。<br>也很陌生。</p></div></div>
-    <div class="clip start" data-start="7.4" data-duration="11.2" data-track-index="3"><div id="startInner" style="position:absolute;inset:0;background:#FF5A36;border-radius:14px;display:grid;place-items:center;color:#fff;font:800 36px Inter,Arial,sans-serif">开工</div></div>
-    <div class="clip" data-start="6.8" data-duration="4.2" data-track-index="4"><div id="cursor" class="cursor" style="position:absolute;left:520px;top:430px"><svg viewBox="0 0 24 24"><path d="M5 3 L5 19 L9 15 L12 22 L15 20.5 L11.5 14 L18 14 Z"/></svg></div></div>
+  <div id="root" data-composition-id="s1-hook" data-width="1920" data-height="1080" data-duration="38.6">
 
-    <div class="clip" style="position:absolute;inset:0" data-start="18.6" data-duration="13.4" data-track-index="5"><div id="gamble" class="gamble"><div class="tag">你点击的不是开工</div><h2>你在赌<em>它懂了</em></h2><div class="coin-row"><div id="coin" class="coin">?</div><div class="odds"><span>它读懂了：<b>50%</b></span><span>它漏掉了：<b>50%</b></span><span>你发现时：<b>已经太贵</b></span></div></div></div></div>
-
-    <div class="clip" data-start="32" data-duration="7.6" data-track-index="6"><div id="terminal" class="terminal"><div class="term-bar"><i></i><i></i><i></i><span class="term-title">agent / implementation</span></div><div class="code"><span class="c">// 正在根据需求生成实现</span>
-<span class="k">const</span> flow = <span class="k">await</span> ai.understand(requirements);
-<span class="k">const</span> plan = <span class="k">await</span> ai.plan(flow);
-<span class="k">for</span> (task <span class="k">of</span> plan.tasks) {
-  <span class="k">await</span> implement(task);
-  <span class="k">await</span> review(task);
-}
-<span class="c">// 继续生成组件、接口、测试与文档...</span>
-<span class="k">export</span> <span class="k">default</span> solution;</div></div></div>
-    <div class="clip" data-start="32" data-duration="7.6" data-track-index="7"><div id="counter" class="counter"><div class="label">TOKEN 燃烧中</div><div class="num" id="tokenNum">0</div><div class="unit">tokens consumed</div><div class="burn"><i id="burnBar"></i></div><div class="note">它非常努力。<br>也非常确定。</div></div></div>
-
-    <div class="clip" style="position:absolute;inset:0" data-start="39.6" data-duration="3.4" data-track-index="8"><div id="end" class="end"><h2>它做完了。<br><span>但它真的懂你吗？</span></h2><p>问题不在 AI 不够聪明。</p></div></div>
+  <div class="take" id="s1Cut1">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" class="picture">
+      <defs>
+        <pattern id="s1Cut1grid" width="32" height="32" patternUnits="userSpaceOnUse">
+          <path d="M32 0 H0 V32" fill="none" stroke="#8A99AE" stroke-width="1"/>
+        </pattern>
+        <linearGradient id="s1Cut1shade">
+          <stop stop-color="#0C1422" stop-opacity=".96"/>
+          <stop offset=".36" stop-color="#0C1422" stop-opacity=".78"/>
+          <stop offset=".72" stop-color="#0C1422" stop-opacity="0"/>
+        </linearGradient>
+        <linearGradient id="s1Cut1fade" x1="0" y1="0" x2="0" y2="1" gradientUnits="objectBoundingBox">
+          <stop stop-color="#111B2B" stop-opacity=".02"/>
+          <stop offset="1" stop-color="#111B2B" stop-opacity=".92"/>
+        </linearGradient>
+        <radialGradient id="s1Cut1stage" cx=".6" cy=".38" r=".83">
+          <stop stop-color="#3C4867"/>
+          <stop offset=".65" stop-color="#202A40"/>
+          <stop offset="1" stop-color="#131B2C"/>
+        </radialGradient>
+        <clipPath id="coldScreen">
+          <rect x="61" y="275" width="671" height="345" rx="2" fill="white"/>
+        </clipPath>
+      </defs>
+      <g id="readDesk">
+        <image href="assets/film/studio.webp" x="0" y="0" width="1600" height="900" preserveAspectRatio="none"/>
+        <rect x="60" y="274" width="673" height="347" rx="2" fill="#18253A"/>
+        <g clip-path="url(#coldScreen)">
+          <rect x="61" y="275" width="671" height="345" rx="0" fill="#FFFDF6"/>
+          <g id="coldScroll">
+            <text x="97" y="336" fill="#556573" font-size="24" font-weight="640" font-family="monospace,Pitch Han">01 / 需求说明</text>
+            <text x="96" y="366" fill="#1B2031" font-size="26" font-weight="780" font-family="Inter,Arial,Pitch Han,sans-serif">售后应用 · 七天无理由退款</text>
+            <text x="97" y="402" fill="#1B2031" font-size="24" font-weight="500" font-family="Inter,Arial,Pitch Han,sans-serif">用户提交申请后进入售后工单。</text>
+            <text x="97" y="431" fill="#536074" font-size="24" font-weight="520" font-family="Inter,Arial,Pitch Han,sans-serif">退货进度同步到订单详情。</text>
+            <path d="M97 454 L698 454" fill="none" stroke="#CDD0C7" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+            <text x="97" y="482" fill="#556573" font-size="24" font-weight="640" font-family="monospace,Pitch Han">02 / 需求说明</text>
+            <text x="96" y="512" fill="#1B2031" font-size="26" font-weight="780" font-family="Inter,Arial,Pitch Han,sans-serif">审批与异常</text>
+            <text x="97" y="548" fill="#1B2031" font-size="24" font-weight="500" font-family="Inter,Arial,Pitch Han,sans-serif">定义审核方式、退回路径和消息通知。</text>
+            <text x="97" y="577" fill="#536074" font-size="24" font-weight="520" font-family="Inter,Arial,Pitch Han,sans-serif">申请中的状态和处理记录应当保留。</text>
+            <path d="M97 600 L698 600" fill="none" stroke="#CDD0C7" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+            <text x="97" y="628" fill="#556573" font-size="24" font-weight="640" font-family="monospace,Pitch Han">03 / 需求说明</text>
+            <text x="96" y="658" fill="#1B2031" font-size="26" font-weight="780" font-family="Inter,Arial,Pitch Han,sans-serif">仓库签收</text>
+            <text x="97" y="694" fill="#1B2031" font-size="24" font-weight="500" font-family="Inter,Arial,Pitch Han,sans-serif">仓库扫码登记包裹、签收时间与物流单号。</text>
+            <text x="97" y="723" fill="#536074" font-size="24" font-weight="520" font-family="Inter,Arial,Pitch Han,sans-serif">记录商品检验结果并更新订单。</text>
+            <path d="M97 746 L698 746" fill="none" stroke="#CDD0C7" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+            <text x="97" y="774" fill="#556573" font-size="24" font-weight="640" font-family="monospace,Pitch Han">04 / 需求说明</text>
+            <text x="96" y="804" fill="#1B2031" font-size="26" font-weight="780" font-family="Inter,Arial,Pitch Han,sans-serif">售后应用 · 七天无理由退款</text>
+            <text x="97" y="840" fill="#1B2031" font-size="24" font-weight="500" font-family="Inter,Arial,Pitch Han,sans-serif">用户提交申请后进入售后工单。</text>
+            <text x="97" y="869" fill="#536074" font-size="24" font-weight="520" font-family="Inter,Arial,Pitch Han,sans-serif">退货进度同步到订单详情。</text>
+            <path d="M97 892 L698 892" fill="none" stroke="#CDD0C7" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+            <text x="97" y="920" fill="#556573" font-size="24" font-weight="640" font-family="monospace,Pitch Han">05 / 需求说明</text>
+            <text x="96" y="950" fill="#1B2031" font-size="26" font-weight="780" font-family="Inter,Arial,Pitch Han,sans-serif">审批与异常</text>
+            <text x="97" y="986" fill="#1B2031" font-size="24" font-weight="500" font-family="Inter,Arial,Pitch Han,sans-serif">定义审核方式、退回路径和消息通知。</text>
+            <text x="97" y="1015" fill="#536074" font-size="24" font-weight="520" font-family="Inter,Arial,Pitch Han,sans-serif">申请中的状态和处理记录应当保留。</text>
+            <path d="M97 1038 L698 1038" fill="none" stroke="#CDD0C7" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+            <text x="97" y="1066" fill="#556573" font-size="24" font-weight="640" font-family="monospace,Pitch Han">06 / 需求说明</text>
+            <text x="96" y="1096" fill="#1B2031" font-size="26" font-weight="780" font-family="Inter,Arial,Pitch Han,sans-serif">仓库签收</text>
+            <text x="97" y="1132" fill="#1B2031" font-size="24" font-weight="500" font-family="Inter,Arial,Pitch Han,sans-serif">仓库扫码登记包裹、签收时间与物流单号。</text>
+            <text x="97" y="1161" fill="#536074" font-size="24" font-weight="520" font-family="Inter,Arial,Pitch Han,sans-serif">记录商品检验结果并更新订单。</text>
+            <path d="M97 1184 L698 1184" fill="none" stroke="#CDD0C7" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+            <text x="97" y="1212" fill="#556573" font-size="24" font-weight="640" font-family="monospace,Pitch Han">07 / 需求说明</text>
+            <text x="96" y="1242" fill="#1B2031" font-size="26" font-weight="780" font-family="Inter,Arial,Pitch Han,sans-serif">售后应用 · 七天无理由退款</text>
+            <text x="97" y="1278" fill="#1B2031" font-size="24" font-weight="500" font-family="Inter,Arial,Pitch Han,sans-serif">用户提交申请后进入售后工单。</text>
+            <text x="97" y="1307" fill="#536074" font-size="24" font-weight="520" font-family="Inter,Arial,Pitch Han,sans-serif">退货进度同步到订单详情。</text>
+            <path d="M97 1330 L698 1330" fill="none" stroke="#CDD0C7" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+            <text x="97" y="1358" fill="#556573" font-size="24" font-weight="640" font-family="monospace,Pitch Han">08 / 需求说明</text>
+            <text x="96" y="1388" fill="#1B2031" font-size="26" font-weight="780" font-family="Inter,Arial,Pitch Han,sans-serif">审批与异常</text>
+            <text x="97" y="1424" fill="#1B2031" font-size="24" font-weight="500" font-family="Inter,Arial,Pitch Han,sans-serif">定义审核方式、退回路径和消息通知。</text>
+            <text x="97" y="1453" fill="#536074" font-size="24" font-weight="520" font-family="Inter,Arial,Pitch Han,sans-serif">申请中的状态和处理记录应当保留。</text>
+            <path d="M97 1476 L698 1476" fill="none" stroke="#CDD0C7" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+            <text x="97" y="1504" fill="#556573" font-size="24" font-weight="640" font-family="monospace,Pitch Han">09 / 需求说明</text>
+            <text x="96" y="1534" fill="#1B2031" font-size="26" font-weight="780" font-family="Inter,Arial,Pitch Han,sans-serif">仓库签收</text>
+            <text x="97" y="1570" fill="#1B2031" font-size="24" font-weight="500" font-family="Inter,Arial,Pitch Han,sans-serif">仓库扫码登记包裹、签收时间与物流单号。</text>
+            <text x="97" y="1599" fill="#536074" font-size="24" font-weight="520" font-family="Inter,Arial,Pitch Han,sans-serif">记录商品检验结果并更新订单。</text>
+            <path d="M97 1622 L698 1622" fill="none" stroke="#CDD0C7" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+            <text x="97" y="1650" fill="#556573" font-size="24" font-weight="640" font-family="monospace,Pitch Han">10 / 需求说明</text>
+            <text x="96" y="1680" fill="#1B2031" font-size="26" font-weight="780" font-family="Inter,Arial,Pitch Han,sans-serif">售后应用 · 七天无理由退款</text>
+            <text x="97" y="1716" fill="#1B2031" font-size="24" font-weight="500" font-family="Inter,Arial,Pitch Han,sans-serif">用户提交申请后进入售后工单。</text>
+            <text x="97" y="1745" fill="#536074" font-size="24" font-weight="520" font-family="Inter,Arial,Pitch Han,sans-serif">退货进度同步到订单详情。</text>
+            <path d="M97 1768 L698 1768" fill="none" stroke="#CDD0C7" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+            <text x="97" y="1796" fill="#556573" font-size="24" font-weight="640" font-family="monospace,Pitch Han">11 / 需求说明</text>
+            <text x="96" y="1826" fill="#1B2031" font-size="26" font-weight="780" font-family="Inter,Arial,Pitch Han,sans-serif">审批与异常</text>
+            <text x="97" y="1862" fill="#1B2031" font-size="24" font-weight="500" font-family="Inter,Arial,Pitch Han,sans-serif">定义审核方式、退回路径和消息通知。</text>
+            <text x="97" y="1891" fill="#536074" font-size="24" font-weight="520" font-family="Inter,Arial,Pitch Han,sans-serif">申请中的状态和处理记录应当保留。</text>
+            <path d="M97 1914 L698 1914" fill="none" stroke="#CDD0C7" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+            <text x="97" y="1942" fill="#556573" font-size="24" font-weight="640" font-family="monospace,Pitch Han">12 / 需求说明</text>
+            <text x="96" y="1972" fill="#1B2031" font-size="26" font-weight="780" font-family="Inter,Arial,Pitch Han,sans-serif">仓库签收</text>
+            <text x="97" y="2008" fill="#1B2031" font-size="24" font-weight="500" font-family="Inter,Arial,Pitch Han,sans-serif">仓库扫码登记包裹、签收时间与物流单号。</text>
+            <text x="97" y="2037" fill="#536074" font-size="24" font-weight="520" font-family="Inter,Arial,Pitch Han,sans-serif">记录商品检验结果并更新订单。</text>
+            <path d="M97 2060 L698 2060" fill="none" stroke="#CDD0C7" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+            <text x="97" y="2088" fill="#556573" font-size="24" font-weight="640" font-family="monospace,Pitch Han">13 / 需求说明</text>
+            <text x="96" y="2118" fill="#1B2031" font-size="26" font-weight="780" font-family="Inter,Arial,Pitch Han,sans-serif">售后应用 · 七天无理由退款</text>
+            <text x="97" y="2154" fill="#1B2031" font-size="24" font-weight="500" font-family="Inter,Arial,Pitch Han,sans-serif">用户提交申请后进入售后工单。</text>
+            <text x="97" y="2183" fill="#536074" font-size="24" font-weight="520" font-family="Inter,Arial,Pitch Han,sans-serif">退货进度同步到订单详情。</text>
+            <path d="M97 2206 L698 2206" fill="none" stroke="#CDD0C7" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+            <text x="97" y="2234" fill="#556573" font-size="24" font-weight="640" font-family="monospace,Pitch Han">14 / 需求说明</text>
+            <text x="96" y="2264" fill="#1B2031" font-size="26" font-weight="780" font-family="Inter,Arial,Pitch Han,sans-serif">审批与异常</text>
+            <text x="97" y="2300" fill="#1B2031" font-size="24" font-weight="500" font-family="Inter,Arial,Pitch Han,sans-serif">定义审核方式、退回路径和消息通知。</text>
+            <text x="97" y="2329" fill="#536074" font-size="24" font-weight="520" font-family="Inter,Arial,Pitch Han,sans-serif">申请中的状态和处理记录应当保留。</text>
+            <path d="M97 2352 L698 2352" fill="none" stroke="#CDD0C7" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+            <text x="97" y="2380" fill="#556573" font-size="24" font-weight="640" font-family="monospace,Pitch Han">15 / 需求说明</text>
+            <text x="96" y="2410" fill="#1B2031" font-size="26" font-weight="780" font-family="Inter,Arial,Pitch Han,sans-serif">仓库签收</text>
+            <text x="97" y="2446" fill="#1B2031" font-size="24" font-weight="500" font-family="Inter,Arial,Pitch Han,sans-serif">仓库扫码登记包裹、签收时间与物流单号。</text>
+            <text x="97" y="2475" fill="#536074" font-size="24" font-weight="520" font-family="Inter,Arial,Pitch Han,sans-serif">记录商品检验结果并更新订单。</text>
+            <path d="M97 2498 L698 2498" fill="none" stroke="#CDD0C7" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+            <text x="97" y="2526" fill="#556573" font-size="24" font-weight="640" font-family="monospace,Pitch Han">16 / 需求说明</text>
+            <text x="96" y="2556" fill="#1B2031" font-size="26" font-weight="780" font-family="Inter,Arial,Pitch Han,sans-serif">售后应用 · 七天无理由退款</text>
+            <text x="97" y="2592" fill="#1B2031" font-size="24" font-weight="500" font-family="Inter,Arial,Pitch Han,sans-serif">用户提交申请后进入售后工单。</text>
+            <text x="97" y="2621" fill="#536074" font-size="24" font-weight="520" font-family="Inter,Arial,Pitch Han,sans-serif">退货进度同步到订单详情。</text>
+            <path d="M97 2644 L698 2644" fill="none" stroke="#CDD0C7" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+            <text x="97" y="2672" fill="#556573" font-size="24" font-weight="640" font-family="monospace,Pitch Han">17 / 需求说明</text>
+            <text x="96" y="2702" fill="#1B2031" font-size="26" font-weight="780" font-family="Inter,Arial,Pitch Han,sans-serif">退款时机</text>
+            <text x="97" y="2738" fill="#1B2031" font-size="24" font-weight="500" font-family="Inter,Arial,Pitch Han,sans-serif">仓库签收即发起原路退款。</text>
+            <text x="97" y="2767" fill="#536074" font-size="24" font-weight="520" font-family="Inter,Arial,Pitch Han,sans-serif">质检结果随后写入退货记录。</text>
+            <path d="M97 2790 L698 2790" fill="none" stroke="#CDD0C7" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+            <text x="97" y="2818" fill="#556573" font-size="24" font-weight="640" font-family="monospace,Pitch Han">18 / 需求说明</text>
+            <text x="96" y="2848" fill="#1B2031" font-size="26" font-weight="780" font-family="Inter,Arial,Pitch Han,sans-serif">仓库签收</text>
+            <text x="97" y="2884" fill="#1B2031" font-size="24" font-weight="500" font-family="Inter,Arial,Pitch Han,sans-serif">仓库扫码登记包裹、签收时间与物流单号。</text>
+            <text x="97" y="2913" fill="#536074" font-size="24" font-weight="520" font-family="Inter,Arial,Pitch Han,sans-serif">记录商品检验结果并更新订单。</text>
+            <path d="M97 2936 L698 2936" fill="none" stroke="#CDD0C7" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+            <text x="97" y="2964" fill="#556573" font-size="24" font-weight="640" font-family="monospace,Pitch Han">19 / 需求说明</text>
+            <text x="96" y="2994" fill="#1B2031" font-size="26" font-weight="780" font-family="Inter,Arial,Pitch Han,sans-serif">售后应用 · 七天无理由退款</text>
+            <text x="97" y="3030" fill="#1B2031" font-size="24" font-weight="500" font-family="Inter,Arial,Pitch Han,sans-serif">用户提交申请后进入售后工单。</text>
+            <text x="97" y="3059" fill="#536074" font-size="24" font-weight="520" font-family="Inter,Arial,Pitch Han,sans-serif">退货进度同步到订单详情。</text>
+            <path d="M97 3082 L698 3082" fill="none" stroke="#CDD0C7" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+            <text x="97" y="3110" fill="#556573" font-size="24" font-weight="640" font-family="monospace,Pitch Han">20 / 需求说明</text>
+            <text x="96" y="3140" fill="#1B2031" font-size="26" font-weight="780" font-family="Inter,Arial,Pitch Han,sans-serif">审批与异常</text>
+            <text x="97" y="3176" fill="#1B2031" font-size="24" font-weight="500" font-family="Inter,Arial,Pitch Han,sans-serif">定义审核方式、退回路径和消息通知。</text>
+            <text x="97" y="3205" fill="#536074" font-size="24" font-weight="520" font-family="Inter,Arial,Pitch Han,sans-serif">申请中的状态和处理记录应当保留。</text>
+            <path d="M97 3228 L698 3228" fill="none" stroke="#CDD0C7" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+          </g>
+          <rect x="61" y="275" width="671" height="32" rx="0" fill="#DDDBD0"/>
+          <circle cx="79" cy="292" r="4" fill="#FF755B"/>
+          <text x="94" y="298" fill="#1B2031" font-size="24" font-weight="640" font-family="monospace,Pitch Han">售后应用方案.md</text>
+          <text x="656" y="297" fill="#216852" font-size="24" font-weight="740" text-anchor="end" font-family="Inter,Arial,Pitch Han,sans-serif">8,000 字</text>
+        </g>
+        <svg id="actors1Cold" x="628" y="111" width="724" height="691.48" viewBox="0 0 512 489" overflow="hidden">
+          <image href="assets/film/read-cels.webp" x="0" y="0" width="3072" height="1956" preserveAspectRatio="none"/>
+        </svg>
+      </g>
+    </svg>
+  </div>
+  <div class="take" id="s1Cut2" style="display:none">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" class="picture">
+      <defs>
+        <pattern id="s1Cut2grid" width="32" height="32" patternUnits="userSpaceOnUse">
+          <path d="M32 0 H0 V32" fill="none" stroke="#8A99AE" stroke-width="1"/>
+        </pattern>
+        <linearGradient id="s1Cut2shade">
+          <stop stop-color="#0C1422" stop-opacity=".96"/>
+          <stop offset=".36" stop-color="#0C1422" stop-opacity=".78"/>
+          <stop offset=".72" stop-color="#0C1422" stop-opacity="0"/>
+        </linearGradient>
+        <linearGradient id="s1Cut2fade" x1="0" y1="0" x2="0" y2="1" gradientUnits="objectBoundingBox">
+          <stop stop-color="#111B2B" stop-opacity=".02"/>
+          <stop offset="1" stop-color="#111B2B" stop-opacity=".92"/>
+        </linearGradient>
+        <radialGradient id="s1Cut2stage" cx=".6" cy=".38" r=".83">
+          <stop stop-color="#3C4867"/>
+          <stop offset=".65" stop-color="#202A40"/>
+          <stop offset="1" stop-color="#131B2C"/>
+        </radialGradient>
+        <clipPath id="promptScreen">
+          <rect x="61" y="275" width="671" height="345" rx="2" fill="white"/>
+        </clipPath>
+      </defs>
+      <g id="chatSet">
+        <image href="assets/film/studio.webp" x="0" y="0" width="1600" height="900" preserveAspectRatio="none"/>
+        <rect x="60" y="274" width="673" height="347" rx="2" fill="#18253A"/>
+        <g clip-path="url(#promptScreen)">
+          <rect x="61" y="275" width="672" height="345" rx="0" fill="#182237"/>
+          <text x="93" y="322" fill="#A8B4ED" font-size="24" font-weight="640" font-family="monospace,Pitch Han">需求对话</text>
+          <rect x="96" y="348" width="586" height="109" rx="13" fill="#31405D"/>
+          <text x="120" y="391" fill="#FFFDF6" font-size="34" font-weight="670" font-family="Inter,Arial,Pitch Han,sans-serif">帮我做个售后 App，</text>
+          <text x="120" y="431" fill="#FFFDF6" font-size="34" font-weight="670" font-family="Inter,Arial,Pitch Han,sans-serif">支持七天无理由退款。</text>
+          <g id="draftThink" style="opacity:0;visibility:hidden">
+            <text x="99" y="518" fill="#FFC4A0" font-size="24" font-weight="650" font-family="Inter,Arial,Pitch Han,sans-serif">AI 正在补全实现细节</text>
+            <g>
+              <rect x="100" y="546" width="536" height="7" rx="4" fill="#3E4A63"/>
+              <rect x="100" y="546" width="535" height="7" rx="4" fill="#FF755B" id="draftProgress"/>
+            </g>
+          </g>
+        </g>
+        <svg id="actors1Ask" x="632" y="111" width="724" height="691.48" viewBox="0 0 512 489" overflow="hidden">
+          <image href="assets/film/read-cels.webp" x="0" y="0" width="3072" height="1956" preserveAspectRatio="none"/>
+        </svg>
+      </g>
+      <g id="looseQ0" style="opacity:0;visibility:hidden">
+        <rect x="786" y="129" width="401" height="105" rx="6" fill="#11182B" opacity=".15"/>
+        <rect x="780" y="119" width="401" height="105" rx="6" fill="#FFFDF6" stroke="#8B969C" stroke-width="1.4"/>
+        <rect x="780" y="119" width="8" height="105" rx="3" fill="#FF755B"/>
+        <text x="803" y="163" fill="#1B2031" font-size="30" font-weight="650" font-family="Inter,Arial,Pitch Han,sans-serif">审批由谁处理？</text>
+        <text x="805" y="198" fill="#B93C36" font-size="24" font-weight="640" font-family="monospace,Pitch Han">未讨论</text>
+      </g>
+      <g id="looseQ1" style="opacity:0;visibility:hidden">
+        <rect x="1071" y="286" width="401" height="105" rx="6" fill="#11182B" opacity=".15"/>
+        <rect x="1065" y="276" width="401" height="105" rx="6" fill="#FFFDF6" stroke="#8B969C" stroke-width="1.4"/>
+        <rect x="1065" y="276" width="8" height="105" rx="3" fill="#FF755B"/>
+        <text x="1088" y="320" fill="#1B2031" font-size="30" font-weight="650" font-family="Inter,Arial,Pitch Han,sans-serif">什么时候打款？</text>
+        <text x="1090" y="355" fill="#B93C36" font-size="24" font-weight="640" font-family="monospace,Pitch Han">未讨论</text>
+      </g>
+      <g id="looseQ2" style="opacity:0;visibility:hidden">
+        <rect x="786" y="443" width="401" height="105" rx="6" fill="#11182B" opacity=".15"/>
+        <rect x="780" y="433" width="401" height="105" rx="6" fill="#FFFDF6" stroke="#8B969C" stroke-width="1.4"/>
+        <rect x="780" y="433" width="8" height="105" rx="3" fill="#FF755B"/>
+        <text x="803" y="477" fill="#1B2031" font-size="30" font-weight="650" font-family="Inter,Arial,Pitch Han,sans-serif">异常怎么办？</text>
+        <text x="805" y="512" fill="#B93C36" font-size="24" font-weight="640" font-family="monospace,Pitch Han">未讨论</text>
+      </g>
+    </svg>
+  </div>
+  <div class="take" id="s1Cut3" style="display:none">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" class="picture">
+      <defs>
+        <pattern id="s1Cut3grid" width="32" height="32" patternUnits="userSpaceOnUse">
+          <path d="M32 0 H0 V32" fill="none" stroke="#8A99AE" stroke-width="1"/>
+        </pattern>
+        <linearGradient id="s1Cut3shade">
+          <stop stop-color="#0C1422" stop-opacity=".96"/>
+          <stop offset=".36" stop-color="#0C1422" stop-opacity=".78"/>
+          <stop offset=".72" stop-color="#0C1422" stop-opacity="0"/>
+        </linearGradient>
+        <linearGradient id="s1Cut3fade" x1="0" y1="0" x2="0" y2="1" gradientUnits="objectBoundingBox">
+          <stop stop-color="#111B2B" stop-opacity=".02"/>
+          <stop offset="1" stop-color="#111B2B" stop-opacity=".92"/>
+        </linearGradient>
+        <radialGradient id="s1Cut3stage" cx=".6" cy=".38" r=".83">
+          <stop stop-color="#3C4867"/>
+          <stop offset=".65" stop-color="#202A40"/>
+          <stop offset="1" stop-color="#131B2C"/>
+        </radialGradient>
+        <clipPath id="warmScreen">
+          <rect x="61" y="275" width="671" height="345" rx="2" fill="white"/>
+        </clipPath>
+      </defs>
+      <g id="slowPush">
+        <image href="assets/film/studio.webp" x="0" y="0" width="1600" height="900" preserveAspectRatio="none"/>
+        <rect x="60" y="274" width="673" height="347" rx="2" fill="#18253A"/>
+        <g clip-path="url(#warmScreen)">
+          <rect x="61" y="275" width="671" height="345" rx="0" fill="#FFFDF6"/>
+          <g id="warmScroll">
+            <text x="97" y="336" fill="#556573" font-size="24" font-weight="640" font-family="monospace,Pitch Han">01 / 需求说明</text>
+            <text x="96" y="366" fill="#1B2031" font-size="26" font-weight="780" font-family="Inter,Arial,Pitch Han,sans-serif">售后应用 · 七天无理由退款</text>
+            <text x="97" y="402" fill="#1B2031" font-size="24" font-weight="500" font-family="Inter,Arial,Pitch Han,sans-serif">用户提交申请后进入售后工单。</text>
+            <text x="97" y="431" fill="#536074" font-size="24" font-weight="520" font-family="Inter,Arial,Pitch Han,sans-serif">退货进度同步到订单详情。</text>
+            <path d="M97 454 L698 454" fill="none" stroke="#CDD0C7" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+            <text x="97" y="482" fill="#556573" font-size="24" font-weight="640" font-family="monospace,Pitch Han">02 / 需求说明</text>
+            <text x="96" y="512" fill="#1B2031" font-size="26" font-weight="780" font-family="Inter,Arial,Pitch Han,sans-serif">审批与异常</text>
+            <text x="97" y="548" fill="#1B2031" font-size="24" font-weight="500" font-family="Inter,Arial,Pitch Han,sans-serif">定义审核方式、退回路径和消息通知。</text>
+            <text x="97" y="577" fill="#536074" font-size="24" font-weight="520" font-family="Inter,Arial,Pitch Han,sans-serif">申请中的状态和处理记录应当保留。</text>
+            <path d="M97 600 L698 600" fill="none" stroke="#CDD0C7" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+            <text x="97" y="628" fill="#556573" font-size="24" font-weight="640" font-family="monospace,Pitch Han">03 / 需求说明</text>
+            <text x="96" y="658" fill="#1B2031" font-size="26" font-weight="780" font-family="Inter,Arial,Pitch Han,sans-serif">仓库签收</text>
+            <text x="97" y="694" fill="#1B2031" font-size="24" font-weight="500" font-family="Inter,Arial,Pitch Han,sans-serif">仓库扫码登记包裹、签收时间与物流单号。</text>
+            <text x="97" y="723" fill="#536074" font-size="24" font-weight="520" font-family="Inter,Arial,Pitch Han,sans-serif">记录商品检验结果并更新订单。</text>
+            <path d="M97 746 L698 746" fill="none" stroke="#CDD0C7" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+            <text x="97" y="774" fill="#556573" font-size="24" font-weight="640" font-family="monospace,Pitch Han">04 / 需求说明</text>
+            <text x="96" y="804" fill="#1B2031" font-size="26" font-weight="780" font-family="Inter,Arial,Pitch Han,sans-serif">售后应用 · 七天无理由退款</text>
+            <text x="97" y="840" fill="#1B2031" font-size="24" font-weight="500" font-family="Inter,Arial,Pitch Han,sans-serif">用户提交申请后进入售后工单。</text>
+            <text x="97" y="869" fill="#536074" font-size="24" font-weight="520" font-family="Inter,Arial,Pitch Han,sans-serif">退货进度同步到订单详情。</text>
+            <path d="M97 892 L698 892" fill="none" stroke="#CDD0C7" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+            <text x="97" y="920" fill="#556573" font-size="24" font-weight="640" font-family="monospace,Pitch Han">05 / 需求说明</text>
+            <text x="96" y="950" fill="#1B2031" font-size="26" font-weight="780" font-family="Inter,Arial,Pitch Han,sans-serif">审批与异常</text>
+            <text x="97" y="986" fill="#1B2031" font-size="24" font-weight="500" font-family="Inter,Arial,Pitch Han,sans-serif">定义审核方式、退回路径和消息通知。</text>
+            <text x="97" y="1015" fill="#536074" font-size="24" font-weight="520" font-family="Inter,Arial,Pitch Han,sans-serif">申请中的状态和处理记录应当保留。</text>
+            <path d="M97 1038 L698 1038" fill="none" stroke="#CDD0C7" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+            <text x="97" y="1066" fill="#556573" font-size="24" font-weight="640" font-family="monospace,Pitch Han">06 / 需求说明</text>
+            <text x="96" y="1096" fill="#1B2031" font-size="26" font-weight="780" font-family="Inter,Arial,Pitch Han,sans-serif">仓库签收</text>
+            <text x="97" y="1132" fill="#1B2031" font-size="24" font-weight="500" font-family="Inter,Arial,Pitch Han,sans-serif">仓库扫码登记包裹、签收时间与物流单号。</text>
+            <text x="97" y="1161" fill="#536074" font-size="24" font-weight="520" font-family="Inter,Arial,Pitch Han,sans-serif">记录商品检验结果并更新订单。</text>
+            <path d="M97 1184 L698 1184" fill="none" stroke="#CDD0C7" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+            <text x="97" y="1212" fill="#556573" font-size="24" font-weight="640" font-family="monospace,Pitch Han">07 / 需求说明</text>
+            <text x="96" y="1242" fill="#1B2031" font-size="26" font-weight="780" font-family="Inter,Arial,Pitch Han,sans-serif">售后应用 · 七天无理由退款</text>
+            <text x="97" y="1278" fill="#1B2031" font-size="24" font-weight="500" font-family="Inter,Arial,Pitch Han,sans-serif">用户提交申请后进入售后工单。</text>
+            <text x="97" y="1307" fill="#536074" font-size="24" font-weight="520" font-family="Inter,Arial,Pitch Han,sans-serif">退货进度同步到订单详情。</text>
+            <path d="M97 1330 L698 1330" fill="none" stroke="#CDD0C7" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+            <text x="97" y="1358" fill="#556573" font-size="24" font-weight="640" font-family="monospace,Pitch Han">08 / 需求说明</text>
+            <text x="96" y="1388" fill="#1B2031" font-size="26" font-weight="780" font-family="Inter,Arial,Pitch Han,sans-serif">审批与异常</text>
+            <text x="97" y="1424" fill="#1B2031" font-size="24" font-weight="500" font-family="Inter,Arial,Pitch Han,sans-serif">定义审核方式、退回路径和消息通知。</text>
+            <text x="97" y="1453" fill="#536074" font-size="24" font-weight="520" font-family="Inter,Arial,Pitch Han,sans-serif">申请中的状态和处理记录应当保留。</text>
+            <path d="M97 1476 L698 1476" fill="none" stroke="#CDD0C7" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+            <text x="97" y="1504" fill="#556573" font-size="24" font-weight="640" font-family="monospace,Pitch Han">09 / 需求说明</text>
+            <text x="96" y="1534" fill="#1B2031" font-size="26" font-weight="780" font-family="Inter,Arial,Pitch Han,sans-serif">仓库签收</text>
+            <text x="97" y="1570" fill="#1B2031" font-size="24" font-weight="500" font-family="Inter,Arial,Pitch Han,sans-serif">仓库扫码登记包裹、签收时间与物流单号。</text>
+            <text x="97" y="1599" fill="#536074" font-size="24" font-weight="520" font-family="Inter,Arial,Pitch Han,sans-serif">记录商品检验结果并更新订单。</text>
+            <path d="M97 1622 L698 1622" fill="none" stroke="#CDD0C7" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+            <text x="97" y="1650" fill="#556573" font-size="24" font-weight="640" font-family="monospace,Pitch Han">10 / 需求说明</text>
+            <text x="96" y="1680" fill="#1B2031" font-size="26" font-weight="780" font-family="Inter,Arial,Pitch Han,sans-serif">售后应用 · 七天无理由退款</text>
+            <text x="97" y="1716" fill="#1B2031" font-size="24" font-weight="500" font-family="Inter,Arial,Pitch Han,sans-serif">用户提交申请后进入售后工单。</text>
+            <text x="97" y="1745" fill="#536074" font-size="24" font-weight="520" font-family="Inter,Arial,Pitch Han,sans-serif">退货进度同步到订单详情。</text>
+            <path d="M97 1768 L698 1768" fill="none" stroke="#CDD0C7" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+            <text x="97" y="1796" fill="#556573" font-size="24" font-weight="640" font-family="monospace,Pitch Han">11 / 需求说明</text>
+            <text x="96" y="1826" fill="#1B2031" font-size="26" font-weight="780" font-family="Inter,Arial,Pitch Han,sans-serif">审批与异常</text>
+            <text x="97" y="1862" fill="#1B2031" font-size="24" font-weight="500" font-family="Inter,Arial,Pitch Han,sans-serif">定义审核方式、退回路径和消息通知。</text>
+            <text x="97" y="1891" fill="#536074" font-size="24" font-weight="520" font-family="Inter,Arial,Pitch Han,sans-serif">申请中的状态和处理记录应当保留。</text>
+            <path d="M97 1914 L698 1914" fill="none" stroke="#CDD0C7" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+            <text x="97" y="1942" fill="#556573" font-size="24" font-weight="640" font-family="monospace,Pitch Han">12 / 需求说明</text>
+            <text x="96" y="1972" fill="#1B2031" font-size="26" font-weight="780" font-family="Inter,Arial,Pitch Han,sans-serif">仓库签收</text>
+            <text x="97" y="2008" fill="#1B2031" font-size="24" font-weight="500" font-family="Inter,Arial,Pitch Han,sans-serif">仓库扫码登记包裹、签收时间与物流单号。</text>
+            <text x="97" y="2037" fill="#536074" font-size="24" font-weight="520" font-family="Inter,Arial,Pitch Han,sans-serif">记录商品检验结果并更新订单。</text>
+            <path d="M97 2060 L698 2060" fill="none" stroke="#CDD0C7" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+            <text x="97" y="2088" fill="#556573" font-size="24" font-weight="640" font-family="monospace,Pitch Han">13 / 需求说明</text>
+            <text x="96" y="2118" fill="#1B2031" font-size="26" font-weight="780" font-family="Inter,Arial,Pitch Han,sans-serif">售后应用 · 七天无理由退款</text>
+            <text x="97" y="2154" fill="#1B2031" font-size="24" font-weight="500" font-family="Inter,Arial,Pitch Han,sans-serif">用户提交申请后进入售后工单。</text>
+            <text x="97" y="2183" fill="#536074" font-size="24" font-weight="520" font-family="Inter,Arial,Pitch Han,sans-serif">退货进度同步到订单详情。</text>
+            <path d="M97 2206 L698 2206" fill="none" stroke="#CDD0C7" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+            <text x="97" y="2234" fill="#556573" font-size="24" font-weight="640" font-family="monospace,Pitch Han">14 / 需求说明</text>
+            <text x="96" y="2264" fill="#1B2031" font-size="26" font-weight="780" font-family="Inter,Arial,Pitch Han,sans-serif">审批与异常</text>
+            <text x="97" y="2300" fill="#1B2031" font-size="24" font-weight="500" font-family="Inter,Arial,Pitch Han,sans-serif">定义审核方式、退回路径和消息通知。</text>
+            <text x="97" y="2329" fill="#536074" font-size="24" font-weight="520" font-family="Inter,Arial,Pitch Han,sans-serif">申请中的状态和处理记录应当保留。</text>
+            <path d="M97 2352 L698 2352" fill="none" stroke="#CDD0C7" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+            <text x="97" y="2380" fill="#556573" font-size="24" font-weight="640" font-family="monospace,Pitch Han">15 / 需求说明</text>
+            <text x="96" y="2410" fill="#1B2031" font-size="26" font-weight="780" font-family="Inter,Arial,Pitch Han,sans-serif">仓库签收</text>
+            <text x="97" y="2446" fill="#1B2031" font-size="24" font-weight="500" font-family="Inter,Arial,Pitch Han,sans-serif">仓库扫码登记包裹、签收时间与物流单号。</text>
+            <text x="97" y="2475" fill="#536074" font-size="24" font-weight="520" font-family="Inter,Arial,Pitch Han,sans-serif">记录商品检验结果并更新订单。</text>
+            <path d="M97 2498 L698 2498" fill="none" stroke="#CDD0C7" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+            <text x="97" y="2526" fill="#556573" font-size="24" font-weight="640" font-family="monospace,Pitch Han">16 / 需求说明</text>
+            <text x="96" y="2556" fill="#1B2031" font-size="26" font-weight="780" font-family="Inter,Arial,Pitch Han,sans-serif">售后应用 · 七天无理由退款</text>
+            <text x="97" y="2592" fill="#1B2031" font-size="24" font-weight="500" font-family="Inter,Arial,Pitch Han,sans-serif">用户提交申请后进入售后工单。</text>
+            <text x="97" y="2621" fill="#536074" font-size="24" font-weight="520" font-family="Inter,Arial,Pitch Han,sans-serif">退货进度同步到订单详情。</text>
+            <path d="M97 2644 L698 2644" fill="none" stroke="#CDD0C7" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+            <text x="97" y="2672" fill="#556573" font-size="24" font-weight="640" font-family="monospace,Pitch Han">17 / 需求说明</text>
+            <text x="96" y="2702" fill="#1B2031" font-size="26" font-weight="780" font-family="Inter,Arial,Pitch Han,sans-serif">退款时机</text>
+            <text x="97" y="2738" fill="#1B2031" font-size="24" font-weight="500" font-family="Inter,Arial,Pitch Han,sans-serif">仓库签收即发起原路退款。</text>
+            <text x="97" y="2767" fill="#536074" font-size="24" font-weight="520" font-family="Inter,Arial,Pitch Han,sans-serif">质检结果随后写入退货记录。</text>
+            <path d="M97 2790 L698 2790" fill="none" stroke="#CDD0C7" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+            <text x="97" y="2818" fill="#556573" font-size="24" font-weight="640" font-family="monospace,Pitch Han">18 / 需求说明</text>
+            <text x="96" y="2848" fill="#1B2031" font-size="26" font-weight="780" font-family="Inter,Arial,Pitch Han,sans-serif">仓库签收</text>
+            <text x="97" y="2884" fill="#1B2031" font-size="24" font-weight="500" font-family="Inter,Arial,Pitch Han,sans-serif">仓库扫码登记包裹、签收时间与物流单号。</text>
+            <text x="97" y="2913" fill="#536074" font-size="24" font-weight="520" font-family="Inter,Arial,Pitch Han,sans-serif">记录商品检验结果并更新订单。</text>
+            <path d="M97 2936 L698 2936" fill="none" stroke="#CDD0C7" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+            <text x="97" y="2964" fill="#556573" font-size="24" font-weight="640" font-family="monospace,Pitch Han">19 / 需求说明</text>
+            <text x="96" y="2994" fill="#1B2031" font-size="26" font-weight="780" font-family="Inter,Arial,Pitch Han,sans-serif">售后应用 · 七天无理由退款</text>
+            <text x="97" y="3030" fill="#1B2031" font-size="24" font-weight="500" font-family="Inter,Arial,Pitch Han,sans-serif">用户提交申请后进入售后工单。</text>
+            <text x="97" y="3059" fill="#536074" font-size="24" font-weight="520" font-family="Inter,Arial,Pitch Han,sans-serif">退货进度同步到订单详情。</text>
+            <path d="M97 3082 L698 3082" fill="none" stroke="#CDD0C7" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+            <text x="97" y="3110" fill="#556573" font-size="24" font-weight="640" font-family="monospace,Pitch Han">20 / 需求说明</text>
+            <text x="96" y="3140" fill="#1B2031" font-size="26" font-weight="780" font-family="Inter,Arial,Pitch Han,sans-serif">审批与异常</text>
+            <text x="97" y="3176" fill="#1B2031" font-size="24" font-weight="500" font-family="Inter,Arial,Pitch Han,sans-serif">定义审核方式、退回路径和消息通知。</text>
+            <text x="97" y="3205" fill="#536074" font-size="24" font-weight="520" font-family="Inter,Arial,Pitch Han,sans-serif">申请中的状态和处理记录应当保留。</text>
+            <path d="M97 3228 L698 3228" fill="none" stroke="#CDD0C7" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+          </g>
+          <rect x="61" y="275" width="671" height="32" rx="0" fill="#DDDBD0"/>
+          <circle cx="79" cy="292" r="4" fill="#FF755B"/>
+          <text x="94" y="298" fill="#1B2031" font-size="24" font-weight="640" font-family="monospace,Pitch Han">售后应用方案.md</text>
+          <text x="656" y="297" fill="#216852" font-size="24" font-weight="740" text-anchor="end" font-family="Inter,Arial,Pitch Han,sans-serif">8,000 字</text>
+          <g id="orangeStart" style="opacity:0;visibility:hidden">
+            <rect x="489" y="538" width="190" height="55" rx="8" fill="#FF755B"/>
+            <text x="583" y="575" fill="#1B2031" font-size="30" font-weight="830" text-anchor="middle" font-family="Inter,Arial,Pitch Han,sans-serif">开工</text>
+          </g>
+        </g>
+        <g id="engrossed">
+          <svg id="actors1Warm" x="625" y="113" width="724" height="691.48" viewBox="0 0 512 489" overflow="hidden">
+            <image href="assets/film/read-cels.webp" x="0" y="0" width="3072" height="1956" preserveAspectRatio="none"/>
+          </svg>
+        </g>
+        <g id="slumped">
+          <svg id="actors1Slump" x="634" y="108" width="722" height="689.57" viewBox="0 0 512 489" overflow="hidden">
+            <image href="assets/film/tired-cels.webp" x="0" y="0" width="3072" height="1956" preserveAspectRatio="none"/>
+          </svg>
+        </g>
+        <g id="decided">
+          <svg id="actors1Press" x="630" y="108" width="727" height="694.34" viewBox="0 0 512 489" overflow="hidden">
+            <image href="assets/film/press-cels.webp" x="0" y="0" width="3072" height="1956" preserveAspectRatio="none"/>
+          </svg>
+        </g>
+      </g>
+    </svg>
+  </div>
+  <div class="take" id="s1Cut4" style="display:none">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" class="picture">
+      <defs>
+        <pattern id="s1Cut4grid" width="32" height="32" patternUnits="userSpaceOnUse">
+          <path d="M32 0 H0 V32" fill="none" stroke="#8A99AE" stroke-width="1"/>
+        </pattern>
+        <linearGradient id="s1Cut4shade">
+          <stop stop-color="#0C1422" stop-opacity=".96"/>
+          <stop offset=".36" stop-color="#0C1422" stop-opacity=".78"/>
+          <stop offset=".72" stop-color="#0C1422" stop-opacity="0"/>
+        </linearGradient>
+        <linearGradient id="s1Cut4fade" x1="0" y1="0" x2="0" y2="1" gradientUnits="objectBoundingBox">
+          <stop stop-color="#111B2B" stop-opacity=".02"/>
+          <stop offset="1" stop-color="#111B2B" stop-opacity=".92"/>
+        </linearGradient>
+        <radialGradient id="s1Cut4stage" cx=".6" cy=".38" r=".83">
+          <stop stop-color="#3C4867"/>
+          <stop offset=".65" stop-color="#202A40"/>
+          <stop offset="1" stop-color="#131B2C"/>
+        </radialGradient>
+      </defs>
+      <g id="switchMacro">
+        <image href="assets/film/key-macro.webp" x="0" y="0" width="1600" height="900" preserveAspectRatio="none"/>
+        <rect x="0" y="0" width="1600" height="900" rx="0" fill="url(#s1Cut4shade)" opacity=".58"/>
+        <text x="83" y="177" fill="#FFC4A0" font-size="24" font-weight="640" font-family="monospace,Pitch Han">执行方案</text>
+        <text x="77" y="301" fill="#FFFDF6" font-size="102" font-weight="840" font-family="Inter,Arial,Pitch Han,sans-serif" letter-spacing="-2.6">开工。</text>
+      </g>
+    </svg>
+  </div>
+  <div class="take" id="s1Cut5" style="display:none">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" class="picture">
+      <defs/>
+      <image href="assets/film/wager-hold.webp" x="0" y="0" width="1600" height="900" preserveAspectRatio="none"/>
+    </svg>
+    <video id="wager" class="clip" data-start="26.615" data-duration="9" data-hf-media-start-basis="local" data-track-index="6" muted="muted" playsinline="playsinline" src="assets/film/wager.webm" style="position:absolute;left:0.00000%;top:0.00000%;width:100.00000%;height:100.00000%;object-fit:fill;"></video>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" class="picture">
+      <defs>
+        <pattern id="s1Cut5grid" width="32" height="32" patternUnits="userSpaceOnUse">
+          <path d="M32 0 H0 V32" fill="none" stroke="#8A99AE" stroke-width="1"/>
+        </pattern>
+        <linearGradient id="s1Cut5shade">
+          <stop stop-color="#0C1422" stop-opacity=".96"/>
+          <stop offset=".36" stop-color="#0C1422" stop-opacity=".78"/>
+          <stop offset=".72" stop-color="#0C1422" stop-opacity="0"/>
+        </linearGradient>
+        <linearGradient id="s1Cut5fade" x1="0" y1="0" x2="0" y2="1" gradientUnits="objectBoundingBox">
+          <stop stop-color="#111B2B" stop-opacity=".02"/>
+          <stop offset="1" stop-color="#111B2B" stop-opacity=".92"/>
+        </linearGradient>
+        <radialGradient id="s1Cut5stage" cx=".6" cy=".38" r=".83">
+          <stop stop-color="#3C4867"/>
+          <stop offset=".65" stop-color="#202A40"/>
+          <stop offset="1" stop-color="#131B2C"/>
+        </radialGradient>
+      </defs>
+      <rect x="0" y="0" width="1600" height="900" rx="0" fill="url(#s1Cut5shade)"/>
+      <text x="74" y="236" fill="#FFFDF6" font-size="100" font-weight="840" font-family="Inter,Arial,Pitch Han,sans-serif" letter-spacing="-2.6">你在赌。</text>
+      <g id="wagerTerms" style="opacity:0;visibility:hidden">
+        <text x="83" y="365" fill="#F5F0E3" font-size="50" font-weight="730" font-family="Inter,Arial,Pitch Han,sans-serif">AI 替你定的细节</text>
+        <text x="82" y="439" fill="#FFC4A0" font-size="54" font-weight="800" font-family="Inter,Arial,Pitch Han,sans-serif">刚好合你心意。</text>
+      </g>
+      <g id="wagerStake" style="opacity:0;visibility:hidden">
+        <path d="M85 519 L441 519" fill="none" stroke="#FFC4A0" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+        <text x="85" y="566" fill="#FFC4A0" font-size="24" font-weight="640" font-family="monospace,Pitch Han">押上的筹码</text>
+        <text x="82" y="651" fill="#FFFDF6" font-size="52" font-weight="800" font-family="Inter,Arial,Pitch Han,sans-serif">整个 App 的开发时间</text>
+      </g>
+    </svg>
+  </div>
   </div>
   <script>
     const tl=gsap.timeline({paused:true});
-    tl.fromTo('#scrollDoc',{y:0},{y:-5350,duration:18.2,ease:'none'},0);
-    tl.fromTo('#scrollThumb',{y:0},{y:640,duration:18.2,ease:'none'},0);
-    tl.fromTo('#heroInner',{opacity:0,y:24},{opacity:1,y:0,duration:.65,ease:'expo.out'},.4);
-    tl.fromTo('#cursor',{x:610,y:300,opacity:0},{x:1220,y:710,opacity:1,duration:.9,ease:'power3.out'},6.8);
-    tl.to('#cursor',{scale:.82,duration:.1,ease:'power2.in'},7.65);
-    tl.to('#cursor',{scale:1,duration:.16,ease:'power2.out'},7.75);
-    tl.to('#startInner',{scale:.95,duration:.1,ease:'power2.in'},7.65);
-    tl.to('#startInner',{scale:1,duration:.18,ease:'power2.out'},7.75);
-    tl.to('#cursor',{x:1480,y:900,opacity:0,duration:.45,ease:'power2.in'},8.05);
-    tl.to('.doc-shell',{opacity:0,duration:.35,ease:'power2.in'},18.25);
-    tl.to('.hero',{opacity:0,duration:.35,ease:'power2.in'},18.25);
-    tl.to('.start',{opacity:0,duration:.3},18.25);
-    tl.to('.read-progress',{opacity:0,duration:.3},18.25);
-    tl.fromTo('#gamble',{clipPath:'circle(0% at 50% 50%)'},{clipPath:'circle(80% at 50% 50%)',duration:.7,ease:'power3.inOut'},18.6);
-    tl.fromTo('#gamble h2',{opacity:0,scale:.92},{opacity:1,scale:1,duration:.6,ease:'expo.out'},19.0);
-    tl.fromTo('#coin',{rotationY:0},{rotationY:1080,duration:2.2,ease:'power2.inOut'},19.5);
-    tl.to('#gamble',{opacity:0,duration:.35,ease:'power2.in'},31.65);
-    tl.fromTo('#terminal',{opacity:0,x:-80},{opacity:1,x:0,duration:.55,ease:'power3.out'},32);
-    tl.fromTo('#counter',{opacity:0,x:80},{opacity:1,x:0,duration:.55,ease:'power3.out'},32.2);
-    const counter={v:0}; tl.to(counter,{v:128000000,duration:6.8,ease:'power2.in',onUpdate:()=>{document.querySelector('#tokenNum').textContent=Math.floor(counter.v).toLocaleString('en-US');document.querySelector('#burnBar').style.width=(counter.v/128000000*100)+'%';}},32.4);
-    tl.to('#terminal',{opacity:0,duration:.3,ease:'power2.in'},39.3);
-    tl.to('#counter',{opacity:0,duration:.3,ease:'power2.in'},39.3);
-    tl.fromTo('#end',{clipPath:'inset(0 100% 0 0)'},{clipPath:'inset(0 0% 0 0)',duration:.55,ease:'power3.inOut'},39.6);
-    tl.fromTo('#end h2',{opacity:0,y:30},{opacity:1,y:0,duration:.55,ease:'expo.out'},39.85);
-    window.__timelines=window.__timelines||{};window.__timelines['s1-hook']=tl;
+    tl.set('#s1Cut1', {display:'none'}, 5.745);
+    tl.set('#s1Cut2', {display:'block'}, 5.745);
+    tl.set('#s1Cut2', {display:'none'}, 14.95);
+    tl.set('#s1Cut3', {display:'block'}, 14.95);
+    tl.set('#s1Cut3', {display:'none'}, 25.435);
+    tl.set('#s1Cut4', {display:'block'}, 25.435);
+    tl.set('#s1Cut4', {display:'none'}, 26.615);
+    tl.set('#s1Cut5', {display:'block'}, 26.615);
+    { const actor=document.querySelector('#actors1Cold'); const clock={frame:0};
+      tl.to(clock, {frame:66,duration:5.745,ease:'none',onUpdate(){
+        const frame=Math.floor(clock.frame)%24;actor.setAttribute('viewBox', (frame%6)*512+' '+Math.floor(frame/6)*489+' 512 489');
+      }}, 0); }
+    tl.fromTo('#readDesk', {scale:2.30,x:478,y:57,svgOrigin:'395 457'}, {scale:1.04,x:0,y:0,duration:5.745,ease:'power2.inOut',immediateRender:false}, 0);
+    tl.to('#coldScroll', {y:-726,duration:5.745,ease:'none'}, 0);
+    { const actor=document.querySelector('#actors1Ask'); const clock={frame:0};
+      tl.to(clock, {frame:107,duration:9.305,ease:'none',onUpdate(){
+        const frame=Math.floor(clock.frame)%24;actor.setAttribute('viewBox', (frame%6)*512+' '+Math.floor(frame/6)*489+' 512 489');
+      }}, 5.745); }
+    tl.fromTo('#draftThink', {x:0,y:15,autoAlpha:0}, {x:0,y:0,autoAlpha:1,duration:0.36,ease:'power2.out',immediateRender:false}, 9.925);
+    tl.fromTo('#draftProgress', {scaleX:.01,transformOrigin:'left center'}, {scaleX:1,duration:4.605,ease:'power1.inOut',immediateRender:false}, 10.445);
+    tl.fromTo('#looseQ0', {x:41,y:-14,autoAlpha:0}, {x:0,y:0,autoAlpha:1,duration:0.34,ease:'power2.out',immediateRender:false}, 10.445);
+    tl.to('#looseQ0', {autoAlpha:0,duration:0.21}, 14.64);
+    tl.fromTo('#looseQ1', {x:41,y:-14,autoAlpha:0}, {x:0,y:0,autoAlpha:1,duration:0.34,ease:'power2.out',immediateRender:false}, 11.275);
+    tl.to('#looseQ1', {autoAlpha:0,duration:0.21}, 14.64);
+    tl.fromTo('#looseQ2', {x:41,y:-14,autoAlpha:0}, {x:0,y:0,autoAlpha:1,duration:0.34,ease:'power2.out',immediateRender:false}, 12.105);
+    tl.to('#looseQ2', {autoAlpha:0,duration:0.21}, 14.64);
+    { const actor=document.querySelector('#actors1Warm'); const clock={frame:0};
+      tl.to(clock, {frame:60,duration:5.235,ease:'none',onUpdate(){
+        const frame=Math.floor(clock.frame)%24;actor.setAttribute('viewBox', (frame%6)*512+' '+Math.floor(frame/6)*489+' 512 489');
+      }}, 14.95); }
+    { const actor=document.querySelector('#actors1Slump'); const clock={frame:0};
+      tl.to(clock, {frame:64,duration:5.55,ease:'none',onUpdate(){
+        const frame=Math.floor(clock.frame)%24;actor.setAttribute('viewBox', (frame%6)*512+' '+Math.floor(frame/6)*489+' 512 489');
+      }}, 19.685); }
+    { const actor=document.querySelector('#actors1Press'); const clock={frame:0};
+      tl.to(clock, {frame:23,duration:1.98,ease:'none',onUpdate(){
+        const frame=Math.floor(clock.frame)%24;actor.setAttribute('viewBox', (frame%6)*512+' '+Math.floor(frame/6)*489+' 512 489');
+      }}, 24.785); }
+    tl.to('#warmScroll', {y:-2391,duration:9.835,ease:'power1.in'}, 14.95);
+    tl.fromTo('#orangeStart', {x:0,y:8,autoAlpha:0}, {x:0,y:0,autoAlpha:1,duration:0.4,ease:'power2.out',immediateRender:false}, 19.985);
+    tl.set('#engrossed', {display:'none'}, 19.885);
+    tl.set('#slumped', {display:'none'}, 0);
+    tl.set('#slumped', {display:'block'}, 19.885);
+    tl.set('#decided', {display:'none'}, 0);
+    tl.set('#slumped', {display:'none'}, 24.665);
+    tl.set('#decided', {display:'block'}, 24.665);
+    tl.fromTo('#slowPush', {scale:1,x:0,y:0,svgOrigin:'1050 380'}, {scale:1.23,x:-12,y:15,duration:0.7,ease:'power2.inOut',immediateRender:false}, 19.565);
+    tl.to('#slowPush', {scale:1.02,x:0,y:0,duration:0.58,ease:'power2.inOut'}, 23.935);
+    tl.to('#orangeStart', {scale:.91,transformOrigin:'center',duration:0.12,ease:'power2.inOut'}, 25.235);
+    tl.fromTo('#switchMacro', {scale:1,svgOrigin:'948 506'}, {scale:1.095,duration:1.1,ease:'power2.out',immediateRender:false}, 25.435);
+    tl.fromTo('#wagerTerms', {x:0,y:17,autoAlpha:0}, {x:0,y:0,autoAlpha:1,duration:0.45,ease:'power2.out',immediateRender:false}, 27.615);
+    tl.fromTo('#wagerStake', {x:0,y:27,autoAlpha:0}, {x:0,y:0,autoAlpha:1,duration:0.5,ease:'power2.out',immediateRender:false}, 33.34);
+    window.__timelines=window.__timelines||{};
+    window.__timelines['s1-hook']=tl;
   </script>
 </template>

@@ -1,24 +1,318 @@
 <template>
   <style>
-    *{box-sizing:border-box}#root{position:absolute;inset:0;overflow:hidden;background:#111418;color:#F3F5F7;font-family:Inter,Arial,sans-serif}.clip{position:absolute}.kicker{position:absolute;left:110px;top:74px;font:800 20px 'JetBrains Mono',monospace;letter-spacing:.12em;color:#FF7A5C}.title{position:absolute;left:110px;top:126px;width:1700px}.title h1{font-size:96px;line-height:.96;letter-spacing:-.06em;margin:0}.title h1 span{color:#FF5A36}.pillars{position:absolute;left:110px;top:360px;width:1700px;height:470px;display:grid;grid-template-columns:1fr 1fr;gap:30px}.pillar{background:#1A1E24;border:1px solid #343A42;border-radius:20px;padding:40px;position:relative;overflow:hidden}.pillar .num{font:900 26px 'JetBrains Mono',monospace;color:#FF5A36}.pillar h2{font-size:64px;line-height:1.02;letter-spacing:-.05em;margin:22px 0 18px}.pillar p{font-size:27px;line-height:1.45;color:#AEB5BE;margin:0}.pillar .tags{position:absolute;left:40px;bottom:38px;display:flex;gap:12px;flex-wrap:wrap}.pillar .tags span{padding:9px 13px;border:1px solid #4A515B;border-radius:999px;font-size:16px;color:#D8DEE6}.brand{position:absolute;inset:0;background:#FF5A36;color:#111418;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}.brand .logo{font-size:180px;font-weight:900;letter-spacing:-.08em;line-height:.9}.brand .tag{font-size:62px;font-weight:800;letter-spacing:-.04em;margin-top:30px}.brand .sub{font-size:28px;color:#3A1B13;margin-top:22px}
+    #root { position:absolute; inset:0; overflow:hidden; background:#111A2A; }
+    .take, .picture {position:absolute; inset:0; width:100%; height:100%; overflow:hidden;}
   </style>
-  <div id="root" data-composition-id="s10-close" data-duration="32">
-    <div class="clip kicker" data-start="0" data-duration="20">CEPHEUS / 只做两件事</div>
-    <div class="clip title" data-start="0" data-duration="20"><div id="title"><h1>最后，只讲<span>两件事。</span></h1></div></div>
-    <div class="clip pillars" data-start="0.5" data-duration="19.5" data-track-index="1" data-layout-allow-overlap><div id="p1" class="pillar"><div class="num">01</div><h2>与 AI 对齐</h2><p>开工之前，让它把理解变成<br>你能看、能查、能验证的东西。</p><div class="tags"><span>可见</span><span>可查</span><span>可验证</span></div></div><div id="p2" class="pillar"><div class="num">02</div><h2>更好的文档格式</h2><p>不是写完就过期的文字，<br>而是可编译、可查询、可呈现的事实。</p><div class="tags"><span>可编译</span><span>可查询</span><span>可呈现</span></div></div></div>
-    <div class="clip" style="position:absolute;inset:0" data-start="20" data-duration="12" data-track-index="2"><div id="brand" class="brand"><div class="logo">Cepheus</div><div class="tag">先看见，再开工。</div><div class="sub">看得见，才能对齐；对得齐，才不会返工。</div></div></div>
+  <div id="root" data-composition-id="s10-close" data-width="1920" data-height="1080" data-duration="31.4">
+
+  <div class="take" id="s10Cut1">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" class="picture">
+      <defs>
+        <pattern id="s10Cut1grid" width="32" height="32" patternUnits="userSpaceOnUse">
+          <path d="M32 0 H0 V32" fill="none" stroke="#8A99AE" stroke-width="1"/>
+        </pattern>
+        <linearGradient id="s10Cut1shade">
+          <stop stop-color="#0C1422" stop-opacity=".96"/>
+          <stop offset=".36" stop-color="#0C1422" stop-opacity=".78"/>
+          <stop offset=".72" stop-color="#0C1422" stop-opacity="0"/>
+        </linearGradient>
+        <linearGradient id="s10Cut1fade" x1="0" y1="0" x2="0" y2="1" gradientUnits="objectBoundingBox">
+          <stop stop-color="#111B2B" stop-opacity=".02"/>
+          <stop offset="1" stop-color="#111B2B" stop-opacity=".92"/>
+        </linearGradient>
+        <radialGradient id="s10Cut1stage" cx=".6" cy=".38" r=".83">
+          <stop stop-color="#3C4867"/>
+          <stop offset=".65" stop-color="#202A40"/>
+          <stop offset="1" stop-color="#131B2C"/>
+        </radialGradient>
+        <clipPath id="calmScreen">
+          <rect x="61" y="275" width="671" height="345" rx="2" fill="white"/>
+        </clipPath>
+      </defs>
+      <g id="turnBack">
+        <image href="assets/film/studio.webp" x="0" y="0" width="1600" height="900" preserveAspectRatio="none"/>
+        <rect x="60" y="274" width="673" height="347" rx="2" fill="#18253A"/>
+        <g clip-path="url(#calmScreen)">
+          <rect x="61" y="275" width="672" height="345" rx="0" fill="#F5F0E3"/>
+          <text x="85" y="316" fill="#216852" font-size="24" font-weight="640" font-family="monospace,Pitch Han">售后应用方案.md</text>
+          <text x="84" y="379" fill="#1B2031" font-size="41" font-weight="780" font-family="Inter,Arial,Pitch Han,sans-serif">八千字的方案</text>
+          <path d="M86 401 L698 401" fill="none" stroke="#BEC3C0" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+          <rect x="87" y="428" width="535" height="4" rx="2" fill="#98A39C"/>
+          <rect x="87" y="446" width="490" height="4" rx="2" fill="#98A39C"/>
+          <rect x="87" y="464" width="571" height="4" rx="2" fill="#98A39C"/>
+          <rect x="87" y="482" width="446" height="4" rx="2" fill="#98A39C"/>
+          <rect x="87" y="500" width="518" height="4" rx="2" fill="#98A39C"/>
+          <rect x="87" y="518" width="569" height="4" rx="2" fill="#98A39C"/>
+          <rect x="87" y="536" width="396" height="4" rx="2" fill="#98A39C"/>
+          <rect x="87" y="554" width="484" height="4" rx="2" fill="#98A39C"/>
+        </g>
+        <svg id="actors10FinalDesk" x="657" y="54" width="728" height="760.70" viewBox="0 0 512 535" overflow="hidden">
+          <image href="assets/film/relief-cels.webp" x="0" y="0" width="3072" height="2140" preserveAspectRatio="none"/>
+        </svg>
+      </g>
+    </svg>
+  </div>
+  <div class="take" id="s10Cut2" style="display:none">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" class="picture">
+      <defs>
+        <pattern id="s10Cut2grid" width="32" height="32" patternUnits="userSpaceOnUse">
+          <path d="M32 0 H0 V32" fill="none" stroke="#8A99AE" stroke-width="1"/>
+        </pattern>
+        <linearGradient id="s10Cut2shade">
+          <stop stop-color="#0C1422" stop-opacity=".96"/>
+          <stop offset=".36" stop-color="#0C1422" stop-opacity=".78"/>
+          <stop offset=".72" stop-color="#0C1422" stop-opacity="0"/>
+        </linearGradient>
+        <linearGradient id="s10Cut2fade" x1="0" y1="0" x2="0" y2="1" gradientUnits="objectBoundingBox">
+          <stop stop-color="#111B2B" stop-opacity=".02"/>
+          <stop offset="1" stop-color="#111B2B" stop-opacity=".92"/>
+        </linearGradient>
+        <radialGradient id="s10Cut2stage" cx=".6" cy=".38" r=".83">
+          <stop stop-color="#3C4867"/>
+          <stop offset=".65" stop-color="#202A40"/>
+          <stop offset="1" stop-color="#131B2C"/>
+        </radialGradient>
+      </defs>
+      <rect x="0" y="0" width="1600" height="900" rx="0" fill="#F5F0E3"/>
+      <rect x="0" y="0" width="1600" height="900" rx="0" fill="url(#s10Cut2grid)" opacity=".12"/>
+      <text x="77" y="102" fill="#216852" font-size="24" font-weight="640" font-family="monospace,Pitch Han">开工之前  /  你和 AI</text>
+      <text x="72" y="196" fill="#1B2031" font-size="63" font-weight="840" font-family="Inter,Arial,Pitch Han,sans-serif" letter-spacing="-2.6">把 AI 给你的两张图摊开。</text>
+      <g id="openFlow" style="opacity:0;visibility:hidden">
+        <rect x="81" y="283" width="812" height="409" rx="12" fill="#11182B" opacity=".15"/>
+        <rect x="75" y="273" width="812" height="409" rx="12" fill="#FFFCF2" stroke="#8B969C" stroke-width="1.4"/>
+        <rect x="75" y="273" width="812" height="56" rx="10" fill="#E1E2D9"/>
+        <circle cx="99" cy="300" r="5" fill="#FF755B"/>
+        <circle cx="117" cy="300" r="5" fill="#F4C980"/>
+        <circle cx="135" cy="300" r="5" fill="#A5DCC0"/>
+        <text x="161" y="309" fill="#1B2031" font-size="24" font-weight="680" font-family="Inter,Arial,Pitch Han,sans-serif">退款流程.cepv</text>
+        <text x="771" y="308" fill="#747E88" font-size="24" font-weight="640" font-family="monospace,Pitch Han">FLOW</text>
+        <text x="111" y="391" fill="#216852" font-size="24" font-weight="640" font-family="monospace,Pitch Han">你关心的退款时机</text>
+        <g id="closeFlow">
+          <rect x="114" y="438" width="238" height="74" rx="12" fill="#1B2031" opacity=".22"/>
+          <rect x="111" y="433" width="238" height="74" rx="12" fill="#CFE2CE" stroke="#697781" stroke-width="2"/>
+          <text x="230.0" y="480" fill="#1B2031" font-size="31" font-weight="740" text-anchor="middle" font-family="Inter,Arial,Pitch Han,sans-serif">质检通过</text>
+          <path d="M362 468 H494 m-15 -10 15 10 -15 10" fill="none" stroke="#216852" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" id="closeWire" pathLength="1"/>
+          <rect x="518" y="438" width="249" height="74" rx="12" fill="#1B2031" opacity=".22"/>
+          <rect x="515" y="433" width="249" height="74" rx="12" fill="#F5F0E3" stroke="#697781" stroke-width="2"/>
+          <text x="639.5" y="480" fill="#1B2031" font-size="31" font-weight="740" text-anchor="middle" font-family="Inter,Arial,Pitch Han,sans-serif">发起退款</text>
+        </g>
+        <g id="signoff" style="opacity:0;visibility:hidden">
+          <rect x="113" y="564" width="245" height="44" rx="22" fill="#DCE9D5"/>
+          <text x="235.5" y="594" fill="#216852" font-size="26" font-weight="740" text-anchor="middle" font-family="Inter,Arial,Pitch Han,sans-serif">顺序已确认</text>
+        </g>
+      </g>
+      <g id="openHand" style="opacity:0;visibility:hidden">
+        <rect x="953" y="283" width="573" height="409" rx="12" fill="#11182B" opacity=".15"/>
+        <rect x="947" y="273" width="573" height="409" rx="12" fill="#1C263B" stroke="#8B969C" stroke-width="1.4"/>
+        <rect x="947" y="273" width="573" height="56" rx="10" fill="#303D56"/>
+        <circle cx="971" cy="300" r="5" fill="#FF755B"/>
+        <circle cx="989" cy="300" r="5" fill="#F4C980"/>
+        <circle cx="1007" cy="300" r="5" fill="#A5DCC0"/>
+        <text x="1033" y="309" fill="#FFFDF6" font-size="24" font-weight="680" font-family="Inter,Arial,Pitch Han,sans-serif">任务手牌.html</text>
+        <text x="1404" y="308" fill="#A8B4ED" font-size="24" font-weight="640" font-family="monospace,Pitch Han">VIEW</text>
+        <rect x="964" y="344" width="537" height="314" rx="8" fill="#24443A"/>
+        <g id="closeCard">
+          <rect x="1126" y="362" width="224" height="280" rx="14" fill="#192E2B" opacity=".72"/>
+          <rect x="1122" y="355" width="224" height="280" rx="14" fill="#EBC99D" stroke="#253E31" stroke-width="2.7"/>
+          <rect x="1131" y="364" width="206" height="262" rx="6" fill="none" stroke="#6D846B" stroke-width="1.5"/>
+          <path d="M1143 400 V376 h24 M1301 376 h24 v24 M1325 590 v24 h-24 M1167 614 h-24 v-24" fill="none" stroke="#6D846B" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+          <text x="1144" y="398" fill="#375343" font-size="30" font-weight="640" font-family="monospace,Pitch Han">支付</text>
+          <path d="M1144 414 L1324 414" fill="none" stroke="#93A187" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/>
+          <circle cx="1234.0" cy="475.4" r="53.76" fill="none" stroke="#A69D77" stroke-width="1.25"/>
+          <g transform="translate(1234.0 475.4) rotate(0) scale(1.19)">
+            <rect x="-42" y="-28" width="84" height="56" rx="9" fill="#DEAD70" stroke="#1F493D" stroke-width="3"/>
+            <path d="M-40 -11 L40 -11" fill="none" stroke="#1F493D" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+            <rect x="-29" y="7" width="18" height="9" rx="2" fill="#FFFDF6"/>
+            <circle cx="14" cy="12" r="7" fill="#FFFDF6"/>
+            <circle cx="24" cy="12" r="7" fill="#F4C980"/>
+          </g>
+          <text x="1234.0" y="560.8" fill="#1F493D" font-size="35" font-weight="820" text-anchor="middle" font-family="Inter,Arial,Pitch Han,sans-serif">退款接口</text>
+          <path d="M1145 576.2 L1323 576.2" fill="none" stroke="#8E9E80" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round"/>
+          <text x="1234.0" y="607.0" fill="#1F493D" font-size="30" font-weight="650" text-anchor="middle" font-family="monospace,Pitch Han">已完成  ·  0 h</text>
+        </g>
+      </g>
+    </svg>
+  </div>
+  <div class="take" id="s10Cut3" style="display:none">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" class="picture">
+      <defs>
+        <pattern id="s10Cut3grid" width="32" height="32" patternUnits="userSpaceOnUse">
+          <path d="M32 0 H0 V32" fill="none" stroke="#8A99AE" stroke-width="1"/>
+        </pattern>
+        <linearGradient id="s10Cut3shade">
+          <stop stop-color="#0C1422" stop-opacity=".96"/>
+          <stop offset=".36" stop-color="#0C1422" stop-opacity=".78"/>
+          <stop offset=".72" stop-color="#0C1422" stop-opacity="0"/>
+        </linearGradient>
+        <linearGradient id="s10Cut3fade" x1="0" y1="0" x2="0" y2="1" gradientUnits="objectBoundingBox">
+          <stop stop-color="#111B2B" stop-opacity=".02"/>
+          <stop offset="1" stop-color="#111B2B" stop-opacity=".92"/>
+        </linearGradient>
+        <radialGradient id="s10Cut3stage" cx=".6" cy=".38" r=".83">
+          <stop stop-color="#3C4867"/>
+          <stop offset=".65" stop-color="#202A40"/>
+          <stop offset="1" stop-color="#131B2C"/>
+        </radialGradient>
+      </defs>
+      <rect x="0" y="0" width="1600" height="900" rx="0" fill="url(#s10Cut3stage)"/>
+      <rect x="0" y="0" width="1600" height="900" rx="0" fill="url(#s10Cut3grid)" opacity=".12"/>
+      <text x="80" y="112" fill="#A5DCC0" font-size="31" font-weight="640" font-family="monospace,Pitch Han">Cepheus</text>
+      <text x="74" y="213" fill="#FFFDF6" font-size="80" font-weight="840" font-family="Inter,Arial,Pitch Han,sans-serif" letter-spacing="-2.6">最后，两件事。</text>
+      <g id="cardSlot" style="opacity:0;visibility:hidden">
+        <rect x="831" y="293" width="696" height="410" rx="14" fill="#24334A" stroke="#687E8C" stroke-width="2"/>
+        <text x="871" y="353" fill="#A8B4ED" font-size="27" font-weight="640" font-family="monospace,Pitch Han">02  /  项目知识</text>
+        <text x="866" y="437" fill="#D8DFE4" font-size="56" font-weight="840" font-family="Inter,Arial,Pitch Han,sans-serif" letter-spacing="-2.6">更好的文档格式</text>
+      </g>
+      <g id="alignment" style="opacity:0;visibility:hidden">
+        <rect x="81" y="303" width="699" height="410" rx="14" fill="#11182B" opacity=".15"/>
+        <rect x="75" y="293" width="699" height="410" rx="14" fill="#F5F0E3" stroke="#8B969C" stroke-width="1.4"/>
+        <text x="114" y="353" fill="#216852" font-size="27" font-weight="640" font-family="monospace,Pitch Han">01  /  开工之前</text>
+        <text x="109" y="437" fill="#1B2031" font-size="60" font-weight="840" font-family="Inter,Arial,Pitch Han,sans-serif" letter-spacing="-2.6">与 AI 对齐</text>
+        <text x="112" y="498" fill="#1B2031" font-size="34" font-weight="670" font-family="Inter,Arial,Pitch Han,sans-serif">看着视图，确认它替你做的决定。</text>
+        <path d="M113 538 L734 538" fill="none" stroke="#BEC3C0" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+        <g id="alignInspect" style="opacity:0;visibility:hidden">
+          <rect x="116" y="580" width="221" height="44" rx="22" fill="#A5DCC0"/>
+          <text x="226.5" y="610" fill="#1B2031" font-size="26" font-weight="740" text-anchor="middle" font-family="Inter,Arial,Pitch Han,sans-serif">质检通过</text>
+        </g>
+        <path d="M352 602 H441 M431 594 l10 8 -10 8" fill="none" stroke="#216852" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" id="alignPath" pathLength="1"/>
+        <g id="alignRefund" style="opacity:0;visibility:hidden">
+          <rect x="460" y="580" width="218" height="44" rx="22" fill="#F2D2B6"/>
+          <text x="569.0" y="610" fill="#1B2031" font-size="26" font-weight="740" text-anchor="middle" font-family="Inter,Arial,Pitch Han,sans-serif">发起退款</text>
+        </g>
+        <g id="seenGate" style="opacity:0;visibility:hidden">
+          <path d="M131 653 l9 8 18 -20" fill="none" stroke="#216852" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" id="seenTick" pathLength="1"/>
+          <text x="176" y="664" fill="#216852" font-size="24" font-weight="640" font-family="monospace,Pitch Han">已确认顺序</text>
+        </g>
+      </g>
+      <g id="format" style="opacity:0;visibility:hidden">
+        <rect x="837" y="303" width="696" height="410" rx="14" fill="#11182B" opacity=".15"/>
+        <rect x="831" y="293" width="696" height="410" rx="14" fill="#DCEAE1" stroke="#8B969C" stroke-width="1.4"/>
+        <text x="871" y="353" fill="#216852" font-size="27" font-weight="640" font-family="monospace,Pitch Han">02  /  项目知识</text>
+        <text x="866" y="437" fill="#1B2031" font-size="56" font-weight="840" font-family="Inter,Arial,Pitch Han,sans-serif" letter-spacing="-2.6">更好的文档格式</text>
+        <text x="869" y="498" fill="#1B2031" font-size="34" font-weight="670" font-family="Inter,Arial,Pitch Han,sans-serif">让同一条事实反复被使用。</text>
+        <path d="M868 538 L1484 538" fill="none" stroke="#A3B9AB" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+        <g id="verb0" style="opacity:0;visibility:hidden">
+          <rect x="872" y="581" width="167" height="44" rx="22" fill="#216852"/>
+          <text x="955.5" y="611" fill="#FFFDF6" font-size="27" font-weight="740" text-anchor="middle" font-family="Inter,Arial,Pitch Han,sans-serif">编译</text>
+        </g>
+        <g id="verb1" style="opacity:0;visibility:hidden">
+          <rect x="1083" y="581" width="167" height="44" rx="22" fill="#216852"/>
+          <text x="1166.5" y="611" fill="#FFFDF6" font-size="27" font-weight="740" text-anchor="middle" font-family="Inter,Arial,Pitch Han,sans-serif">查询</text>
+        </g>
+        <g id="verb2" style="opacity:0;visibility:hidden">
+          <rect x="1294" y="581" width="167" height="44" rx="22" fill="#216852"/>
+          <text x="1377.5" y="611" fill="#FFFDF6" font-size="27" font-weight="740" text-anchor="middle" font-family="Inter,Arial,Pitch Han,sans-serif">呈现</text>
+        </g>
+      </g>
+    </svg>
+  </div>
+  <div class="take" id="s10Cut4" style="display:none">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" class="picture">
+      <defs>
+        <pattern id="s10Cut4grid" width="32" height="32" patternUnits="userSpaceOnUse">
+          <path d="M32 0 H0 V32" fill="none" stroke="#8A99AE" stroke-width="1"/>
+        </pattern>
+        <linearGradient id="s10Cut4shade">
+          <stop stop-color="#0C1422" stop-opacity=".96"/>
+          <stop offset=".36" stop-color="#0C1422" stop-opacity=".78"/>
+          <stop offset=".72" stop-color="#0C1422" stop-opacity="0"/>
+        </linearGradient>
+        <linearGradient id="s10Cut4fade" x1="0" y1="0" x2="0" y2="1" gradientUnits="objectBoundingBox">
+          <stop stop-color="#111B2B" stop-opacity=".02"/>
+          <stop offset="1" stop-color="#111B2B" stop-opacity=".92"/>
+        </linearGradient>
+        <radialGradient id="s10Cut4stage" cx=".6" cy=".38" r=".83">
+          <stop stop-color="#3C4867"/>
+          <stop offset=".65" stop-color="#202A40"/>
+          <stop offset="1" stop-color="#131B2C"/>
+        </radialGradient>
+      </defs>
+      <g id="lastKeystroke">
+        <image href="assets/film/key-macro.webp" x="0" y="0" width="1600" height="900" preserveAspectRatio="none"/>
+        <rect x="0" y="0" width="1600" height="900" rx="0" fill="url(#s10Cut4shade)"/>
+        <text x="83" y="173" fill="#A5DCC0" font-size="26" font-weight="640" font-family="monospace,Pitch Han">退款顺序 / 已确认</text>
+        <text x="75" y="329" fill="#FFFDF6" font-size="105" font-weight="840" font-family="Inter,Arial,Pitch Han,sans-serif" letter-spacing="-2.6">开工。</text>
+      </g>
+    </svg>
+  </div>
+  <div class="take" id="s10Cut5" style="display:none">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" class="picture">
+      <defs>
+        <pattern id="s10Cut5grid" width="32" height="32" patternUnits="userSpaceOnUse">
+          <path d="M32 0 H0 V32" fill="none" stroke="#8A99AE" stroke-width="1"/>
+        </pattern>
+        <linearGradient id="s10Cut5shade">
+          <stop stop-color="#0C1422" stop-opacity=".96"/>
+          <stop offset=".36" stop-color="#0C1422" stop-opacity=".78"/>
+          <stop offset=".72" stop-color="#0C1422" stop-opacity="0"/>
+        </linearGradient>
+        <linearGradient id="s10Cut5fade" x1="0" y1="0" x2="0" y2="1" gradientUnits="objectBoundingBox">
+          <stop stop-color="#111B2B" stop-opacity=".02"/>
+          <stop offset="1" stop-color="#111B2B" stop-opacity=".92"/>
+        </linearGradient>
+        <radialGradient id="s10Cut5stage" cx=".6" cy=".38" r=".83">
+          <stop stop-color="#3C4867"/>
+          <stop offset=".65" stop-color="#202A40"/>
+          <stop offset="1" stop-color="#131B2C"/>
+        </radialGradient>
+      </defs>
+      <rect x="0" y="0" width="1600" height="900" rx="0" fill="url(#s10Cut5stage)"/>
+      <rect x="0" y="0" width="1600" height="900" rx="0" fill="url(#s10Cut5grid)" opacity=".12"/>
+      <path d="M117 460 H370 Q396 460 409 433 L460 325 Q473 298 494 298 H573" fill="none" stroke="#A8B4ED" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" id="wordmarkA" pathLength="1"/>
+      <path d="M117 460 H370 Q400 460 414 480 L477 558 Q489 574 513 574 H571" fill="none" stroke="#A5DCC0" stroke-width="6" stroke-linejoin="round" stroke-linecap="round" id="wordmarkB" pathLength="1"/>
+      <circle cx="114" cy="460" r="12" fill="#FFC4A0"/>
+      <circle cx="578" cy="298" r="10" fill="#A8B4ED"/>
+      <circle cx="577" cy="574" r="13" fill="#A5DCC0"/>
+      <g id="wordmark" style="opacity:0;visibility:hidden">
+        <text x="660" y="427" fill="#FFFDF6" font-size="122" font-weight="760" font-family="Inter,Arial,Pitch Han,sans-serif" letter-spacing="-5">Cepheus</text>
+        <text x="667" y="533" fill="#A5DCC0" font-size="59" font-weight="750" font-family="Inter,Arial,Pitch Han,sans-serif">先看见，再开工。</text>
+      </g>
+    </svg>
+  </div>
   </div>
   <script>
     const tl=gsap.timeline({paused:true});
-    tl.fromTo('#title',{opacity:0,y:26},{opacity:1,y:0,duration:.6,ease:'expo.out'},0);
-    tl.fromTo('#p1',{opacity:0,x:-60},{opacity:1,x:0,duration:.65,ease:'expo.out'},.5);
-    tl.fromTo('#p2',{opacity:0,x:60},{opacity:1,x:0,duration:.65,ease:'expo.out'},.75);
-    tl.fromTo('.pillar .tags span',{opacity:0,y:16},{opacity:1,y:0,duration:.4,stagger:.08,ease:'power3.out'},3.0);
-    tl.to('#title',{opacity:0,duration:.3},19.65);tl.to('.pillars',{opacity:0,duration:.3},19.65);
-    tl.fromTo('#brand',{clipPath:'circle(0% at 50% 50%)'},{clipPath:'circle(80% at 50% 50%)',duration:.7,ease:'power3.inOut'},20);
-    tl.fromTo('#brand .logo',{opacity:0,scale:.9},{opacity:1,scale:1,duration:.65,ease:'expo.out'},20.3);
-    tl.fromTo('#brand .tag',{opacity:0,y:24},{opacity:1,y:0,duration:.55,ease:'power3.out'},20.8);
-    tl.fromTo('#brand .sub',{opacity:0,y:18},{opacity:1,y:0,duration:.5,ease:'power3.out'},21.2);
-    window.__timelines=window.__timelines||{};window.__timelines['s10-close']=tl;
+    tl.set('#s10Cut1', {display:'none'}, 3.45);
+    tl.set('#s10Cut2', {display:'block'}, 3.45);
+    tl.set('#s10Cut2', {display:'none'}, 10.52);
+    tl.set('#s10Cut3', {display:'block'}, 10.52);
+    tl.set('#s10Cut3', {display:'none'}, 25.49);
+    tl.set('#s10Cut4', {display:'block'}, 25.49);
+    tl.set('#s10Cut4', {display:'none'}, 27.32);
+    tl.set('#s10Cut5', {display:'block'}, 27.32);
+    { const actor=document.querySelector('#actors10FinalDesk'); const clock={frame:0};
+      tl.to(clock, {frame:42,duration:3.61,ease:'none',onUpdate(){
+        const frame=Math.floor(clock.frame)%24;actor.setAttribute('viewBox', (frame%6)*512+' '+Math.floor(frame/6)*535+' 512 535');
+      }}, 0); }
+    tl.fromTo('#turnBack', {scale:1.16,x:41,y:18,svgOrigin:'510 435'}, {scale:1,x:0,y:0,duration:2.9,ease:'sine.inOut',immediateRender:false}, 0);
+    tl.fromTo('#openFlow', {x:-85,y:7,autoAlpha:0}, {x:0,y:0,autoAlpha:1,duration:0.67,ease:'power2.out',immediateRender:false}, 3.47);
+    tl.set('#closeWire', {strokeDasharray:1,strokeDashoffset:1}, 0);
+    tl.to('#closeWire', {strokeDashoffset:0,duration:0.62,ease:'power2.inOut'}, 4.23);
+    tl.fromTo('#openHand', {x:61,y:12,autoAlpha:0}, {x:0,y:0,autoAlpha:1,duration:0.57,ease:'power2.out',immediateRender:false}, 5.34);
+    tl.fromTo('#closeCard', {rotation:-7,svgOrigin:'1232 603'}, {rotation:2,duration:0.72,ease:'power2.inOut',immediateRender:false}, 5.47);
+    tl.fromTo('#signoff', {x:0,y:10,autoAlpha:0}, {x:0,y:0,autoAlpha:1,duration:0.42,ease:'power2.out',immediateRender:false}, 7.6);
+    tl.fromTo('#alignment', {x:-53,y:16,autoAlpha:0}, {x:0,y:0,autoAlpha:1,duration:0.64,ease:'power2.out',immediateRender:false}, 10.9);
+    tl.fromTo('#cardSlot', {x:35,y:11,autoAlpha:0}, {x:0,y:0,autoAlpha:1,duration:0.56,ease:'power2.out',immediateRender:false}, 11.4);
+    tl.fromTo('#alignInspect', {x:-12,y:7,autoAlpha:0}, {x:0,y:0,autoAlpha:1,duration:0.48,ease:'power2.out',immediateRender:false}, 14.23);
+    tl.set('#alignPath', {strokeDasharray:1,strokeDashoffset:1}, 0);
+    tl.to('#alignPath', {strokeDashoffset:0,duration:0.76,ease:'power2.inOut'}, 15.75);
+    tl.fromTo('#alignRefund', {x:17,y:0,autoAlpha:0}, {x:0,y:0,autoAlpha:1,duration:0.45,ease:'power2.out',immediateRender:false}, 16.37);
+    tl.fromTo('#seenGate', {x:0,y:7,autoAlpha:0}, {x:0,y:0,autoAlpha:1,duration:0.32,ease:'power2.out',immediateRender:false}, 16.56);
+    tl.set('#seenTick', {strokeDasharray:1,strokeDashoffset:1}, 0);
+    tl.to('#seenTick', {strokeDashoffset:0,duration:0.43,ease:'power2.inOut'}, 16.64);
+    tl.to('#cardSlot > text', {autoAlpha:0,duration:0.16,ease:'power1.out'}, 17.72);
+    tl.fromTo('#format', {x:53,y:16,autoAlpha:0}, {x:0,y:0,autoAlpha:1,duration:0.6,ease:'power2.out',immediateRender:false}, 17.88);
+    tl.set('#cardSlot', {display:'none'}, 18.51);
+    tl.fromTo('#verb0', {x:0,y:15,autoAlpha:0}, {x:0,y:0,autoAlpha:1,duration:0.39,ease:'power2.out',immediateRender:false}, 21.59);
+    tl.fromTo('#verb1', {x:0,y:15,autoAlpha:0}, {x:0,y:0,autoAlpha:1,duration:0.39,ease:'power2.out',immediateRender:false}, 23);
+    tl.fromTo('#verb2', {x:0,y:15,autoAlpha:0}, {x:0,y:0,autoAlpha:1,duration:0.39,ease:'power2.out',immediateRender:false}, 24.59);
+    tl.fromTo('#lastKeystroke', {scale:1,svgOrigin:'945 513'}, {scale:1.09,duration:2.02,ease:'power2.inOut',immediateRender:false}, 25.49);
+    tl.set('#wordmarkA', {strokeDasharray:1,strokeDashoffset:1}, 0);
+    tl.to('#wordmarkA', {strokeDashoffset:0,duration:0.7,ease:'power2.inOut'}, 27.35);
+    tl.set('#wordmarkB', {strokeDasharray:1,strokeDashoffset:1}, 0);
+    tl.to('#wordmarkB', {strokeDashoffset:0,duration:0.83,ease:'power2.inOut'}, 27.52);
+    tl.fromTo('#wordmark', {x:0,y:15,autoAlpha:0}, {x:0,y:0,autoAlpha:1,duration:0.54,ease:'power2.out',immediateRender:false}, 27.43);
+    window.__timelines=window.__timelines||{};
+    window.__timelines['s10-close']=tl;
   </script>
 </template>

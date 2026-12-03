@@ -1,0 +1,344 @@
+<template>
+  <style>
+    #root { position:absolute; inset:0; overflow:hidden; background:#111A2A; }
+    .take, .picture {position:absolute; inset:0; width:100%; height:100%; overflow:hidden;}
+  </style>
+  <div id="root" data-composition-id="s6-compile" data-width="1920" data-height="1080" data-duration="42.3">
+
+  <div class="take" id="s6Cut1">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" class="picture">
+      <defs>
+        <pattern id="s6Cut1grid" width="32" height="32" patternUnits="userSpaceOnUse">
+          <path d="M32 0 H0 V32" fill="none" stroke="#8A99AE" stroke-width="1"/>
+        </pattern>
+        <linearGradient id="s6Cut1shade">
+          <stop stop-color="#0C1422" stop-opacity=".96"/>
+          <stop offset=".36" stop-color="#0C1422" stop-opacity=".78"/>
+          <stop offset=".72" stop-color="#0C1422" stop-opacity="0"/>
+        </linearGradient>
+        <linearGradient id="s6Cut1fade" x1="0" y1="0" x2="0" y2="1" gradientUnits="objectBoundingBox">
+          <stop stop-color="#111B2B" stop-opacity=".02"/>
+          <stop offset="1" stop-color="#111B2B" stop-opacity=".92"/>
+        </linearGradient>
+        <radialGradient id="s6Cut1stage" cx=".6" cy=".38" r=".83">
+          <stop stop-color="#3C4867"/>
+          <stop offset=".65" stop-color="#202A40"/>
+          <stop offset="1" stop-color="#131B2C"/>
+        </radialGradient>
+      </defs>
+      <rect x="0" y="0" width="1600" height="900" rx="0" fill="#F5F0E3"/>
+      <rect x="0" y="0" width="1600" height="900" rx="0" fill="url(#s6Cut1grid)" opacity=".12"/>
+      <text x="82" y="106" fill="#216852" font-size="24" font-weight="640" font-family="monospace,Pitch Han">CEPHEUS / 编译输入</text>
+      <text x="79" y="207" fill="#1B2031" font-size="67" font-weight="840" font-family="Inter,Arial,Pitch Han,sans-serif" letter-spacing="-2.6">同名规则，同一个字段。</text>
+      <path d="M377 589 C377 648 634 641 796 684 M1223 589 C1223 650 961 643 796 684" fill="none" stroke="#39476D" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" id="mergeTracks" pathLength="1"/>
+      <g id="fieldKey" style="opacity:0;visibility:hidden">
+        <rect x="635" y="660" width="365" height="44" rx="22" fill="#1B2031"/>
+        <text x="817.5" y="690" fill="#FFFDF6" font-size="26" font-weight="740" text-anchor="middle" font-family="Inter,Arial,Pitch Han,sans-serif">退款条件.触发节点</text>
+      </g>
+      <g id="productSrc" style="opacity:0;visibility:hidden">
+        <rect x="109" y="314" width="617" height="269" rx="11" fill="#11182B" opacity=".15"/>
+        <rect x="103" y="304" width="617" height="269" rx="11" fill="#FFFDF6" stroke="#8B969C" stroke-width="1.4"/>
+        <rect x="103" y="304" width="617" height="52" rx="10" fill="#D7DCD9"/>
+        <circle cx="126" cy="330" r="5" fill="#FF755B"/>
+        <text x="151" y="338" fill="#1B2031" font-size="24" font-weight="640" font-family="monospace,Pitch Han">产品稿.cep</text>
+        <text x="131" y="420" fill="#1B2031" font-size="38" font-weight="760" font-family="Inter,Arial,Pitch Han,sans-serif">规则  退款条件</text>
+        <text x="134" y="477" fill="#216852" font-size="24" font-weight="640" font-family="monospace,Pitch Han">触发节点</text>
+        <text x="134" y="537" fill="#1B2031" font-size="43" font-weight="760" font-family="monospace,Pitch Han">@质检通过</text>
+      </g>
+      <g id="legacySrc" style="opacity:0;visibility:hidden">
+        <rect x="887" y="314" width="617" height="269" rx="11" fill="#11182B" opacity=".15"/>
+        <rect x="881" y="304" width="617" height="269" rx="11" fill="#FFECDF" stroke="#8B969C" stroke-width="1.4"/>
+        <rect x="881" y="304" width="617" height="52" rx="10" fill="#D7DCD9"/>
+        <circle cx="904" cy="330" r="5" fill="#FF755B"/>
+        <text x="929" y="338" fill="#1B2031" font-size="24" font-weight="640" font-family="monospace,Pitch Han">旧规则.cep</text>
+        <text x="909" y="420" fill="#1B2031" font-size="38" font-weight="760" font-family="Inter,Arial,Pitch Han,sans-serif">规则  退款条件</text>
+        <text x="912" y="477" fill="#216852" font-size="24" font-weight="640" font-family="monospace,Pitch Han">触发节点</text>
+        <text x="912" y="537" fill="#1B2031" font-size="43" font-weight="760" font-family="monospace,Pitch Han">@仓库签收</text>
+      </g>
+      <g id="fieldBoxA" style="opacity:0;visibility:hidden">
+        <rect x="131" y="499" width="524" height="48" rx="5" fill="none" stroke="#216852" stroke-width="3"/>
+      </g>
+      <g id="fieldBoxB" style="opacity:0;visibility:hidden">
+        <rect x="909" y="499" width="524" height="48" rx="5" fill="none" stroke="#B93C36" stroke-width="3"/>
+      </g>
+    </svg>
+  </div>
+  <div class="take" id="s6Cut2" style="display:none">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" class="picture">
+      <defs/>
+      <image href="assets/film/reject-entry.webp" x="0" y="0" width="1600" height="900" preserveAspectRatio="none"/>
+    </svg>
+    <video id="reject" class="clip" data-start="8.65" data-duration="9" data-hf-media-start-basis="local" data-track-index="6" muted="muted" playsinline="playsinline" src="assets/film/reject.webm" style="position:absolute;left:0.00000%;top:0.00000%;width:100.00000%;height:100.00000%;object-fit:fill;"></video>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" class="picture">
+      <defs>
+        <pattern id="s6Cut2grid" width="32" height="32" patternUnits="userSpaceOnUse">
+          <path d="M32 0 H0 V32" fill="none" stroke="#8A99AE" stroke-width="1"/>
+        </pattern>
+        <linearGradient id="s6Cut2shade">
+          <stop stop-color="#0C1422" stop-opacity=".96"/>
+          <stop offset=".36" stop-color="#0C1422" stop-opacity=".78"/>
+          <stop offset=".72" stop-color="#0C1422" stop-opacity="0"/>
+        </linearGradient>
+        <linearGradient id="s6Cut2fade" x1="0" y1="0" x2="0" y2="1" gradientUnits="objectBoundingBox">
+          <stop stop-color="#111B2B" stop-opacity=".02"/>
+          <stop offset="1" stop-color="#111B2B" stop-opacity=".92"/>
+        </linearGradient>
+        <radialGradient id="s6Cut2stage" cx=".6" cy=".38" r=".83">
+          <stop stop-color="#3C4867"/>
+          <stop offset=".65" stop-color="#202A40"/>
+          <stop offset="1" stop-color="#131B2C"/>
+        </radialGradient>
+      </defs>
+      <rect x="0" y="0" width="1600" height="900" rx="0" fill="url(#s6Cut2shade)" opacity=".83"/>
+      <text x="78" y="133" fill="#F5F0E3" font-size="26" font-weight="640" font-family="monospace,Pitch Han">cepheus validate</text>
+      <text x="77" y="268" fill="#FFFDF6" font-size="64" font-weight="840" font-family="Inter,Arial,Pitch Han,sans-serif" letter-spacing="-2.6">合并两份来源</text>
+      <g id="rejectResult" style="opacity:0;visibility:hidden">
+        <rect x="77" y="349" width="383" height="44" rx="22" fill="#B93C36"/>
+        <text x="268.5" y="379" fill="#FFFDF6" font-size="24" font-weight="740" text-anchor="middle" font-family="Inter,Arial,Pitch Han,sans-serif">E_PROPERTY_CONFLICT</text>
+        <text x="76" y="478" fill="#FFC4A0" font-size="70" font-weight="840" font-family="Inter,Arial,Pitch Han,sans-serif" letter-spacing="-2.6">编译失败。</text>
+      </g>
+    </svg>
+  </div>
+  <div class="take" id="s6Cut3" style="display:none">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" class="picture">
+      <defs>
+        <pattern id="s6Cut3grid" width="32" height="32" patternUnits="userSpaceOnUse">
+          <path d="M32 0 H0 V32" fill="none" stroke="#8A99AE" stroke-width="1"/>
+        </pattern>
+        <linearGradient id="s6Cut3shade">
+          <stop stop-color="#0C1422" stop-opacity=".96"/>
+          <stop offset=".36" stop-color="#0C1422" stop-opacity=".78"/>
+          <stop offset=".72" stop-color="#0C1422" stop-opacity="0"/>
+        </linearGradient>
+        <linearGradient id="s6Cut3fade" x1="0" y1="0" x2="0" y2="1" gradientUnits="objectBoundingBox">
+          <stop stop-color="#111B2B" stop-opacity=".02"/>
+          <stop offset="1" stop-color="#111B2B" stop-opacity=".92"/>
+        </linearGradient>
+        <radialGradient id="s6Cut3stage" cx=".6" cy=".38" r=".83">
+          <stop stop-color="#3C4867"/>
+          <stop offset=".65" stop-color="#202A40"/>
+          <stop offset="1" stop-color="#131B2C"/>
+        </radialGradient>
+      </defs>
+      <rect x="0" y="0" width="1600" height="900" rx="0" fill="#111A2A"/>
+      <rect x="0" y="0" width="1600" height="900" rx="0" fill="url(#s6Cut3grid)" opacity=".12"/>
+      <text x="77" y="111" fill="#FFC4A0" font-size="24" font-weight="640" font-family="monospace,Pitch Han">诊断 / E_PROPERTY_CONFLICT</text>
+      <text x="75" y="210" fill="#FFFDF6" font-size="70" font-weight="840" font-family="Inter,Arial,Pitch Han,sans-serif" letter-spacing="-2.6">哪两行撞上了？</text>
+      <g id="diagnostic" style="opacity:0;visibility:hidden">
+        <rect x="83" y="296" width="800" height="366" rx="12" fill="#11182B" opacity=".15"/>
+        <rect x="77" y="286" width="800" height="366" rx="12" fill="#1C263B" stroke="#8B969C" stroke-width="1.4"/>
+        <rect x="77" y="286" width="800" height="56" rx="10" fill="#303D56"/>
+        <circle cx="101" cy="313" r="5" fill="#FF755B"/>
+        <circle cx="119" cy="313" r="5" fill="#F4C980"/>
+        <circle cx="137" cy="313" r="5" fill="#A5DCC0"/>
+        <text x="163" y="322" fill="#FFFDF6" font-size="24" font-weight="680" font-family="Inter,Arial,Pitch Han,sans-serif">退款条件.触发节点</text>
+        <text x="761" y="321" fill="#A8B4ED" font-size="24" font-weight="640" font-family="monospace,Pitch Han">ERROR</text>
+        <text x="117" y="385" fill="#A5DCC0" font-size="24" font-weight="640" font-family="monospace,Pitch Han">产品稿.cep:2</text>
+        <text x="117" y="440" fill="#FFFDF6" font-size="42" font-weight="720" font-family="monospace,Pitch Han">触发节点: @质检通过</text>
+        <text x="117" y="526" fill="#FFC4A0" font-size="24" font-weight="640" font-family="monospace,Pitch Han">旧规则.cep:2</text>
+        <text x="117" y="588" fill="#FF755B" font-size="42" font-weight="720" font-family="monospace,Pitch Han">触发节点: @仓库签收</text>
+      </g>
+      <g id="lastGood" style="opacity:0;visibility:hidden">
+        <rect x="941" y="301" width="564" height="360" rx="10" fill="#11182B" opacity=".15"/>
+        <rect x="935" y="291" width="564" height="360" rx="10" fill="#FFFDF6" stroke="#8B969C" stroke-width="1.4"/>
+        <text x="973" y="351" fill="#216852" font-size="24" font-weight="640" font-family="monospace,Pitch Han">发布状态</text>
+        <text x="970" y="431" fill="#1B2031" font-size="34" font-weight="650" font-family="Inter,Arial,Pitch Han,sans-serif">上次有效规则</text>
+        <text x="968" y="503" fill="#216852" font-size="48" font-weight="760" font-family="Inter,Arial,Pitch Han,sans-serif">质检通过后退款</text>
+        <path d="M971 543 L1443 543" fill="none" stroke="#BEC3C0" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+        <text x="970" y="597" fill="#B93C36" font-size="30" font-weight="700" font-family="Inter,Arial,Pitch Han,sans-serif">本次冲突修改未发布</text>
+      </g>
+      <g id="humanChoice" style="opacity:0;visibility:hidden">
+        <rect x="480" y="706" width="644" height="44" rx="22" fill="#F4C980"/>
+        <text x="802.0" y="736" fill="#1B2031" font-size="27" font-weight="740" text-anchor="middle" font-family="Inter,Arial,Pitch Han,sans-serif">采用哪条规则，由你确认</text>
+      </g>
+    </svg>
+  </div>
+  <div class="take" id="s6Cut4" style="display:none">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" class="picture">
+      <defs/>
+      <image href="assets/film/accept-entry.webp" x="0" y="0" width="1600" height="900" preserveAspectRatio="none"/>
+    </svg>
+    <video id="accept" class="clip" data-start="23.415" data-duration="8.4" data-hf-media-start-basis="local" data-track-index="6" muted="muted" playsinline="playsinline" src="assets/film/accept.webm" style="position:absolute;left:0.00000%;top:0.00000%;width:100.00000%;height:100.00000%;object-fit:fill;"></video>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" class="picture">
+      <defs>
+        <pattern id="s6Cut4grid" width="32" height="32" patternUnits="userSpaceOnUse">
+          <path d="M32 0 H0 V32" fill="none" stroke="#8A99AE" stroke-width="1"/>
+        </pattern>
+        <linearGradient id="s6Cut4shade">
+          <stop stop-color="#0C1422" stop-opacity=".96"/>
+          <stop offset=".36" stop-color="#0C1422" stop-opacity=".78"/>
+          <stop offset=".72" stop-color="#0C1422" stop-opacity="0"/>
+        </linearGradient>
+        <linearGradient id="s6Cut4fade" x1="0" y1="0" x2="0" y2="1" gradientUnits="objectBoundingBox">
+          <stop stop-color="#111B2B" stop-opacity=".02"/>
+          <stop offset="1" stop-color="#111B2B" stop-opacity=".92"/>
+        </linearGradient>
+        <radialGradient id="s6Cut4stage" cx=".6" cy=".38" r=".83">
+          <stop stop-color="#3C4867"/>
+          <stop offset=".65" stop-color="#202A40"/>
+          <stop offset="1" stop-color="#131B2C"/>
+        </radialGradient>
+      </defs>
+      <rect x="0" y="0" width="1600" height="900" rx="0" fill="url(#s6Cut4shade)"/>
+      <text x="80" y="119" fill="#FFC4A0" font-size="24" font-weight="640" font-family="monospace,Pitch Han">旧规则.cep / 第 2 行</text>
+      <text x="76" y="227" fill="#FFFDF6" font-size="64" font-weight="840" font-family="Inter,Arial,Pitch Han,sans-serif" letter-spacing="-2.6">确认先验货。</text>
+      <g id="removeGate">
+        <text x="90" y="365" fill="#FFC4A0" font-size="33" font-weight="640" font-family="monospace,Pitch Han">−  @仓库签收</text>
+      </g>
+      <g id="addGate" style="opacity:0;visibility:hidden">
+        <text x="90" y="445" fill="#A5DCC0" font-size="35" font-weight="640" font-family="monospace,Pitch Han">+  @质检通过</text>
+      </g>
+      <g id="accepted" style="opacity:0;visibility:hidden">
+        <rect x="81" y="546" width="278" height="44" rx="22" fill="#A5DCC0"/>
+        <text x="220.0" y="576" fill="#1B2031" font-size="30" font-weight="740" text-anchor="middle" font-family="Inter,Arial,Pitch Han,sans-serif">编译通过</text>
+      </g>
+    </svg>
+  </div>
+  <div class="take" id="s6Cut5" style="display:none">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" class="picture">
+      <defs>
+        <pattern id="s6Cut5grid" width="32" height="32" patternUnits="userSpaceOnUse">
+          <path d="M32 0 H0 V32" fill="none" stroke="#8A99AE" stroke-width="1"/>
+        </pattern>
+        <linearGradient id="s6Cut5shade">
+          <stop stop-color="#0C1422" stop-opacity=".96"/>
+          <stop offset=".36" stop-color="#0C1422" stop-opacity=".78"/>
+          <stop offset=".72" stop-color="#0C1422" stop-opacity="0"/>
+        </linearGradient>
+        <linearGradient id="s6Cut5fade" x1="0" y1="0" x2="0" y2="1" gradientUnits="objectBoundingBox">
+          <stop stop-color="#111B2B" stop-opacity=".02"/>
+          <stop offset="1" stop-color="#111B2B" stop-opacity=".92"/>
+        </linearGradient>
+        <radialGradient id="s6Cut5stage" cx=".6" cy=".38" r=".83">
+          <stop stop-color="#3C4867"/>
+          <stop offset=".65" stop-color="#202A40"/>
+          <stop offset="1" stop-color="#131B2C"/>
+        </radialGradient>
+      </defs>
+      <rect x="0" y="0" width="1600" height="900" rx="0" fill="#F5F0E3"/>
+      <rect x="0" y="0" width="1600" height="900" rx="0" fill="url(#s6Cut5grid)" opacity=".12"/>
+      <text x="80" y="107" fill="#216852" font-size="24" font-weight="640" font-family="monospace,Pitch Han">CEPHEUS / 内置流程图 · 实际界面</text>
+      <text x="78" y="198" fill="#1B2031" font-size="70" font-weight="840" font-family="Inter,Arial,Pitch Han,sans-serif" letter-spacing="-2.6">让视图读取事实。</text>
+      <rect x="84" y="294" width="468" height="367" rx="12" fill="#11182B" opacity=".15"/>
+      <rect x="78" y="284" width="468" height="367" rx="12" fill="#FFFCF2" stroke="#8B969C" stroke-width="1.4"/>
+      <rect x="78" y="284" width="468" height="56" rx="10" fill="#E1E2D9"/>
+      <circle cx="102" cy="311" r="5" fill="#FF755B"/>
+      <circle cx="120" cy="311" r="5" fill="#F4C980"/>
+      <circle cx="138" cy="311" r="5" fill="#A5DCC0"/>
+      <text x="164" y="320" fill="#1B2031" font-size="24" font-weight="680" font-family="Inter,Arial,Pitch Han,sans-serif">退货流程.cepv</text>
+      <text x="430" y="319" fill="#747E88" font-size="24" font-weight="640" font-family="monospace,Pitch Han">BIND</text>
+      <text x="106" y="405" fill="#216852" font-size="26" font-weight="640" font-family="monospace,Pitch Han">presentation: flow</text>
+      <text x="106" y="480" fill="#1B2031" font-size="27" font-weight="640" font-family="monospace,Pitch Han">type: 节点</text>
+      <text x="106" y="552" fill="#1B2031" font-size="27" font-weight="640" font-family="monospace,Pitch Han">label: 名称</text>
+      <path d="M549 466 h69 m-13 -10 13 10 -13 10" fill="none" stroke="#216852" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+      <rect x="625" y="293" width="903" height="367" rx="12" fill="#11182B" opacity=".15"/>
+      <rect x="619" y="283" width="903" height="367" rx="12" fill="#FFFCF2" stroke="#8B969C" stroke-width="1.4"/>
+      <rect x="619" y="283" width="903" height="56" rx="10" fill="#E1E2D9"/>
+      <circle cx="643" cy="310" r="5" fill="#FF755B"/>
+      <circle cx="661" cy="310" r="5" fill="#F4C980"/>
+      <circle cx="679" cy="310" r="5" fill="#A5DCC0"/>
+      <text x="705" y="319" fill="#1B2031" font-size="24" font-weight="680" font-family="Inter,Arial,Pitch Han,sans-serif">内置流程图</text>
+      <text x="1406" y="318" fill="#747E88" font-size="24" font-weight="640" font-family="monospace,Pitch Han">LIVE</text>
+      <image href="assets/film/flow-before.webp" x="642" y="394" width="860" height="188" preserveAspectRatio="none"/>
+      <g id="bindingChain" style="opacity:0;visibility:hidden">
+        <text x="92" y="725" fill="#216852" font-size="33" font-weight="690" font-family="Inter,Arial,Pitch Han,sans-serif">查询节点  →  绑定字段  →  内置流程图</text>
+      </g>
+    </svg>
+  </div>
+  <div class="take" id="s6Cut6" style="display:none">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" class="picture">
+      <defs>
+        <pattern id="s6Cut6grid" width="32" height="32" patternUnits="userSpaceOnUse">
+          <path d="M32 0 H0 V32" fill="none" stroke="#8A99AE" stroke-width="1"/>
+        </pattern>
+        <linearGradient id="s6Cut6shade">
+          <stop stop-color="#0C1422" stop-opacity=".96"/>
+          <stop offset=".36" stop-color="#0C1422" stop-opacity=".78"/>
+          <stop offset=".72" stop-color="#0C1422" stop-opacity="0"/>
+        </linearGradient>
+        <linearGradient id="s6Cut6fade" x1="0" y1="0" x2="0" y2="1" gradientUnits="objectBoundingBox">
+          <stop stop-color="#111B2B" stop-opacity=".02"/>
+          <stop offset="1" stop-color="#111B2B" stop-opacity=".92"/>
+        </linearGradient>
+        <radialGradient id="s6Cut6stage" cx=".6" cy=".38" r=".83">
+          <stop stop-color="#3C4867"/>
+          <stop offset=".65" stop-color="#202A40"/>
+          <stop offset="1" stop-color="#131B2C"/>
+        </radialGradient>
+      </defs>
+      <rect x="0" y="0" width="1600" height="900" rx="0" fill="#F5F0E3"/>
+      <rect x="0" y="0" width="1600" height="900" rx="0" fill="url(#s6Cut6grid)" opacity=".12"/>
+      <text x="77" y="106" fill="#216852" font-size="24" font-weight="640" font-family="monospace,Pitch Han">CEPHEUS / 实际界面 · 节点局部放大</text>
+      <text x="76" y="199" fill="#1B2031" font-size="67" font-weight="840" font-family="Inter,Arial,Pitch Han,sans-serif" letter-spacing="-2.6">盯住中间这个节点。</text>
+      <rect x="82" y="293" width="485" height="382" rx="12" fill="#11182B" opacity=".15"/>
+      <rect x="76" y="283" width="485" height="382" rx="12" fill="#FFFCF2" stroke="#8B969C" stroke-width="1.4"/>
+      <rect x="76" y="283" width="485" height="56" rx="10" fill="#E1E2D9"/>
+      <circle cx="100" cy="310" r="5" fill="#FF755B"/>
+      <circle cx="118" cy="310" r="5" fill="#F4C980"/>
+      <circle cx="136" cy="310" r="5" fill="#A5DCC0"/>
+      <text x="162" y="319" fill="#1B2031" font-size="24" font-weight="680" font-family="Inter,Arial,Pitch Han,sans-serif">售后.cep</text>
+      <text x="445" y="318" fill="#747E88" font-size="24" font-weight="640" font-family="monospace,Pitch Han">SOURCE</text>
+      <text x="104" y="392" fill="#216852" font-size="25" font-weight="640" font-family="monospace,Pitch Han">节点  质检通过</text>
+      <text x="103" y="459" fill="#747E88" font-size="24" font-weight="640" font-family="monospace,Pitch Han">名称</text>
+      <g id="labelOld">
+        <text x="104" y="552" fill="#1B2031" font-size="53" font-weight="650" font-family="Inter,Arial,Pitch Han,sans-serif">质检</text>
+      </g>
+      <g id="labelNew" style="opacity:0;visibility:hidden">
+        <text x="104" y="552" fill="#216852" font-size="53" font-weight="800" font-family="Inter,Arial,Pitch Han,sans-serif">质检通过</text>
+      </g>
+      <path d="M568 474 h62 m-13 -10 13 10 -13 10" fill="none" stroke="#216852" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+      <rect x="643" y="292" width="885" height="382" rx="12" fill="#11182B" opacity=".15"/>
+      <rect x="637" y="282" width="885" height="382" rx="12" fill="#FFFCF2" stroke="#8B969C" stroke-width="1.4"/>
+      <rect x="637" y="282" width="885" height="56" rx="10" fill="#E1E2D9"/>
+      <circle cx="661" cy="309" r="5" fill="#FF755B"/>
+      <circle cx="679" cy="309" r="5" fill="#F4C980"/>
+      <circle cx="697" cy="309" r="5" fill="#A5DCC0"/>
+      <text x="723" y="318" fill="#1B2031" font-size="24" font-weight="680" font-family="Inter,Arial,Pitch Han,sans-serif">退货流程.cepv</text>
+      <text x="1406" y="317" fill="#747E88" font-size="24" font-weight="640" font-family="monospace,Pitch Han">LIVE</text>
+      <image href="assets/film/flow-focus-before.webp" x="663" y="351" width="831" height="294" preserveAspectRatio="none"/>
+      <g id="flowStillAfter">
+        <image href="assets/film/flow-focus-after.webp" x="663" y="351" width="831" height="294" preserveAspectRatio="none"/>
+      </g>
+      <g id="flowUpdated" style="opacity:0;visibility:hidden">
+        <rect x="1007" y="692" width="346" height="44" rx="22" fill="#A5DCC0"/>
+        <text x="1180.0" y="722" fill="#1B2031" font-size="27" font-weight="740" text-anchor="middle" font-family="Inter,Arial,Pitch Han,sans-serif">页面自动更新</text>
+      </g>
+    </svg>
+    <video id="flow-focus" class="clip" data-start="34.415" data-duration="6.1" data-hf-media-start-basis="local" data-track-index="6" muted="muted" playsinline="playsinline" src="assets/film/flow-focus.webm" style="position:absolute;left:41.43750%;top:39.00000%;width:51.93750%;height:32.66667%;object-fit:fill;"></video>
+  </div>
+  </div>
+  <script>
+    const tl=gsap.timeline({paused:true});
+    tl.set('#s6Cut1', {display:'none'}, 8.65);
+    tl.set('#s6Cut2', {display:'block'}, 8.65);
+    tl.set('#s6Cut2', {display:'none'}, 15.645);
+    tl.set('#s6Cut3', {display:'block'}, 15.645);
+    tl.set('#s6Cut3', {display:'none'}, 23.415);
+    tl.set('#s6Cut4', {display:'block'}, 23.415);
+    tl.set('#s6Cut4', {display:'none'}, 29.295);
+    tl.set('#s6Cut5', {display:'block'}, 29.295);
+    tl.set('#s6Cut5', {display:'none'}, 34.415);
+    tl.set('#s6Cut6', {display:'block'}, 34.415);
+    tl.fromTo('#productSrc', {x:-50,y:23,autoAlpha:0}, {x:0,y:0,autoAlpha:1,duration:0.57,ease:'power2.out',immediateRender:false}, 0.2);
+    tl.fromTo('#legacySrc', {x:50,y:23,autoAlpha:0}, {x:0,y:0,autoAlpha:1,duration:0.57,ease:'power2.out',immediateRender:false}, 3.65);
+    tl.fromTo('#fieldBoxA', {x:0,y:0,autoAlpha:0}, {x:0,y:0,autoAlpha:1,duration:0.26,ease:'power2.out',immediateRender:false}, 2.25);
+    tl.fromTo('#fieldBoxB', {x:0,y:0,autoAlpha:0}, {x:0,y:0,autoAlpha:1,duration:0.26,ease:'power2.out',immediateRender:false}, 5.75);
+    tl.set('#mergeTracks', {strokeDasharray:1,strokeDashoffset:1}, 0);
+    tl.to('#mergeTracks', {strokeDashoffset:0,duration:0.96,ease:'power2.inOut'}, 7.05);
+    tl.fromTo('#fieldKey', {x:0,y:15,autoAlpha:0}, {x:0,y:0,autoAlpha:1,duration:0.36,ease:'power2.out',immediateRender:false}, 6.52);
+    tl.fromTo('#rejectResult', {x:0,y:-15,autoAlpha:0}, {x:0,y:0,autoAlpha:1,duration:0.28,ease:'power2.out',immediateRender:false}, 12.22);
+    tl.fromTo('#diagnostic', {x:-26,y:0,autoAlpha:0}, {x:0,y:0,autoAlpha:1,duration:0.43,ease:'power2.out',immediateRender:false}, 15.645);
+    tl.fromTo('#lastGood', {x:32,y:0,autoAlpha:0}, {x:0,y:0,autoAlpha:1,duration:0.55,ease:'power2.out',immediateRender:false}, 16.055);
+    tl.fromTo('#humanChoice', {x:0,y:15,autoAlpha:0}, {x:0,y:0,autoAlpha:1,duration:0.4,ease:'power2.out',immediateRender:false}, 19.925);
+    tl.fromTo('#addGate', {x:0,y:15,autoAlpha:0}, {x:0,y:0,autoAlpha:1,duration:0.39,ease:'power2.out',immediateRender:false}, 24.565);
+    tl.fromTo('#accepted', {x:0,y:15,autoAlpha:0}, {x:0,y:0,autoAlpha:1,duration:0.44,ease:'power2.out',immediateRender:false}, 27.255);
+    tl.fromTo('#bindingChain', {x:0,y:15,autoAlpha:0}, {x:0,y:0,autoAlpha:1,duration:0.5,ease:'power2.out',immediateRender:false}, 29.955);
+    tl.set('#labelOld', {display:'none'}, 35.315);
+    tl.fromTo('#labelNew', {x:0,y:5,autoAlpha:0}, {x:0,y:0,autoAlpha:1,duration:0.23,ease:'power2.out',immediateRender:false}, 35.315);
+    tl.fromTo('#flowUpdated', {x:0,y:15,autoAlpha:0}, {x:0,y:0,autoAlpha:1,duration:0.38,ease:'power2.out',immediateRender:false}, 37.155);
+    tl.set('#flowStillAfter', {visibility:'hidden'}, 0);
+    tl.set('#flowStillAfter', {visibility:'visible'}, 40.455);
+    window.__timelines=window.__timelines||{};
+    window.__timelines['s6-compile']=tl;
+  </script>
+</template>

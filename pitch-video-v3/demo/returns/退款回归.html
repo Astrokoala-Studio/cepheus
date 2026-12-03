@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>退款接口 · 回归测试</title>
+  <style>
+    :root { color-scheme:dark; --ink:#eef2eb; --muted:#aab9bd; --line:#344750; --mint:#a4e3be; --coral:#ffa491; }
+    * { box-sizing:border-box; }
+    body { margin:0; color:var(--ink); background:#14212a; font-family:Inter,Arial,"Noto Sans CJK SC",sans-serif; }
+    main { margin:0 auto; max-width:1260px; padding:27px 34px 22px; }
+    header { display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--line); padding-bottom:17px; }
+    header p,footer,.command { margin:0; color:var(--muted); font:600 17px/1.45 monospace; }
+    h1 { margin:3px 0 0; font-size:clamp(26px,3.3vw,45px); letter-spacing:-.05em; }
+    output { padding:12px 17px; color:var(--muted); border:1px solid currentColor; border-radius:7px; font-size:23px; font-weight:750; }
+    output[data-state="pass"],.pass { color:var(--mint); }
+    output[data-state="fail"],.fail { color:var(--coral); }
+    .command { margin:18px 0 15px; color:var(--mint); }
+    table { border-collapse:collapse; width:100%; text-align:left; font-variant-numeric:tabular-nums; }
+    th { padding:0 12px 9px; color:var(--muted); font-size:17px; font-weight:550; }
+    th:first-child,td:first-child { padding-left:0; }
+    td { padding:14px 12px; border-top:1px solid var(--line); font-size:26px; font-weight:680; }
+    td:nth-child(2),td:nth-child(3) { font-family:monospace; }
+    td small { display:block; margin-top:3px; color:var(--muted); font:500 16px/1.25 monospace; }
+    td[data-failed="true"] { color:var(--coral); background:#452d31; }
+    footer { margin-top:14px; padding-top:12px; border-top:1px solid var(--line); }
+    @media(max-width:650px) { main { padding:16px; } th,footer,.command { font-size:13px; } td,output { font-size:17px; } td small { font-size:11px; } }
+  </style>
+</head>
+<body>
+  <main>
+    <header><div><p>returns / refund.test.mjs</p><h1>退款接口 · 回归测试</h1></div><output id="summary" aria-live="polite">等待读取</output></header>
+    <p class="command">$ node refund.test.mjs</p>
+    <table><thead><tr><th>测试用例</th><th>期望退款</th><th>实际退款</th><th>结果</th></tr></thead><tbody id="cases"></tbody></table>
+    <footer id="policy"></footer>
+  </main>
+  <script type="application/cepheus+json">
+    {"format":"cepheus.presentation","version":1,"id":"refund-regression","title":"退款接口回归测试","data":{"cases":{"query":{"from":"objects","type":"回归用例","select":["序号","标题","事件","期望笔数","实退笔数"]},"limit":20},"rule":{"query":{"from":"objects","type":"规则","select":["触发节点"]},"limit":1}},"views":[]}
+  </script>
+  <script type="module">
+    import { connect } from "/cepheus/client.js";
+    const summary = document.querySelector("#summary");
+    const body = document.querySelector("#cases");
+    const make = (tag, value) => Object.assign(document.createElement(tag), { textContent:value });
+    await connect({onScene({datasets}) {
+      const rows = [...datasets.cases.rows].sort((a,b) => a[0]-b[0]);
+      let pending=0, failed=0;
+      const visible = rows.map(([,name,events,expected,actual]) => {
+        const row = document.createElement("tr");
+        const title = make("td",name);
+        title.append(make("small",events.map(event => event.$ref).join(" → ")));
+        const ready = Number.isInteger(actual) && Number.isInteger(expected);
+        const missed = ready && expected !== actual;
+        if (!ready) pending++;
+        if (missed) failed++;
+        const observed = make("td", ready ? actual + " 笔" : "—");
+        observed.dataset.failed = missed;
+        const verdict = make("td", !ready ? "待运行" : missed ? "× 失败" : "✓ 通过");
+        verdict.className = ready ? (missed ? "fail" : "pass") : "";
+        row.append(title,make("td",ready ? expected + " 笔" : "—"),observed,verdict);
+        return row;
+      });
+      body.replaceChildren(...visible);
+      summary.dataset.state = failed ? "fail" : pending || !rows.length ? "pending" : "pass";
+      summary.textContent = failed ? failed + " 条失败" : pending || !rows.length ? "待运行" : rows.length + " 条通过";
+      const gate = datasets.rule.rows[0]?.[0]?.$ref;
+      document.querySelector("#policy").textContent = gate ? "退款条件.触发节点  /  " + gate : "";
+    }});
+  </script>
+</body>
+</html>

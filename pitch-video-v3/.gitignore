@@ -11,5 +11,6 @@
 
 # Build output and logs
 *.mp4
+!renders/cepheus-pitch-viewmodel-excerpt.mp4
 *.log
 *.err

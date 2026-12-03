@@ -1,9 +1,9 @@
-ViewModel 退货退款流程
+ViewModel 七天退款流程图
   presentation: flow
   nodes:
     type: 节点
     sort: order
   edges:
     from: relations
-  label: 节点
+  label: $id
   summary: 说明

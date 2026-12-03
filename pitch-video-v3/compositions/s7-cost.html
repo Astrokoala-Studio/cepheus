@@ -1,0 +1,824 @@
+<template>
+  <style>
+    #root { position:absolute; inset:0; overflow:hidden; background:#111A2A; }
+    .take, .picture {position:absolute; inset:0; width:100%; height:100%; overflow:hidden;}
+  </style>
+  <div id="root" data-composition-id="s7-cost" data-width="1920" data-height="1080" data-duration="55.2">
+
+  <div class="take" id="s7Cut1">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" class="picture">
+      <defs>
+        <pattern id="s7Cut1grid" width="32" height="32" patternUnits="userSpaceOnUse">
+          <path d="M32 0 H0 V32" fill="none" stroke="#8A99AE" stroke-width="1"/>
+        </pattern>
+        <linearGradient id="s7Cut1shade">
+          <stop stop-color="#0C1422" stop-opacity=".96"/>
+          <stop offset=".36" stop-color="#0C1422" stop-opacity=".78"/>
+          <stop offset=".72" stop-color="#0C1422" stop-opacity="0"/>
+        </linearGradient>
+        <linearGradient id="s7Cut1fade" x1="0" y1="0" x2="0" y2="1" gradientUnits="objectBoundingBox">
+          <stop stop-color="#111B2B" stop-opacity=".02"/>
+          <stop offset="1" stop-color="#111B2B" stop-opacity=".92"/>
+        </linearGradient>
+        <radialGradient id="s7Cut1stage" cx=".6" cy=".38" r=".83">
+          <stop stop-color="#3C4867"/>
+          <stop offset=".65" stop-color="#202A40"/>
+          <stop offset="1" stop-color="#131B2C"/>
+        </radialGradient>
+      </defs>
+      <rect x="0" y="0" width="1600" height="900" rx="0" fill="#F5F0E3"/>
+      <rect x="0" y="0" width="1600" height="900" rx="0" fill="url(#s7Cut1grid)" opacity=".12"/>
+      <text x="78" y="102" fill="#216852" font-size="24" font-weight="640" font-family="monospace,Pitch Han">内置流程图  /  七天无理由退款</text>
+      <text x="73" y="207" fill="#1B2031" font-size="68" font-weight="840" font-family="Inter,Arial,Pitch Han,sans-serif" letter-spacing="-2.6">图会跟着需求走。</text>
+      <g id="priorFlow">
+        <rect x="85" y="277" width="886" height="368" rx="12" fill="#11182B" opacity=".15"/>
+        <rect x="79" y="267" width="886" height="368" rx="12" fill="#FFFCF2" stroke="#8B969C" stroke-width="1.4"/>
+        <rect x="79" y="267" width="886" height="56" rx="10" fill="#E1E2D9"/>
+        <circle cx="103" cy="294" r="5" fill="#FF755B"/>
+        <circle cx="121" cy="294" r="5" fill="#F4C980"/>
+        <circle cx="139" cy="294" r="5" fill="#A5DCC0"/>
+        <text x="165" y="303" fill="#1B2031" font-size="24" font-weight="680" font-family="Inter,Arial,Pitch Han,sans-serif">退货流程.cepv</text>
+        <text x="849" y="302" fill="#747E88" font-size="24" font-weight="640" font-family="monospace,Pitch Han">FLOW</text>
+        <g id="bonusNode0">
+          <rect x="122" y="421" width="203" height="74" rx="12" fill="#1B2031" opacity=".22"/>
+          <rect x="119" y="416" width="203" height="74" rx="12" fill="#F5F0E3" stroke="#697781" stroke-width="2"/>
+          <text x="220.5" y="463" fill="#1B2031" font-size="31" font-weight="740" text-anchor="middle" font-family="Inter,Arial,Pitch Han,sans-serif">仓库签收</text>
+        </g>
+        <path d="M327 452 H398 m-12 -10 12 10 -12 10" fill="none" stroke="#216852" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" id="bonusWire0" pathLength="1"/>
+        <g id="bonusNode1">
+          <rect x="417" y="421" width="203" height="74" rx="12" fill="#1B2031" opacity=".22"/>
+          <rect x="414" y="416" width="203" height="74" rx="12" fill="#CFE4D7" stroke="#697781" stroke-width="2"/>
+          <text x="515.5" y="463" fill="#1B2031" font-size="31" font-weight="740" text-anchor="middle" font-family="Inter,Arial,Pitch Han,sans-serif">质检通过</text>
+        </g>
+        <path d="M622 452 H693 m-12 -10 12 10 -12 10" fill="none" stroke="#216852" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" id="bonusWire1" pathLength="1"/>
+        <g id="bonusNode2">
+          <rect x="709" y="421" width="203" height="74" rx="12" fill="#1B2031" opacity=".22"/>
+          <rect x="706" y="416" width="203" height="74" rx="12" fill="#F5F0E3" stroke="#697781" stroke-width="2"/>
+          <text x="807.5" y="463" fill="#1B2031" font-size="31" font-weight="740" text-anchor="middle" font-family="Inter,Arial,Pitch Han,sans-serif">发起退款</text>
+        </g>
+      </g>
+      <g id="sideGain" style="opacity:0;visibility:hidden">
+        <rect x="1046" y="324" width="475" height="244" rx="11" fill="#11182B" opacity=".15"/>
+        <rect x="1040" y="314" width="475" height="244" rx="11" fill="#F3D9AE" stroke="#8B969C" stroke-width="1.4"/>
+        <text x="1075" y="375" fill="#1F493D" font-size="24" font-weight="640" font-family="monospace,Pitch Han">顺带省下的</text>
+        <text x="1071" y="462" fill="#1B2031" font-size="52" font-weight="780" font-family="Inter,Arial,Pitch Han,sans-serif">AI 的输出量</text>
+      </g>
+      <g id="sideTrace">
+        <path d="M971 453 H1032" fill="none" stroke="#216852" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" id="extraMeasure" pathLength="1"/>
+      </g>
+    </svg>
+  </div>
+  <div class="take" id="s7Cut2" style="display:none">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" class="picture">
+      <defs>
+        <pattern id="s7Cut2grid" width="32" height="32" patternUnits="userSpaceOnUse">
+          <path d="M32 0 H0 V32" fill="none" stroke="#8A99AE" stroke-width="1"/>
+        </pattern>
+        <linearGradient id="s7Cut2shade">
+          <stop stop-color="#0C1422" stop-opacity=".96"/>
+          <stop offset=".36" stop-color="#0C1422" stop-opacity=".78"/>
+          <stop offset=".72" stop-color="#0C1422" stop-opacity="0"/>
+        </linearGradient>
+        <linearGradient id="s7Cut2fade" x1="0" y1="0" x2="0" y2="1" gradientUnits="objectBoundingBox">
+          <stop stop-color="#111B2B" stop-opacity=".02"/>
+          <stop offset="1" stop-color="#111B2B" stop-opacity=".92"/>
+        </linearGradient>
+        <radialGradient id="s7Cut2stage" cx=".6" cy=".38" r=".83">
+          <stop stop-color="#3C4867"/>
+          <stop offset=".65" stop-color="#202A40"/>
+          <stop offset="1" stop-color="#131B2C"/>
+        </radialGradient>
+      </defs>
+      <rect x="0" y="0" width="1600" height="900" rx="0" fill="#111A2A"/>
+      <rect x="0" y="0" width="1600" height="900" rx="0" fill="url(#s7Cut2grid)" opacity=".12"/>
+      <rect x="54" y="57" width="1492" height="697" rx="24" fill="#212D43" stroke="#748297" stroke-width="2"/>
+      <rect x="71" y="72" width="1458" height="666" rx="15" fill="none" stroke="#465770" stroke-width="2"/>
+      <circle cx="81" cy="87" r="5" fill="#8F9BA4"/>
+      <path d="M78 88 L84 86" fill="none" stroke="#111A2A" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+      <circle cx="1518" cy="87" r="5" fill="#8F9BA4"/>
+      <path d="M1515 88 L1521 86" fill="none" stroke="#111A2A" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+      <circle cx="81" cy="725" r="5" fill="#8F9BA4"/>
+      <path d="M78 726 L84 724" fill="none" stroke="#111A2A" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+      <circle cx="1518" cy="725" r="5" fill="#8F9BA4"/>
+      <path d="M1515 726 L1521 724" fill="none" stroke="#111A2A" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+      <text x="106" y="128" fill="#A5DCC0" font-size="24" font-weight="640" font-family="monospace,Pitch Han">基准样例  /  七天无理由退款</text>
+      <text x="102" y="229" fill="#FFFDF6" font-size="62" font-weight="840" font-family="Inter,Arial,Pitch Han,sans-serif" letter-spacing="-2.6">退货样例，两份输入多长？</text>
+      <text x="142" y="329" fill="#FFFDF6" font-size="31" font-weight="730" font-family="Inter,Arial,Pitch Han,sans-serif">Markdown</text>
+      <rect x="142" y="352" width="1080" height="39" rx="4" fill="#151D2D"/>
+      <path d="M142.0 397 L142.0 414" fill="none" stroke="#8D9EAC" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M232.0 397 L232.0 407" fill="none" stroke="#8D9EAC" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M322.0 397 L322.0 407" fill="none" stroke="#8D9EAC" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M412.0 397 L412.0 414" fill="none" stroke="#8D9EAC" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M502.0 397 L502.0 407" fill="none" stroke="#8D9EAC" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M592.0 397 L592.0 407" fill="none" stroke="#8D9EAC" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M682.0 397 L682.0 414" fill="none" stroke="#8D9EAC" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M772.0 397 L772.0 407" fill="none" stroke="#8D9EAC" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M862.0 397 L862.0 407" fill="none" stroke="#8D9EAC" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M952.0 397 L952.0 414" fill="none" stroke="#8D9EAC" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M1042.0 397 L1042.0 407" fill="none" stroke="#8D9EAC" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M1132.0 397 L1132.0 407" fill="none" stroke="#8D9EAC" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M1222.0 397 L1222.0 414" fill="none" stroke="#8D9EAC" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <rect x="142" y="352" width="999.6" height="39" rx="3" fill="#FFC4A0" id="mdFactStrip"/>
+      <text x="1452" y="386" fill="#FFC4A0" font-size="56" font-weight="750" text-anchor="end" font-family="monospace,Pitch Han" id="mdFactCount">0</text>
+      <text x="142" y="512" fill="#FFFDF6" font-size="31" font-weight="730" font-family="Inter,Arial,Pitch Han,sans-serif">CEP 流程事实</text>
+      <rect x="142" y="535" width="1080" height="39" rx="4" fill="#151D2D"/>
+      <path d="M142.0 580 L142.0 597" fill="none" stroke="#8D9EAC" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M232.0 580 L232.0 590" fill="none" stroke="#8D9EAC" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M322.0 580 L322.0 590" fill="none" stroke="#8D9EAC" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M412.0 580 L412.0 597" fill="none" stroke="#8D9EAC" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M502.0 580 L502.0 590" fill="none" stroke="#8D9EAC" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M592.0 580 L592.0 590" fill="none" stroke="#8D9EAC" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M682.0 580 L682.0 597" fill="none" stroke="#8D9EAC" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M772.0 580 L772.0 590" fill="none" stroke="#8D9EAC" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M862.0 580 L862.0 590" fill="none" stroke="#8D9EAC" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M952.0 580 L952.0 597" fill="none" stroke="#8D9EAC" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M1042.0 580 L1042.0 590" fill="none" stroke="#8D9EAC" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M1132.0 580 L1132.0 590" fill="none" stroke="#8D9EAC" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M1222.0 580 L1222.0 597" fill="none" stroke="#8D9EAC" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <rect x="142" y="535" width="508.8" height="39" rx="3" fill="#A5DCC0" id="ceFactStrip"/>
+      <text x="1452" y="569" fill="#A5DCC0" font-size="56" font-weight="750" text-anchor="end" font-family="monospace,Pitch Han" id="ceFactCount">0</text>
+      <text x="145" y="679" fill="#D4DAE2" font-size="25" font-weight="640" font-family="monospace,Pitch Han">文件实测  /  cl100k_base · token</text>
+    </svg>
+  </div>
+  <div class="take" id="s7Cut3" style="display:none">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" class="picture">
+      <defs>
+        <pattern id="s7Cut3grid" width="32" height="32" patternUnits="userSpaceOnUse">
+          <path d="M32 0 H0 V32" fill="none" stroke="#8A99AE" stroke-width="1"/>
+        </pattern>
+        <linearGradient id="s7Cut3shade">
+          <stop stop-color="#0C1422" stop-opacity=".96"/>
+          <stop offset=".36" stop-color="#0C1422" stop-opacity=".78"/>
+          <stop offset=".72" stop-color="#0C1422" stop-opacity="0"/>
+        </linearGradient>
+        <linearGradient id="s7Cut3fade" x1="0" y1="0" x2="0" y2="1" gradientUnits="objectBoundingBox">
+          <stop stop-color="#111B2B" stop-opacity=".02"/>
+          <stop offset="1" stop-color="#111B2B" stop-opacity=".92"/>
+        </linearGradient>
+        <radialGradient id="s7Cut3stage" cx=".6" cy=".38" r=".83">
+          <stop stop-color="#3C4867"/>
+          <stop offset=".65" stop-color="#202A40"/>
+          <stop offset="1" stop-color="#131B2C"/>
+        </radialGradient>
+      </defs>
+      <rect x="0" y="0" width="1600" height="900" rx="0" fill="#F5F0E3"/>
+      <rect x="0" y="0" width="1600" height="900" rx="0" fill="url(#s7Cut3grid)" opacity=".12"/>
+      <text x="80" y="103" fill="#216852" font-size="24" font-weight="640" font-family="monospace,Pitch Han">同一张图  /  从头写 HTML</text>
+      <text x="75" y="197" fill="#1B2031" font-size="65" font-weight="840" font-family="Inter,Arial,Pitch Han,sans-serif" letter-spacing="-2.6">AI 又画一遍，又抄一遍。</text>
+      <rect x="84" y="286" width="712" height="358" rx="12" fill="#11182B" opacity=".15"/>
+      <rect x="78" y="276" width="712" height="358" rx="12" fill="#1C263B" stroke="#8B969C" stroke-width="1.4"/>
+      <rect x="78" y="276" width="712" height="56" rx="10" fill="#303D56"/>
+      <circle cx="102" cy="303" r="5" fill="#FF755B"/>
+      <circle cx="120" cy="303" r="5" fill="#F4C980"/>
+      <circle cx="138" cy="303" r="5" fill="#A5DCC0"/>
+      <text x="164" y="312" fill="#FFFDF6" font-size="24" font-weight="680" font-family="Inter,Arial,Pitch Han,sans-serif">退款流程.html</text>
+      <text x="674" y="311" fill="#A8B4ED" font-size="24" font-weight="640" font-family="monospace,Pitch Han">HTML</text>
+      <g id="layoutCode" style="opacity:0;visibility:hidden">
+        <text x="104" y="391" fill="#747E88" font-size="24" font-weight="640" font-family="monospace,Pitch Han">01</text>
+        <text x="161" y="391" fill="#FFFDF6" font-size="29" font-weight="640" font-family="monospace,Pitch Han">&lt;style&gt; .flow { display: grid;</text>
+        <text x="104" y="447" fill="#747E88" font-size="24" font-weight="640" font-family="monospace,Pitch Han">02</text>
+        <text x="161" y="447" fill="#FFFDF6" font-size="29" font-weight="640" font-family="monospace,Pitch Han">  gap: 28px; } &lt;/style&gt;</text>
+        <text x="104" y="519" fill="#747E88" font-size="24" font-weight="640" font-family="monospace,Pitch Han">03</text>
+        <text x="161" y="519" fill="#FFC4A0" font-size="29" font-weight="640" font-family="monospace,Pitch Han">&lt;path d="M80 42 H190" /&gt;</text>
+      </g>
+      <g id="copyFrom" style="opacity:0;visibility:hidden">
+        <rect x="863" y="286" width="664" height="358" rx="12" fill="#11182B" opacity=".15"/>
+        <rect x="857" y="276" width="664" height="358" rx="12" fill="#FFFCF2" stroke="#8B969C" stroke-width="1.4"/>
+        <rect x="857" y="276" width="664" height="56" rx="10" fill="#E1E2D9"/>
+        <circle cx="881" cy="303" r="5" fill="#FF755B"/>
+        <circle cx="899" cy="303" r="5" fill="#F4C980"/>
+        <circle cx="917" cy="303" r="5" fill="#A5DCC0"/>
+        <text x="943" y="312" fill="#1B2031" font-size="24" font-weight="680" font-family="Inter,Arial,Pitch Han,sans-serif">退货需求.md</text>
+        <text x="1405" y="311" fill="#747E88" font-size="24" font-weight="640" font-family="monospace,Pitch Han">MD</text>
+        <text x="895" y="390" fill="#216852" font-size="24" font-weight="640" font-family="monospace,Pitch Han">退款流程  /  节点</text>
+        <text x="892" y="464" fill="#1B2031" font-size="34" font-weight="740" font-family="Inter,Arial,Pitch Han,sans-serif">仓库签收 → 质检 → 退款</text>
+      </g>
+      <g id="copiedQC" style="opacity:0;visibility:hidden">
+        <rect x="92" y="552" width="679" height="54" rx="5" fill="#374B47"/>
+        <text x="109" y="591" fill="#A5DCC0" font-size="29" font-weight="690" font-family="monospace,Pitch Han">04  &lt;strong&gt;质检&lt;/strong&gt;</text>
+      </g>
+      <path d="M1146 492 Q1146 675 781 677 Q559 678 539 618" fill="none" stroke="#216852" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" id="copyLoop" pathLength="1"/>
+    </svg>
+  </div>
+  <div class="take" id="s7Templates" style="display:none">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" class="picture">
+      <defs><pattern id="vmTemplatesgrid" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M32 0 H0 V32" fill="none" stroke="#8A99AE" stroke-width="1"/></pattern>
+   <linearGradient id="vmTemplatesshade"><stop stop-color="#0C1422" stop-opacity=".96"/><stop offset=".36" stop-color="#0C1422" stop-opacity=".78"/><stop offset=".72" stop-color="#0C1422" stop-opacity="0"/></linearGradient>
+   <linearGradient id="vmTemplatesfade" x1="0" y1="0" x2="0" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#111B2B" stop-opacity=".02"/><stop offset="1" stop-color="#111B2B" stop-opacity=".92"/></linearGradient>
+   <radialGradient id="vmTemplatesstage" cx=".6" cy=".38" r=".83"><stop stop-color="#3C4867"/><stop offset=".65" stop-color="#202A40"/><stop offset="1" stop-color="#131B2C"/></radialGradient></defs>
+      <rect x="0" y="0" width="1600" height="900" rx="0" fill="#111A2A"/>
+      <rect x="0" y="0" width="1600" height="900" rx="0" fill="url(#vmTemplatesgrid)" opacity=".12"/>
+      <text x="81" y="104" fill="#A5DCC0" font-size="29" font-weight="640" font-family="monospace,Pitch Han">Cepheus</text>
+      <text x="76" y="207" fill="#FFFDF6" font-size="76" font-weight="840" font-family="Inter,Arial,Pitch Han,sans-serif" letter-spacing="-2.6">内置呈现模板</text>
+      <g id="galleryFlow" style="opacity:0;visibility:hidden">
+        <rect x="86" y="292" width="454" height="350" rx="14" fill="#11182B" opacity=".15"/>
+        <rect x="80" y="282" width="454" height="350" rx="14" fill="#EFF2E5" stroke="#8B969C" stroke-width="1.4"/>
+        <text x="107" y="349" fill="#1B2031" font-size="44" font-weight="780" font-family="Inter,Arial,Pitch Han,sans-serif">流程图</text>
+        <text x="500" y="346" fill="#216852" font-size="24" font-weight="620" text-anchor="end" font-family="monospace,Pitch Han">flow</text>
+        <path d="M107 379 L505 379" fill="none" stroke="#AAB7AC" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+        <rect x="106" y="428" width="122" height="54" rx="7" fill="#F5F0E3" stroke="#91A294" stroke-width="1.4"/>
+        <text x="167.0" y="464.72" fill="#1B2031" font-size="24" font-weight="730" text-anchor="middle" font-family="Inter,Arial,Pitch Han,sans-serif">仓库收货</text>
+        <rect x="256" y="428" width="78" height="54" rx="7" fill="#C9E3D3" stroke="#91A294" stroke-width="1.4"/>
+        <text x="295.0" y="464.72" fill="#1B2031" font-size="24" font-weight="730" text-anchor="middle" font-family="Inter,Arial,Pitch Han,sans-serif">质检</text>
+        <rect x="365" y="428" width="140" height="54" rx="7" fill="#F5F0E3" stroke="#91A294" stroke-width="1.4"/>
+        <text x="435.0" y="464.72" fill="#1B2031" font-size="24" font-weight="730" text-anchor="middle" font-family="Inter,Arial,Pitch Han,sans-serif">发起退款</text>
+        <rect x="212" y="537" width="166" height="54" rx="7" fill="#E6E4DC" stroke="#91A294" stroke-width="1.4"/>
+        <text x="295.0" y="573.72" fill="#1B2031" font-size="24" font-weight="730" text-anchor="middle" font-family="Inter,Arial,Pitch Han,sans-serif">关闭申请</text>
+        <path d="M229 455 h25 m-8 -6 8 6 -8 6 M335 455 h28 m-8 -6 8 6 -8 6" fill="none" stroke="#216852" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" id="galleryFlowLine" pathLength="1"/>
+        <path d="M295 485 v49 m-7 -8 7 8 7 -8" fill="none" stroke="#216852" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" id="galleryFlowFork" pathLength="1"/>
+      </g>
+      <g id="galleryTable" style="opacity:0;visibility:hidden">
+        <rect x="579" y="292" width="454" height="350" rx="14" fill="#11182B" opacity=".15"/>
+        <rect x="573" y="282" width="454" height="350" rx="14" fill="#F3EBDC" stroke="#8B969C" stroke-width="1.4"/>
+        <text x="600" y="349" fill="#1B2031" font-size="44" font-weight="780" font-family="Inter,Arial,Pitch Han,sans-serif">表格</text>
+        <text x="993" y="346" fill="#216852" font-size="24" font-weight="620" text-anchor="end" font-family="monospace,Pitch Han">table</text>
+        <path d="M600 379 L998 379" fill="none" stroke="#AAB7AC" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+        <rect x="599" y="404" width="403" height="47" rx="5" fill="#DFE6DC"/>
+        <text x="612" y="435" fill="#216852" font-size="24" font-weight="640" font-family="monospace,Pitch Han">节点</text>
+        <text x="812" y="435" fill="#216852" font-size="24" font-weight="640" font-family="monospace,Pitch Han">角色</text>
+        <g id="presetRow0" style="opacity:0;visibility:hidden">
+          <text x="613" y="485" fill="#1B2031" font-size="27" font-weight="700" font-family="Inter,Arial,Pitch Han,sans-serif">仓库收货</text>
+          <text x="811" y="485" fill="#1B2031" font-size="27" font-weight="650" font-family="Inter,Arial,Pitch Han,sans-serif">仓储系统</text>
+          <path d="M600 501 L1001 501" fill="none" stroke="#C4C3AF" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+        </g>
+        <g id="presetRow1" style="opacity:0;visibility:hidden">
+          <text x="613" y="540" fill="#1B2031" font-size="27" font-weight="700" font-family="Inter,Arial,Pitch Han,sans-serif">发起退款</text>
+          <text x="811" y="540" fill="#1B2031" font-size="27" font-weight="650" font-family="Inter,Arial,Pitch Han,sans-serif">支付系统</text>
+          <path d="M600 556 L1001 556" fill="none" stroke="#C4C3AF" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+        </g>
+      </g>
+      <g id="galleryTimeline" style="opacity:0;visibility:hidden">
+        <rect x="1072" y="292" width="454" height="350" rx="14" fill="#11182B" opacity=".15"/>
+        <rect x="1066" y="282" width="454" height="350" rx="14" fill="#E8E9EF" stroke="#8B969C" stroke-width="1.4"/>
+        <text x="1093" y="349" fill="#1B2031" font-size="44" font-weight="780" font-family="Inter,Arial,Pitch Han,sans-serif">时间线</text>
+        <text x="1486" y="346" fill="#216852" font-size="24" font-weight="620" text-anchor="end" font-family="monospace,Pitch Han">timeline</text>
+        <path d="M1093 379 L1491 379" fill="none" stroke="#AAB7AC" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+        <path d="M1116 479 H1468" fill="none" stroke="#617DA2" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" id="galleryTimeLine" pathLength="1"/>
+        <g id="milestone0" style="opacity:0;visibility:hidden">
+          <circle cx="1126" cy="479" r="11" fill="#F8F6EE" stroke="#657A97" stroke-width="4"/>
+          <path d="M1126 492 L1126 513" fill="none" stroke="#657A97" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+          <text x="1126" y="552" fill="#1B2031" font-size="27" font-weight="720" text-anchor="middle" font-family="Inter,Arial,Pitch Han,sans-serif">立项</text>
+        </g>
+        <g id="milestone1" style="opacity:0;visibility:hidden">
+          <circle cx="1290" cy="479" r="11" fill="#F8F6EE" stroke="#657A97" stroke-width="4"/>
+          <path d="M1290 492 L1290 513" fill="none" stroke="#657A97" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+          <text x="1290" y="552" fill="#1B2031" font-size="27" font-weight="720" text-anchor="middle" font-family="Inter,Arial,Pitch Han,sans-serif">联调</text>
+        </g>
+        <g id="milestone2" style="opacity:0;visibility:hidden">
+          <circle cx="1455" cy="479" r="11" fill="#F8F6EE" stroke="#216852" stroke-width="4"/>
+          <path d="M1455 492 L1455 513" fill="none" stroke="#216852" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+          <text x="1455" y="552" fill="#1B2031" font-size="27" font-weight="720" text-anchor="middle" font-family="Inter,Arial,Pitch Han,sans-serif">发布</text>
+        </g>
+      </g>
+      <g id="pickedOutline" style="opacity:0;visibility:hidden">
+        <rect x="77" y="278" width="460" height="357" rx="16" fill="none" stroke="#A5DCC0" stroke-width="6"/>
+        <path d="M477 296 l10 11 20 -23" fill="none" stroke="#216852" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+      </g>
+      <g id="pickedSpec" style="opacity:0;visibility:hidden">
+        <rect x="82" y="666" width="452" height="69" rx="11" fill="#213C39" stroke="#81AC98" stroke-width="1.5"/>
+        <text x="111" y="710" fill="#A5DCC0" font-size="30" font-weight="640" font-family="monospace,Pitch Han">presentation: flow</text>
+      </g>
+      <g id="choosePointer" style="opacity:0;visibility:hidden">
+        <g transform="translate(412 598) rotate(0) scale(0.77)">
+          <path d="M0 0 L5 52 L19 38 L31 62 L42 56 L30 34 L53 32 Z" fill="#FFFDF6" stroke="#1B2031" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+        </g>
+      </g>
+    </svg>
+  </div>
+  <div class="take" id="s7Cut4" style="display:none">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" class="picture">
+      <defs><pattern id="vmCanvasgrid" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M32 0 H0 V32" fill="none" stroke="#8A99AE" stroke-width="1"/></pattern>
+   <linearGradient id="vmCanvasshade"><stop stop-color="#0C1422" stop-opacity=".96"/><stop offset=".36" stop-color="#0C1422" stop-opacity=".78"/><stop offset=".72" stop-color="#0C1422" stop-opacity="0"/></linearGradient>
+   <linearGradient id="vmCanvasfade" x1="0" y1="0" x2="0" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#111B2B" stop-opacity=".02"/><stop offset="1" stop-color="#111B2B" stop-opacity=".92"/></linearGradient>
+   <radialGradient id="vmCanvasstage" cx=".6" cy=".38" r=".83"><stop stop-color="#3C4867"/><stop offset=".65" stop-color="#202A40"/><stop offset="1" stop-color="#131B2C"/></radialGradient></defs>
+      <rect x="0" y="0" width="1600" height="900" rx="0" fill="#111A2A"/>
+      <rect x="0" y="0" width="1600" height="900" rx="0" fill="url(#vmCanvasgrid)" opacity=".12"/>
+      <text x="77" y="101" fill="#A5DCC0" font-size="25" font-weight="640" font-family="monospace,Pitch Han">Cepheus  /  退款流程</text>
+      <text x="73" y="193" fill="#FFFDF6" font-size="64" font-weight="840" font-family="Inter,Arial,Pitch Han,sans-serif" letter-spacing="-2.6">视图模型把事实绑到模板上。</text>
+      <g id="modelEditor" style="opacity:0;visibility:hidden">
+        <rect x="80" y="239" width="763" height="506" rx="12" fill="#11182B" opacity=".15"/>
+        <rect x="74" y="229" width="763" height="506" rx="12" fill="#1C263B" stroke="#8B969C" stroke-width="1.4"/>
+        <rect x="74" y="229" width="763" height="56" rx="10" fill="#303D56"/>
+        <circle cx="98" cy="256" r="5" fill="#FF755B"/>
+        <circle cx="116" cy="256" r="5" fill="#F4C980"/>
+        <circle cx="134" cy="256" r="5" fill="#A5DCC0"/>
+        <text x="160" y="265" fill="#FFFDF6" font-size="24" font-weight="680" font-family="Inter,Arial,Pitch Han,sans-serif">return-flow.cepv</text>
+        <text x="721" y="264" fill="#A8B4ED" font-size="24" font-weight="640" font-family="monospace,Pitch Han">VM</text>
+        <text x="109" y="327" fill="#A6B8CB" font-size="24" font-weight="620" font-family="monospace,Pitch Han">01</text>
+        <text x="175.0" y="327" fill="#F5F0E3" font-size="28" font-weight="690" font-family="monospace,Pitch Han">ViewModel 七天退款流程图</text>
+        <g id="vmMark1" style="opacity:0;visibility:hidden">
+          <rect x="92" y="340" width="723" height="39" rx="6" fill="#614C42"/>
+        </g>
+        <text x="109" y="369" fill="#A6B8CB" font-size="24" font-weight="620" font-family="monospace,Pitch Han">02</text>
+        <text x="195.0" y="369" fill="#FFC4A0" font-size="28" font-weight="690" font-family="monospace,Pitch Han">presentation: flow</text>
+        <text x="109" y="411" fill="#A6B8CB" font-size="24" font-weight="620" font-family="monospace,Pitch Han">03</text>
+        <text x="195.0" y="411" fill="#F5F0E3" font-size="28" font-weight="690" font-family="monospace,Pitch Han">nodes:</text>
+        <g id="vmMark3" style="opacity:0;visibility:hidden">
+          <rect x="92" y="424" width="723" height="39" rx="6" fill="#345447"/>
+        </g>
+        <text x="109" y="453" fill="#A6B8CB" font-size="24" font-weight="620" font-family="monospace,Pitch Han">04</text>
+        <text x="215.0" y="453" fill="#A5DCC0" font-size="28" font-weight="690" font-family="monospace,Pitch Han">type: 节点</text>
+        <text x="109" y="495" fill="#A6B8CB" font-size="24" font-weight="620" font-family="monospace,Pitch Han">05</text>
+        <text x="215.0" y="495" fill="#F5F0E3" font-size="28" font-weight="690" font-family="monospace,Pitch Han">sort: order</text>
+        <text x="109" y="537" fill="#A6B8CB" font-size="24" font-weight="620" font-family="monospace,Pitch Han">06</text>
+        <text x="195.0" y="537" fill="#F5F0E3" font-size="28" font-weight="690" font-family="monospace,Pitch Han">edges:</text>
+        <g id="vmMark6" style="opacity:0;visibility:hidden">
+          <rect x="92" y="550" width="723" height="39" rx="6" fill="#345447"/>
+        </g>
+        <text x="109" y="579" fill="#A6B8CB" font-size="24" font-weight="620" font-family="monospace,Pitch Han">07</text>
+        <text x="215.0" y="579" fill="#A5DCC0" font-size="28" font-weight="690" font-family="monospace,Pitch Han">from: relations</text>
+        <g id="vmMark7" style="opacity:0;visibility:hidden">
+          <rect x="92" y="592" width="723" height="39" rx="6" fill="#345447"/>
+        </g>
+        <text x="109" y="621" fill="#A6B8CB" font-size="24" font-weight="620" font-family="monospace,Pitch Han">08</text>
+        <text x="195.0" y="621" fill="#A5DCC0" font-size="28" font-weight="690" font-family="monospace,Pitch Han">label: $id</text>
+        <text x="109" y="663" fill="#A6B8CB" font-size="24" font-weight="620" font-family="monospace,Pitch Han">09</text>
+        <text x="195.0" y="663" fill="#F5F0E3" font-size="28" font-weight="690" font-family="monospace,Pitch Han">summary: 说明</text>
+      </g>
+      <g id="modelPreview" style="opacity:0;visibility:hidden">
+        <rect x="897" y="239" width="633" height="506" rx="12" fill="#11182B" opacity=".15"/>
+        <rect x="891" y="229" width="633" height="506" rx="12" fill="#FFFCF2" stroke="#8B969C" stroke-width="1.4"/>
+        <rect x="891" y="229" width="633" height="56" rx="10" fill="#E1E2D9"/>
+        <circle cx="915" cy="256" r="5" fill="#FF755B"/>
+        <circle cx="933" cy="256" r="5" fill="#F4C980"/>
+        <circle cx="951" cy="256" r="5" fill="#A5DCC0"/>
+        <text x="977" y="265" fill="#1B2031" font-size="24" font-weight="680" font-family="Inter,Arial,Pitch Han,sans-serif">退款流程图 · 局部</text>
+        <text x="1408" y="264" fill="#747E88" font-size="24" font-weight="640" font-family="monospace,Pitch Han">FLOW</text>
+        <g id="queryCount" style="opacity:0;visibility:hidden">
+          <text x="921" y="325" fill="#216852" font-size="25" font-weight="640" font-family="monospace,Pitch Han">节点与关系</text>
+          <text x="1494" y="325" fill="#566C61" font-size="25" font-weight="640" text-anchor="end" font-family="Inter,Arial,Pitch Han,sans-serif">9 个节点 · 8 条关系</text>
+        </g>
+        <g id="wireMount0" style="opacity:0;visibility:hidden">
+          <path d="M1212 397 V420 m-7 -8 7 8 7 -8" fill="none" stroke="#216852" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round" id="liveEdge0" pathLength="1"/>
+        </g>
+        <g id="wireMount1" style="opacity:0;visibility:hidden">
+          <path d="M1212 481 V497 Q1212 507 1199 507 H1064 Q1053 507 1053 520 V552 m-7 -8 7 8 7 -8" fill="none" stroke="#216852" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round" id="liveEdge1" pathLength="1"/>
+        </g>
+        <g id="wireMount2" style="opacity:0;visibility:hidden">
+          <path d="M1212 481 V497 Q1212 507 1225 507 H1364 Q1375 507 1375 520 V552 m-7 -8 7 8 7 -8" fill="none" stroke="#216852" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round" id="liveEdge2" pathLength="1"/>
+        </g>
+        <g id="vmBox0" style="opacity:0;visibility:hidden">
+          <rect x="1110" y="343" width="204" height="51" rx="8" fill="#ECEBDD" stroke="#839B88" stroke-width="2"/>
+        </g>
+        <g id="vmLabel0" style="opacity:0;visibility:hidden">
+          <text x="1212.0" y="377.935" fill="#214E40" font-size="28" font-weight="750" text-anchor="middle" font-family="Inter,Arial,Pitch Han,sans-serif">仓库收货</text>
+        </g>
+        <g id="vmBox1" style="opacity:0;visibility:hidden">
+          <rect x="1090" y="426" width="244" height="54" rx="8" fill="#CEE4D2" stroke="#839B88" stroke-width="2"/>
+        </g>
+        <g id="vmLabel1" style="opacity:0;visibility:hidden">
+          <text x="1212.0" y="462.99" fill="#214E40" font-size="28" font-weight="750" text-anchor="middle" font-family="Inter,Arial,Pitch Han,sans-serif">质检</text>
+        </g>
+        <g id="newNodeLabel" style="opacity:0;visibility:hidden">
+          <text x="1212.0" y="462.99" fill="#194635" font-size="28" font-weight="780" text-anchor="middle" font-family="Inter,Arial,Pitch Han,sans-serif">开箱质检</text>
+        </g>
+        <g id="vmBox2" style="opacity:0;visibility:hidden">
+          <rect x="956" y="556" width="194" height="54" rx="8" fill="#ECEBDD" stroke="#839B88" stroke-width="2"/>
+        </g>
+        <g id="vmLabel2" style="opacity:0;visibility:hidden">
+          <text x="1053.0" y="592.99" fill="#214E40" font-size="28" font-weight="750" text-anchor="middle" font-family="Inter,Arial,Pitch Han,sans-serif">发起退款</text>
+        </g>
+        <g id="vmBox3" style="opacity:0;visibility:hidden">
+          <rect x="1274" y="556" width="203" height="54" rx="8" fill="#ECEBDD" stroke="#839B88" stroke-width="2"/>
+        </g>
+        <g id="vmLabel3" style="opacity:0;visibility:hidden">
+          <text x="1375.5" y="592.99" fill="#214E40" font-size="28" font-weight="750" text-anchor="middle" font-family="Inter,Arial,Pitch Han,sans-serif">关闭申请</text>
+        </g>
+        <g id="edgeLabels" style="opacity:0;visibility:hidden">
+          <text x="1089" y="544" fill="#506B58" font-size="24" font-weight="660" font-family="Inter,Arial,Pitch Han,sans-serif">通过</text>
+          <text x="1305" y="544" fill="#506B58" font-size="24" font-weight="660" font-family="Inter,Arial,Pitch Han,sans-serif">不通过</text>
+        </g>
+        <g id="labelBinding" style="opacity:0;visibility:hidden">
+          <path d="M816 625 H879 Q900 625 919 597 L996 484 Q1016 454 1042 454 H1089" fill="none" stroke="#A5DCC0" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" id="bindingCurve" pathLength="1"/>
+        </g>
+        <g id="factSource" style="opacity:0;visibility:hidden">
+          <rect x="910" y="644" width="594" height="69" rx="8" fill="#DEEBDF" stroke="#9DB9A0" stroke-width="1.4"/>
+          <text x="925" y="687" fill="#216852" font-size="25" font-weight="640" font-family="monospace,Pitch Han">return-flow.cep</text>
+          <path d="M1167 656 L1167 699" fill="none" stroke="#94A799" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+          <g id="oldFactLabel">
+            <text x="1190" y="689" fill="#1B2031" font-size="28" font-weight="720" font-family="monospace,Pitch Han">节点  质检</text>
+          </g>
+          <g id="newFactLabel" style="opacity:0;visibility:hidden">
+            <text x="1190" y="689" fill="#216852" font-size="28" font-weight="755" font-family="monospace,Pitch Han">节点  开箱质检</text>
+          </g>
+        </g>
+        <g id="nodePulse" style="opacity:0;visibility:hidden">
+          <rect x="1087" y="423" width="250" height="60" rx="9" fill="none" stroke="#216852" stroke-width="4"/>
+        </g>
+      </g>
+    </svg>
+  </div>
+  <div class="take" id="s7Cut5" style="display:none">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" class="picture">
+      <defs>
+        <pattern id="s7Cut5grid" width="32" height="32" patternUnits="userSpaceOnUse">
+          <path d="M32 0 H0 V32" fill="none" stroke="#8A99AE" stroke-width="1"/>
+        </pattern>
+        <linearGradient id="s7Cut5shade">
+          <stop stop-color="#0C1422" stop-opacity=".96"/>
+          <stop offset=".36" stop-color="#0C1422" stop-opacity=".78"/>
+          <stop offset=".72" stop-color="#0C1422" stop-opacity="0"/>
+        </linearGradient>
+        <linearGradient id="s7Cut5fade" x1="0" y1="0" x2="0" y2="1" gradientUnits="objectBoundingBox">
+          <stop stop-color="#111B2B" stop-opacity=".02"/>
+          <stop offset="1" stop-color="#111B2B" stop-opacity=".92"/>
+        </linearGradient>
+        <radialGradient id="s7Cut5stage" cx=".6" cy=".38" r=".83">
+          <stop stop-color="#3C4867"/>
+          <stop offset=".65" stop-color="#202A40"/>
+          <stop offset="1" stop-color="#131B2C"/>
+        </radialGradient>
+      </defs>
+      <rect x="0" y="0" width="1600" height="900" rx="0" fill="#111A2A"/>
+      <rect x="0" y="0" width="1600" height="900" rx="0" fill="url(#s7Cut5grid)" opacity=".12"/>
+      <rect x="54" y="57" width="1492" height="697" rx="24" fill="#212D43" stroke="#748297" stroke-width="2"/>
+      <rect x="71" y="72" width="1458" height="666" rx="15" fill="none" stroke="#465770" stroke-width="2"/>
+      <circle cx="81" cy="87" r="5" fill="#8F9BA4"/>
+      <path d="M78 88 L84 86" fill="none" stroke="#111A2A" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+      <circle cx="1518" cy="87" r="5" fill="#8F9BA4"/>
+      <path d="M1515 88 L1521 86" fill="none" stroke="#111A2A" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+      <circle cx="81" cy="725" r="5" fill="#8F9BA4"/>
+      <path d="M78 726 L84 724" fill="none" stroke="#111A2A" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+      <circle cx="1518" cy="725" r="5" fill="#8F9BA4"/>
+      <path d="M1515 726 L1521 724" fill="none" stroke="#111A2A" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+      <text x="105" y="131" fill="#A5DCC0" font-size="24" font-weight="640" font-family="monospace,Pitch Han">完整绘图文件  /  cl100k_base</text>
+      <text x="102" y="228" fill="#FFFDF6" font-size="66" font-weight="840" font-family="Inter,Arial,Pitch Han,sans-serif" letter-spacing="-2.6">画同一张图，要写多少？</text>
+      <text x="143" y="335" fill="#FFFDF6" font-size="31" font-weight="730" font-family="Inter,Arial,Pitch Han,sans-serif">.cepv  ·  选模板、查询、绑定</text>
+      <rect x="143" y="358" width="1080" height="39" rx="4" fill="#151D2D"/>
+      <path d="M143.0 403 L143.0 420" fill="none" stroke="#8D9EAC" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M233.0 403 L233.0 413" fill="none" stroke="#8D9EAC" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M323.0 403 L323.0 413" fill="none" stroke="#8D9EAC" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M413.0 403 L413.0 420" fill="none" stroke="#8D9EAC" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M503.0 403 L503.0 413" fill="none" stroke="#8D9EAC" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M593.0 403 L593.0 413" fill="none" stroke="#8D9EAC" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M683.0 403 L683.0 420" fill="none" stroke="#8D9EAC" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M773.0 403 L773.0 413" fill="none" stroke="#8D9EAC" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M863.0 403 L863.0 413" fill="none" stroke="#8D9EAC" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M953.0 403 L953.0 420" fill="none" stroke="#8D9EAC" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M1043.0 403 L1043.0 413" fill="none" stroke="#8D9EAC" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M1133.0 403 L1133.0 413" fill="none" stroke="#8D9EAC" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M1223.0 403 L1223.0 420" fill="none" stroke="#8D9EAC" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <rect x="143" y="358" width="46.8" height="39" rx="3" fill="#A5DCC0" id="presetStrip"/>
+      <text x="1452" y="392" fill="#A5DCC0" font-size="56" font-weight="750" text-anchor="end" font-family="monospace,Pitch Han" id="presetCount">0</text>
+      <text x="143" y="517" fill="#FFFDF6" font-size="31" font-weight="730" font-family="Inter,Arial,Pitch Han,sans-serif">HTML  ·  重新生成整张图</text>
+      <rect x="143" y="540" width="1080" height="39" rx="4" fill="#151D2D"/>
+      <path d="M143.0 585 L143.0 602" fill="none" stroke="#8D9EAC" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M233.0 585 L233.0 595" fill="none" stroke="#8D9EAC" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M323.0 585 L323.0 595" fill="none" stroke="#8D9EAC" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M413.0 585 L413.0 602" fill="none" stroke="#8D9EAC" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M503.0 585 L503.0 595" fill="none" stroke="#8D9EAC" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M593.0 585 L593.0 595" fill="none" stroke="#8D9EAC" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M683.0 585 L683.0 602" fill="none" stroke="#8D9EAC" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M773.0 585 L773.0 595" fill="none" stroke="#8D9EAC" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M863.0 585 L863.0 595" fill="none" stroke="#8D9EAC" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M953.0 585 L953.0 602" fill="none" stroke="#8D9EAC" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M1043.0 585 L1043.0 595" fill="none" stroke="#8D9EAC" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M1133.0 585 L1133.0 595" fill="none" stroke="#8D9EAC" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M1223.0 585 L1223.0 602" fill="none" stroke="#8D9EAC" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <rect x="143" y="540" width="1032.3" height="39" rx="3" fill="#FFC4A0" id="htmlStrip"/>
+      <text x="1452" y="574" fill="#FFC4A0" font-size="56" font-weight="750" text-anchor="end" font-family="monospace,Pitch Han" id="htmlCount">0</text>
+      <g id="tokenSavings" style="opacity:0;visibility:hidden">
+        <text x="1452" y="682" fill="#A5DCC0" font-size="37" font-weight="770" text-anchor="end" font-family="Inter,Arial,Pitch Han,sans-serif">少写 95.5%</text>
+      </g>
+    </svg>
+  </div>
+  <div class="take" id="s7Cut6" style="display:none">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" class="picture">
+      <defs>
+        <pattern id="s7Cut6grid" width="32" height="32" patternUnits="userSpaceOnUse">
+          <path d="M32 0 H0 V32" fill="none" stroke="#8A99AE" stroke-width="1"/>
+        </pattern>
+        <linearGradient id="s7Cut6shade">
+          <stop stop-color="#0C1422" stop-opacity=".96"/>
+          <stop offset=".36" stop-color="#0C1422" stop-opacity=".78"/>
+          <stop offset=".72" stop-color="#0C1422" stop-opacity="0"/>
+        </linearGradient>
+        <linearGradient id="s7Cut6fade" x1="0" y1="0" x2="0" y2="1" gradientUnits="objectBoundingBox">
+          <stop stop-color="#111B2B" stop-opacity=".02"/>
+          <stop offset="1" stop-color="#111B2B" stop-opacity=".92"/>
+        </linearGradient>
+        <radialGradient id="s7Cut6stage" cx=".6" cy=".38" r=".83">
+          <stop stop-color="#3C4867"/>
+          <stop offset=".65" stop-color="#202A40"/>
+          <stop offset="1" stop-color="#131B2C"/>
+        </radialGradient>
+      </defs>
+      <rect x="0" y="0" width="1600" height="900" rx="0" fill="#F5F0E3"/>
+      <rect x="0" y="0" width="1600" height="900" rx="0" fill="url(#s7Cut6grid)" opacity=".12"/>
+      <text x="83" y="110" fill="#216852" font-size="24" font-weight="640" font-family="monospace,Pitch Han">下一轮 / 两份文件都读入</text>
+      <text x="78" y="204" fill="#1B2031" font-size="70" font-weight="840" font-family="Inter,Arial,Pitch Han,sans-serif" letter-spacing="-2.6">占多少上下文？</text>
+      <text x="82" y="364" fill="#1B2031" font-size="38" font-weight="760" font-family="monospace,Pitch Han">MD + HTML</text>
+      <rect x="391" y="325" width="1050" height="64" rx="4" fill="#D9DDD6"/>
+      <rect x="391" y="325" width="441.74" height="64" rx="3" fill="#E5AE8C" id="plainA"/>
+      <rect x="832.74" y="325" width="608.26" height="64" rx="3" fill="#FF755B" id="plainB"/>
+      <text x="391" y="431" fill="#1B2031" font-size="24" font-weight="640" font-family="monospace,Pitch Han">需求 833   +   HTML 1,147</text>
+      <text x="1444" y="304" fill="#1B2031" font-size="34" font-weight="730" text-anchor="end" font-family="monospace,Pitch Han">1,980 tokens</text>
+      <text x="82" y="566" fill="#1B2031" font-size="38" font-weight="760" font-family="monospace,Pitch Han">CEP + CEPV</text>
+      <rect x="391" y="527" width="1050" height="64" rx="4" fill="#D9DDD6"/>
+      <rect x="391" y="527" width="224.85" height="64" rx="3" fill="#88BCA5" id="boundA"/>
+      <rect x="615.85" y="527" width="27.58" height="64" rx="3" fill="#216852" id="boundB"/>
+      <text x="391" y="633" fill="#1B2031" font-size="24" font-weight="640" font-family="monospace,Pitch Han">事实 424   +   绑定 52</text>
+      <text x="1444" y="506" fill="#1B2031" font-size="34" font-weight="730" text-anchor="end" font-family="monospace,Pitch Han">476 tokens</text>
+      <g id="memPct" style="opacity:0;visibility:hidden">
+        <rect x="925" y="652" width="518" height="44" rx="22" fill="#A5DCC0"/>
+        <text x="1184.0" y="682" fill="#1B2031" font-size="26" font-weight="740" text-anchor="middle" font-family="Inter,Arial,Pitch Han,sans-serif">476 ÷ 1,980 = 24.0%</text>
+      </g>
+    </svg>
+  </div>
+  <div class="take" id="s7Cut7" style="display:none">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" class="picture">
+      <defs>
+        <pattern id="s7Cut7grid" width="32" height="32" patternUnits="userSpaceOnUse">
+          <path d="M32 0 H0 V32" fill="none" stroke="#8A99AE" stroke-width="1"/>
+        </pattern>
+        <linearGradient id="s7Cut7shade">
+          <stop stop-color="#0C1422" stop-opacity=".96"/>
+          <stop offset=".36" stop-color="#0C1422" stop-opacity=".78"/>
+          <stop offset=".72" stop-color="#0C1422" stop-opacity="0"/>
+        </linearGradient>
+        <linearGradient id="s7Cut7fade" x1="0" y1="0" x2="0" y2="1" gradientUnits="objectBoundingBox">
+          <stop stop-color="#111B2B" stop-opacity=".02"/>
+          <stop offset="1" stop-color="#111B2B" stop-opacity=".92"/>
+        </linearGradient>
+        <radialGradient id="s7Cut7stage" cx=".6" cy=".38" r=".83">
+          <stop stop-color="#3C4867"/>
+          <stop offset=".65" stop-color="#202A40"/>
+          <stop offset="1" stop-color="#131B2C"/>
+        </radialGradient>
+      </defs>
+      <rect x="0" y="0" width="1600" height="900" rx="0" fill="#111A2A"/>
+      <rect x="0" y="0" width="1600" height="900" rx="0" fill="url(#s7Cut7grid)" opacity=".12"/>
+      <rect x="54" y="57" width="1492" height="697" rx="24" fill="#212D43" stroke="#748297" stroke-width="2"/>
+      <rect x="71" y="72" width="1458" height="666" rx="15" fill="none" stroke="#465770" stroke-width="2"/>
+      <circle cx="81" cy="87" r="5" fill="#8F9BA4"/>
+      <path d="M78 88 L84 86" fill="none" stroke="#111A2A" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+      <circle cx="1518" cy="87" r="5" fill="#8F9BA4"/>
+      <path d="M1515 88 L1521 86" fill="none" stroke="#111A2A" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+      <circle cx="81" cy="725" r="5" fill="#8F9BA4"/>
+      <path d="M78 726 L84 724" fill="none" stroke="#111A2A" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+      <circle cx="1518" cy="725" r="5" fill="#8F9BA4"/>
+      <path d="M1515 726 L1521 724" fill="none" stroke="#111A2A" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+      <text x="108" y="133" fill="#A5DCC0" font-size="24" font-weight="640" font-family="monospace,Pitch Han">输出时间估算 / 同为 50 token/s</text>
+      <text x="104" y="225" fill="#FFFDF6" font-size="63" font-weight="840" font-family="Inter,Arial,Pitch Han,sans-serif" letter-spacing="-2.6">两台计时器，同时启动。</text>
+      <circle cx="320" cy="460" r="123" fill="none" stroke="#8493A5" stroke-width="2"/>
+      <path d="M430.0 460.0 L443.0 460.0" fill="none" stroke="#8493A5" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M437.35 472.33 L442.33 472.86" fill="none" stroke="#8493A5" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M435.42 484.53 L440.31 485.57" fill="none" stroke="#8493A5" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M432.22 496.46 L436.98 498.01" fill="none" stroke="#8493A5" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M427.8 507.99 L432.37 510.03" fill="none" stroke="#8493A5" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M415.26 515.0 L426.52 521.5" fill="none" stroke="#8493A5" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M415.46 529.36 L419.51 532.3" fill="none" stroke="#8493A5" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M407.69 538.96 L411.41 542.3" fill="none" stroke="#8493A5" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M398.96 547.69 L402.3 551.41" fill="none" stroke="#8493A5" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M389.36 555.46 L392.3 559.51" fill="none" stroke="#8493A5" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M375.0 555.26 L381.5 566.52" fill="none" stroke="#8493A5" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M367.99 567.8 L370.03 572.37" fill="none" stroke="#8493A5" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M356.46 572.22 L358.01 576.98" fill="none" stroke="#8493A5" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M344.53 575.42 L345.57 580.31" fill="none" stroke="#8493A5" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M332.33 577.35 L332.86 582.33" fill="none" stroke="#8493A5" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M320.0 570.0 L320.0 583.0" fill="none" stroke="#8493A5" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M307.67 577.35 L307.14 582.33" fill="none" stroke="#8493A5" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M295.47 575.42 L294.43 580.31" fill="none" stroke="#8493A5" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M283.54 572.22 L281.99 576.98" fill="none" stroke="#8493A5" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M272.01 567.8 L269.97 572.37" fill="none" stroke="#8493A5" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M265.0 555.26 L258.5 566.52" fill="none" stroke="#8493A5" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M250.64 555.46 L247.7 559.51" fill="none" stroke="#8493A5" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M241.04 547.69 L237.7 551.41" fill="none" stroke="#8493A5" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M232.31 538.96 L228.59 542.3" fill="none" stroke="#8493A5" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M224.54 529.36 L220.49 532.3" fill="none" stroke="#8493A5" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M224.74 515.0 L213.48 521.5" fill="none" stroke="#8493A5" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M212.2 507.99 L207.63 510.03" fill="none" stroke="#8493A5" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M207.78 496.46 L203.02 498.01" fill="none" stroke="#8493A5" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M204.58 484.53 L199.69 485.57" fill="none" stroke="#8493A5" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M202.65 472.33 L197.67 472.86" fill="none" stroke="#8493A5" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M210.0 460.0 L197.0 460.0" fill="none" stroke="#8493A5" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M202.65 447.67 L197.67 447.14" fill="none" stroke="#8493A5" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M204.58 435.47 L199.69 434.43" fill="none" stroke="#8493A5" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M207.78 423.54 L203.02 421.99" fill="none" stroke="#8493A5" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M212.2 412.01 L207.63 409.97" fill="none" stroke="#8493A5" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M224.74 405.0 L213.48 398.5" fill="none" stroke="#8493A5" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M224.54 390.64 L220.49 387.7" fill="none" stroke="#8493A5" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M232.31 381.04 L228.59 377.7" fill="none" stroke="#8493A5" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M241.04 372.31 L237.7 368.59" fill="none" stroke="#8493A5" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M250.64 364.54 L247.7 360.49" fill="none" stroke="#8493A5" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M265.0 364.74 L258.5 353.48" fill="none" stroke="#8493A5" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M272.01 352.2 L269.97 347.63" fill="none" stroke="#8493A5" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M283.54 347.78 L281.99 343.02" fill="none" stroke="#8493A5" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M295.47 344.58 L294.43 339.69" fill="none" stroke="#8493A5" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M307.67 342.65 L307.14 337.67" fill="none" stroke="#8493A5" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M320.0 350.0 L320.0 337.0" fill="none" stroke="#8493A5" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M332.33 342.65 L332.86 337.67" fill="none" stroke="#8493A5" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M344.53 344.58 L345.57 339.69" fill="none" stroke="#8493A5" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M356.46 347.78 L358.01 343.02" fill="none" stroke="#8493A5" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M367.99 352.2 L370.03 347.63" fill="none" stroke="#8493A5" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M375.0 364.74 L381.5 353.48" fill="none" stroke="#8493A5" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M389.36 364.54 L392.3 360.49" fill="none" stroke="#8493A5" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M398.96 372.31 L402.3 368.59" fill="none" stroke="#8493A5" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M407.69 381.04 L411.41 377.7" fill="none" stroke="#8493A5" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M415.46 390.64 L419.51 387.7" fill="none" stroke="#8493A5" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M415.26 405.0 L426.52 398.5" fill="none" stroke="#8493A5" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M427.8 412.01 L432.37 409.97" fill="none" stroke="#8493A5" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M432.22 423.54 L436.98 421.99" fill="none" stroke="#8493A5" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M435.42 435.47 L440.31 434.43" fill="none" stroke="#8493A5" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M437.35 447.67 L442.33 447.14" fill="none" stroke="#8493A5" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+      <circle cx="320" cy="460" r="105" fill="#192235"/>
+      <g id="htmlHand">
+        <path d="M320 471 V368" fill="none" stroke="#FFC4A0" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+        <circle cx="320" cy="460" r="9" fill="#FFC4A0"/>
+      </g>
+      <text x="320" y="639" fill="#FFFDF6" font-size="31" font-weight="700" text-anchor="middle" font-family="Inter,Arial,Pitch Han,sans-serif">HTML</text>
+      <text x="320" y="681" fill="#FFC4A0" font-size="24" font-weight="650" text-anchor="middle" font-family="monospace,Pitch Han">1,147 token</text>
+      <text x="482" y="453" fill="#FFC4A0" font-size="56" font-weight="760" font-family="monospace,Pitch Han" id="htmlClock">0.00</text>
+      <text x="487" y="493" fill="#D4DAE2" font-size="28" font-weight="650" font-family="Inter,Arial,Pitch Han,sans-serif">秒</text>
+      <circle cx="970" cy="460" r="123" fill="none" stroke="#8493A5" stroke-width="2"/>
+      <path d="M1080.0 460.0 L1093.0 460.0" fill="none" stroke="#8493A5" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M1087.35 472.33 L1092.33 472.86" fill="none" stroke="#8493A5" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M1085.42 484.53 L1090.31 485.57" fill="none" stroke="#8493A5" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M1082.22 496.46 L1086.98 498.01" fill="none" stroke="#8493A5" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M1077.8 507.99 L1082.37 510.03" fill="none" stroke="#8493A5" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M1065.26 515.0 L1076.52 521.5" fill="none" stroke="#8493A5" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M1065.46 529.36 L1069.51 532.3" fill="none" stroke="#8493A5" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M1057.69 538.96 L1061.41 542.3" fill="none" stroke="#8493A5" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M1048.96 547.69 L1052.3 551.41" fill="none" stroke="#8493A5" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M1039.36 555.46 L1042.3 559.51" fill="none" stroke="#8493A5" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M1025.0 555.26 L1031.5 566.52" fill="none" stroke="#8493A5" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M1017.99 567.8 L1020.03 572.37" fill="none" stroke="#8493A5" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M1006.46 572.22 L1008.01 576.98" fill="none" stroke="#8493A5" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M994.53 575.42 L995.57 580.31" fill="none" stroke="#8493A5" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M982.33 577.35 L982.86 582.33" fill="none" stroke="#8493A5" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M970.0 570.0 L970.0 583.0" fill="none" stroke="#8493A5" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M957.67 577.35 L957.14 582.33" fill="none" stroke="#8493A5" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M945.47 575.42 L944.43 580.31" fill="none" stroke="#8493A5" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M933.54 572.22 L931.99 576.98" fill="none" stroke="#8493A5" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M922.01 567.8 L919.97 572.37" fill="none" stroke="#8493A5" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M915.0 555.26 L908.5 566.52" fill="none" stroke="#8493A5" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M900.64 555.46 L897.7 559.51" fill="none" stroke="#8493A5" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M891.04 547.69 L887.7 551.41" fill="none" stroke="#8493A5" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M882.31 538.96 L878.59 542.3" fill="none" stroke="#8493A5" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M874.54 529.36 L870.49 532.3" fill="none" stroke="#8493A5" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M874.74 515.0 L863.48 521.5" fill="none" stroke="#8493A5" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M862.2 507.99 L857.63 510.03" fill="none" stroke="#8493A5" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M857.78 496.46 L853.02 498.01" fill="none" stroke="#8493A5" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M854.58 484.53 L849.69 485.57" fill="none" stroke="#8493A5" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M852.65 472.33 L847.67 472.86" fill="none" stroke="#8493A5" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M860.0 460.0 L847.0 460.0" fill="none" stroke="#8493A5" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M852.65 447.67 L847.67 447.14" fill="none" stroke="#8493A5" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M854.58 435.47 L849.69 434.43" fill="none" stroke="#8493A5" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M857.78 423.54 L853.02 421.99" fill="none" stroke="#8493A5" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M862.2 412.01 L857.63 409.97" fill="none" stroke="#8493A5" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M874.74 405.0 L863.48 398.5" fill="none" stroke="#8493A5" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M874.54 390.64 L870.49 387.7" fill="none" stroke="#8493A5" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M882.31 381.04 L878.59 377.7" fill="none" stroke="#8493A5" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M891.04 372.31 L887.7 368.59" fill="none" stroke="#8493A5" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M900.64 364.54 L897.7 360.49" fill="none" stroke="#8493A5" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M915.0 364.74 L908.5 353.48" fill="none" stroke="#8493A5" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M922.01 352.2 L919.97 347.63" fill="none" stroke="#8493A5" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M933.54 347.78 L931.99 343.02" fill="none" stroke="#8493A5" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M945.47 344.58 L944.43 339.69" fill="none" stroke="#8493A5" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M957.67 342.65 L957.14 337.67" fill="none" stroke="#8493A5" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M970.0 350.0 L970.0 337.0" fill="none" stroke="#8493A5" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M982.33 342.65 L982.86 337.67" fill="none" stroke="#8493A5" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M994.53 344.58 L995.57 339.69" fill="none" stroke="#8493A5" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M1006.46 347.78 L1008.01 343.02" fill="none" stroke="#8493A5" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M1017.99 352.2 L1020.03 347.63" fill="none" stroke="#8493A5" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M1025.0 364.74 L1031.5 353.48" fill="none" stroke="#8493A5" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M1039.36 364.54 L1042.3 360.49" fill="none" stroke="#8493A5" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M1048.96 372.31 L1052.3 368.59" fill="none" stroke="#8493A5" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M1057.69 381.04 L1061.41 377.7" fill="none" stroke="#8493A5" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M1065.46 390.64 L1069.51 387.7" fill="none" stroke="#8493A5" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M1065.26 405.0 L1076.52 398.5" fill="none" stroke="#8493A5" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M1077.8 412.01 L1082.37 409.97" fill="none" stroke="#8493A5" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M1082.22 423.54 L1086.98 421.99" fill="none" stroke="#8493A5" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M1085.42 435.47 L1090.31 434.43" fill="none" stroke="#8493A5" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M1087.35 447.67 L1092.33 447.14" fill="none" stroke="#8493A5" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+      <circle cx="970" cy="460" r="105" fill="#192235"/>
+      <g id="ceHand">
+        <path d="M970 471 V368" fill="none" stroke="#A5DCC0" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+        <circle cx="970" cy="460" r="9" fill="#A5DCC0"/>
+      </g>
+      <text x="970" y="639" fill="#FFFDF6" font-size="31" font-weight="700" text-anchor="middle" font-family="Inter,Arial,Pitch Han,sans-serif">内置绑定</text>
+      <text x="970" y="681" fill="#A5DCC0" font-size="24" font-weight="650" text-anchor="middle" font-family="monospace,Pitch Han">52 token</text>
+      <text x="1132" y="453" fill="#A5DCC0" font-size="56" font-weight="760" font-family="monospace,Pitch Han" id="ceClock">0.00</text>
+      <text x="1137" y="493" fill="#D4DAE2" font-size="28" font-weight="650" font-family="Inter,Arial,Pitch Han,sans-serif">秒</text>
+      <path d="M798 309 L798 649" fill="none" stroke="#52637A" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+      <text x="110" y="709" fill="#D4DAE2" font-size="24" font-weight="640" font-family="monospace,Pitch Han">仅计生成画图代码  /  计时演示 5×</text>
+    </svg>
+  </div>
+  </div>
+  <script>
+    const tl=gsap.timeline({paused:true});
+    tl.set('#s7Cut1', {display:'none'}, 5.19);
+    tl.set('#s7Cut2', {display:'block'}, 5.19);
+    tl.set('#s7Cut2', {display:'none'}, 11.78);
+    tl.set('#s7Cut3', {display:'block'}, 11.78);
+    tl.set('#s7Cut3', {display:'none'}, 17.085);
+    tl.set('#s7Templates', {display:'block'}, 17.085);
+    tl.set('#s7Templates', {display:'none'}, 23.325);
+    tl.set('#s7Cut4', {display:'block'}, 23.325);
+    tl.set('#s7Cut4', {display:'none'}, 36.755);
+    tl.set('#s7Cut5', {display:'block'}, 36.755);
+    tl.set('#s7Cut5', {display:'none'}, 43.46);
+    tl.set('#s7Cut6', {display:'block'}, 43.46);
+    tl.set('#s7Cut6', {display:'none'}, 48.41);
+    tl.set('#s7Cut7', {display:'block'}, 48.41);
+    tl.set('#mdFactStrip, #ceFactStrip, #presetStrip, #htmlStrip', {scaleX:0,transformOrigin:'left center'}, 0);
+    tl.fromTo('#priorFlow', {scale:1.16,x:124,y:-32,svgOrigin:'490 455'}, {scale:1,x:0,y:0,duration:0.82,ease:'power2.inOut',immediateRender:false}, 0);
+    tl.set('#bonusWire0', {strokeDasharray:1,strokeDashoffset:1}, 0);
+    tl.to('#bonusWire0', {strokeDashoffset:0,duration:0.4,ease:'power2.inOut'}, 0.48);
+    tl.set('#bonusWire1', {strokeDasharray:1,strokeDashoffset:1}, 0);
+    tl.to('#bonusWire1', {strokeDashoffset:0,duration:0.4,ease:'power2.inOut'}, 0.79);
+    tl.set('#extraMeasure', {strokeDasharray:1,strokeDashoffset:1}, 0);
+    tl.to('#extraMeasure', {strokeDashoffset:0,duration:0.45,ease:'power2.inOut'}, 2.13);
+    tl.fromTo('#sideGain', {x:38,y:10,autoAlpha:0}, {x:0,y:0,autoAlpha:1,duration:0.58,ease:'power2.out',immediateRender:false}, 2.41);
+    tl.fromTo('#mdFactStrip', {scaleX:.001,transformOrigin:'left center'}, {scaleX:1,duration:1.31,ease:'none',immediateRender:false}, 5.69);
+    { const readout = document.querySelector('#mdFactCount'); const counter = {value:0};
+      tl.to(counter, {value:833,duration:1.31,ease:'none',onUpdate(){readout.textContent=counter.value.toLocaleString('en-US',{minimumFractionDigits:0,maximumFractionDigits:0});}}, 5.69); }
+    tl.fromTo('#ceFactStrip', {scaleX:.001,transformOrigin:'left center'}, {scaleX:1,duration:1.19,ease:'none',immediateRender:false}, 7.88);
+    { const readout = document.querySelector('#ceFactCount'); const counter = {value:0};
+      tl.to(counter, {value:424,duration:1.19,ease:'none',onUpdate(){readout.textContent=counter.value.toLocaleString('en-US',{minimumFractionDigits:0,maximumFractionDigits:0});}}, 7.88); }
+    tl.fromTo('#layoutCode', {x:-19,y:8,autoAlpha:0}, {x:0,y:0,autoAlpha:1,duration:0.48,ease:'power2.out',immediateRender:false}, 11.92);
+    tl.fromTo('#copyFrom', {x:29,y:0,autoAlpha:0}, {x:0,y:0,autoAlpha:1,duration:0.5,ease:'power2.out',immediateRender:false}, 12.56);
+    tl.set('#copyLoop', {strokeDasharray:1,strokeDashoffset:1}, 0);
+    tl.to('#copyLoop', {strokeDashoffset:0,duration:0.76,ease:'power2.inOut'}, 14.15);
+    tl.fromTo('#copiedQC', {x:0,y:-12,autoAlpha:0}, {x:0,y:0,autoAlpha:1,duration:0.36,ease:'power2.out',immediateRender:false}, 14.81);
+    tl.fromTo('#galleryFlow', {x:-20,y:20,autoAlpha:0}, {x:0,y:0,autoAlpha:1,duration:0.48,ease:'power2.out',immediateRender:false}, 17.11);
+    tl.fromTo('#galleryTable', {x:0,y:22,autoAlpha:0}, {x:0,y:0,autoAlpha:1,duration:0.48,ease:'power2.out',immediateRender:false}, 17.255);
+    tl.fromTo('#galleryTimeline', {x:25,y:24,autoAlpha:0}, {x:0,y:0,autoAlpha:1,duration:0.48,ease:'power2.out',immediateRender:false}, 17.395);
+    tl.set('#galleryFlowLine', {strokeDasharray:1,strokeDashoffset:1}, 0);
+    tl.to('#galleryFlowLine', {strokeDashoffset:0,duration:0.54,ease:'power2.inOut'}, 17.595);
+    tl.set('#galleryFlowFork', {strokeDasharray:1,strokeDashoffset:1}, 0);
+    tl.to('#galleryFlowFork', {strokeDashoffset:0,duration:0.34,ease:'power2.inOut'}, 18.125);
+    tl.fromTo('#presetRow0', {x:-10,y:0,autoAlpha:0}, {x:0,y:0,autoAlpha:1,duration:0.34,ease:'power2.out',immediateRender:false}, 17.855);
+    tl.fromTo('#presetRow1', {x:-10,y:0,autoAlpha:0}, {x:0,y:0,autoAlpha:1,duration:0.34,ease:'power2.out',immediateRender:false}, 18.165);
+    tl.set('#galleryTimeLine', {strokeDasharray:1,strokeDashoffset:1}, 0);
+    tl.to('#galleryTimeLine', {strokeDashoffset:0,duration:0.8,ease:'power2.inOut'}, 17.945);
+    tl.fromTo('#milestone0', {x:0,y:9,autoAlpha:0}, {x:0,y:0,autoAlpha:1,duration:0.26,ease:'power2.out',immediateRender:false}, 18.185);
+    tl.fromTo('#milestone1', {x:0,y:9,autoAlpha:0}, {x:0,y:0,autoAlpha:1,duration:0.26,ease:'power2.out',immediateRender:false}, 18.395);
+    tl.fromTo('#milestone2', {x:0,y:9,autoAlpha:0}, {x:0,y:0,autoAlpha:1,duration:0.26,ease:'power2.out',immediateRender:false}, 18.605);
+    tl.fromTo('#choosePointer', {x:45,y:25,autoAlpha:0}, {x:0,y:0,autoAlpha:1,duration:0.23,ease:'power2.out',immediateRender:false}, 20.535);
+    tl.to('#choosePointer', {x:-46,y:-35,duration:0.46,ease:'power2.out'}, 20.795);
+    tl.fromTo('#pickedOutline', {x:0,y:0,autoAlpha:0}, {x:0,y:0,autoAlpha:1,duration:0.21,ease:'power2.out',immediateRender:false}, 21.075);
+    tl.fromTo('#pickedSpec', {x:0,y:-10,autoAlpha:0}, {x:0,y:0,autoAlpha:1,duration:0.36,ease:'power2.out',immediateRender:false}, 21.195);
+    tl.to('#galleryTable', {opacity:.64,duration:0.5,ease:'power2.inOut'}, 21.085);
+    tl.to('#galleryTimeline', {opacity:.64,duration:0.5,ease:'power2.inOut'}, 21.085);
+    tl.to('#choosePointer', {autoAlpha:0,duration:0.24}, 21.665);
+    tl.fromTo('#modelEditor', {x:-30,y:10,autoAlpha:0}, {x:0,y:0,autoAlpha:1,duration:0.39,ease:'power2.out',immediateRender:false}, 23.33);
+    tl.fromTo('#modelPreview', {x:32,y:8,autoAlpha:0}, {x:0,y:0,autoAlpha:1,duration:0.39,ease:'power2.out',immediateRender:false}, 23.425);
+    tl.fromTo('#vmBox0', {x:0,y:6,autoAlpha:0}, {x:0,y:0,autoAlpha:1,duration:0.3,ease:'power2.out',immediateRender:false}, 23.665);
+    tl.fromTo('#vmBox1', {x:0,y:6,autoAlpha:0}, {x:0,y:0,autoAlpha:1,duration:0.3,ease:'power2.out',immediateRender:false}, 23.73);
+    tl.fromTo('#vmBox2', {x:0,y:6,autoAlpha:0}, {x:0,y:0,autoAlpha:1,duration:0.3,ease:'power2.out',immediateRender:false}, 23.795);
+    tl.fromTo('#vmBox3', {x:0,y:6,autoAlpha:0}, {x:0,y:0,autoAlpha:1,duration:0.3,ease:'power2.out',immediateRender:false}, 23.86);
+    tl.fromTo('#vmMark1', {x:0,y:0,autoAlpha:0}, {x:0,y:0,autoAlpha:1,duration:0.34,ease:'power2.out',immediateRender:false}, 24.805);
+    tl.fromTo('#queryCount', {x:0,y:5,autoAlpha:0}, {x:0,y:0,autoAlpha:1,duration:0.26,ease:'power2.out',immediateRender:false}, 26.225);
+    tl.fromTo('#vmMark3', {x:0,y:0,autoAlpha:0}, {x:0,y:0,autoAlpha:1,duration:0.28,ease:'power2.out',immediateRender:false}, 26.305);
+    tl.fromTo('#vmMark6', {x:0,y:0,autoAlpha:0}, {x:0,y:0,autoAlpha:1,duration:0.28,ease:'power2.out',immediateRender:false}, 26.485);
+    tl.fromTo('#wireMount0', {x:0,y:0,autoAlpha:0}, {x:0,y:0,autoAlpha:1,duration:0.02,ease:'power2.out',immediateRender:false}, 26.515);
+    tl.set('#liveEdge0', {strokeDasharray:1,strokeDashoffset:1}, 0);
+    tl.to('#liveEdge0', {strokeDashoffset:0,duration:0.43,ease:'power2.inOut'}, 26.515);
+    tl.fromTo('#wireMount1', {x:0,y:0,autoAlpha:0}, {x:0,y:0,autoAlpha:1,duration:0.02,ease:'power2.out',immediateRender:false}, 26.645);
+    tl.set('#liveEdge1', {strokeDasharray:1,strokeDashoffset:1}, 0);
+    tl.to('#liveEdge1', {strokeDashoffset:0,duration:0.43,ease:'power2.inOut'}, 26.645);
+    tl.fromTo('#wireMount2', {x:0,y:0,autoAlpha:0}, {x:0,y:0,autoAlpha:1,duration:0.02,ease:'power2.out',immediateRender:false}, 26.775);
+    tl.set('#liveEdge2', {strokeDasharray:1,strokeDashoffset:1}, 0);
+    tl.to('#liveEdge2', {strokeDashoffset:0,duration:0.43,ease:'power2.inOut'}, 26.775);
+    tl.fromTo('#edgeLabels', {x:0,y:6,autoAlpha:0}, {x:0,y:0,autoAlpha:1,duration:0.25,ease:'power2.out',immediateRender:false}, 27.045);
+    tl.fromTo('#vmMark7', {x:0,y:0,autoAlpha:0}, {x:0,y:0,autoAlpha:1,duration:0.27,ease:'power2.out',immediateRender:false}, 27.875);
+    tl.fromTo('#labelBinding', {x:0,y:0,autoAlpha:0}, {x:0,y:0,autoAlpha:1,duration:0.04,ease:'power2.out',immediateRender:false}, 27.995);
+    tl.set('#bindingCurve', {strokeDasharray:1,strokeDashoffset:1}, 0);
+    tl.to('#bindingCurve', {strokeDashoffset:0,duration:0.71,ease:'power2.inOut'}, 27.995);
+    tl.fromTo('#vmLabel0', {x:0,y:4,autoAlpha:0}, {x:0,y:0,autoAlpha:1,duration:0.34,ease:'power2.out',immediateRender:false}, 28.525);
+    tl.fromTo('#vmLabel1', {x:0,y:4,autoAlpha:0}, {x:0,y:0,autoAlpha:1,duration:0.34,ease:'power2.out',immediateRender:false}, 28.645);
+    tl.fromTo('#vmLabel2', {x:0,y:4,autoAlpha:0}, {x:0,y:0,autoAlpha:1,duration:0.34,ease:'power2.out',immediateRender:false}, 28.765);
+    tl.fromTo('#vmLabel3', {x:0,y:4,autoAlpha:0}, {x:0,y:0,autoAlpha:1,duration:0.34,ease:'power2.out',immediateRender:false}, 28.885);
+    tl.to('#labelBinding', {autoAlpha:0,duration:0.35}, 30.655);
+    tl.fromTo('#factSource', {x:0,y:9,autoAlpha:0}, {x:0,y:0,autoAlpha:1,duration:0.36,ease:'power2.out',immediateRender:false}, 32.255);
+    tl.to('#oldFactLabel', {autoAlpha:0,duration:0.1}, 34.265);
+    tl.fromTo('#newFactLabel', {x:7,y:0,autoAlpha:0}, {x:0,y:0,autoAlpha:1,duration:0.2,ease:'power2.out',immediateRender:false}, 34.375);
+    tl.to('#vmLabel1', {autoAlpha:0,duration:0.1}, 35.175);
+    tl.fromTo('#newNodeLabel', {x:0,y:4,autoAlpha:0}, {x:0,y:0,autoAlpha:1,duration:0.26,ease:'power2.out',immediateRender:false}, 35.285);
+    tl.fromTo('#nodePulse', {x:0,y:0,autoAlpha:0}, {x:0,y:0,autoAlpha:1,duration:0.25,ease:'power2.out',immediateRender:false}, 35.285);
+    tl.to('#nodePulse', {autoAlpha:0,duration:0.38}, 35.985);
+    tl.fromTo('#presetStrip', {scaleX:.001,transformOrigin:'left center'}, {scaleX:1,duration:0.67,ease:'none',immediateRender:false}, 37.345);
+    { const readout = document.querySelector('#presetCount'); const counter = {value:0};
+      tl.to(counter, {value:52,duration:0.67,ease:'none',onUpdate(){readout.textContent=counter.value.toLocaleString('en-US',{minimumFractionDigits:0,maximumFractionDigits:0});}}, 37.345); }
+    tl.fromTo('#htmlStrip', {scaleX:.001,transformOrigin:'left center'}, {scaleX:1,duration:1.55,ease:'none',immediateRender:false}, 39.95);
+    { const readout = document.querySelector('#htmlCount'); const counter = {value:0};
+      tl.to(counter, {value:1147,duration:1.55,ease:'none',onUpdate(){readout.textContent=counter.value.toLocaleString('en-US',{minimumFractionDigits:0,maximumFractionDigits:0});}}, 39.95); }
+    tl.fromTo('#tokenSavings', {x:0,y:15,autoAlpha:0}, {x:0,y:0,autoAlpha:1,duration:0.39,ease:'power2.out',immediateRender:false}, 42.1);
+    tl.fromTo('#plainA', {scaleX:.001,transformOrigin:'left center'}, {scaleX:1,duration:0.76,ease:'power2.inOut',immediateRender:false}, 43.72);
+    tl.set('#plainB', {scaleX:0,transformOrigin:'left center'}, 0);
+    tl.to('#plainB', {scaleX:1,duration:0.73,ease:'power2.inOut'}, 44.46);
+    tl.fromTo('#boundA', {scaleX:.001,transformOrigin:'left center'}, {scaleX:1,duration:0.76,ease:'power2.inOut',immediateRender:false}, 44.24);
+    tl.set('#boundB', {scaleX:0,transformOrigin:'left center'}, 0);
+    tl.to('#boundB', {scaleX:1,duration:0.73,ease:'power2.inOut'}, 44.98);
+    tl.fromTo('#memPct', {x:18,y:0,autoAlpha:0}, {x:0,y:0,autoAlpha:1,duration:0.4,ease:'power2.out',immediateRender:false}, 46.77);
+    { const readout = document.querySelector('#htmlClock'); const counter = {value:0};
+      tl.to(counter, {value:22.94,duration:4.588,ease:'none',onUpdate(){readout.textContent=counter.value.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});}}, 49.79); }
+    tl.fromTo('#htmlHand', {rotation:0,svgOrigin:'320 460'}, {rotation:137.64,duration:4.588,ease:'none',immediateRender:false}, 49.79);
+    { const readout = document.querySelector('#ceClock'); const counter = {value:0};
+      tl.to(counter, {value:1.04,duration:0.208,ease:'none',onUpdate(){readout.textContent=counter.value.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});}}, 49.79); }
+    tl.fromTo('#ceHand', {rotation:0,svgOrigin:'970 460'}, {rotation:6.24,duration:0.208,ease:'none',immediateRender:false}, 49.79);
+    window.__timelines=window.__timelines||{};
+    window.__timelines['s7-cost']=tl;
+  </script>
+</template>

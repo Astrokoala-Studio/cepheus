@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>项目进度 · 任务手牌</title>
+  <style>
+    :root { color-scheme:dark; --felt:#173b36; --ink:#172e2d; --ivory:#fff3d8; --gold:#eac982; --mint:#a4d8c0; --soft:#bdcfbd; }
+    * { box-sizing:border-box; }
+    body { margin:0; color:var(--ivory); background:radial-gradient(ellipse at 32% -12%,#31594e 0,transparent 58%),var(--felt); font-family:Inter,Arial,"Noto Sans CJK SC",sans-serif; }
+    main { max-width:1480px; min-height:100vh; margin:auto; padding:26px 36px 20px; }
+    header { display:flex; align-items:center; justify-content:space-between; gap:24px; }
+    h1 { margin:0; font-size:clamp(30px,3.6vw,52px); font-weight:800; letter-spacing:-.065em; line-height:1.25; }
+    small,.code,.deck-count,.card-meta,.hours { font-family:ui-monospace,monospace,"Noto Sans CJK SC"; }
+    .edition { display:flex; align-items:center; gap:11px; margin-bottom:4px; color:var(--gold); font-size:17px; font-weight:650; letter-spacing:.05em; }
+    .edition::before { content:""; display:block; width:30px; height:2px; background:currentColor; }
+    .progress { min-width:220px; }
+    .progress-line { display:flex; justify-content:space-between; gap:10px; align-items:baseline; color:var(--soft); font-size:16px; }
+    .progress-line output { color:var(--ivory); font:700 28px/1.25 ui-monospace,monospace; }
+    progress { display:block; width:100%; height:7px; border:0; margin:8px 0 0; border-radius:2px; overflow:hidden; background:#49695e; }
+    progress::-webkit-progress-bar { background:#49695e; }
+    progress::-webkit-progress-value { background:var(--gold); transition:width .75s ease; }
+    .table { margin-top:22px; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); border-block:1px solid #749083; }
+    .lane { min-width:0; padding:16px 20px 20px; }
+    .lane:first-child { padding-left:0; }
+    .lane:last-child { padding-right:0; }
+    .lane + .lane { border-left:1px solid #58776a; }
+    .lane h2 { margin:0 0 13px; display:flex; align-items:center; gap:9px; color:#e4efdd; font-size:21px; font-weight:620; }
+    .lane h2::before { content:""; width:10px; height:10px; border:1px solid #c3ceba; transform:rotate(45deg); }
+    .lane[data-state="进行中"] h2::before { background:var(--gold); border-color:var(--gold); }
+    .lane[data-state="已完成"] h2::before { background:var(--mint); border-color:var(--mint); border-radius:100%; }
+    .deck-count { margin-left:auto; color:#cfdfce; font-size:18px; }
+    .cards { min-height:254px; display:flex; flex-direction:column; gap:9px; }
+    .cards:empty { border:1px dashed #90a497; border-radius:12px; display:grid; place-items:center; }
+    .cards:empty::after { content:"没有任务"; font-size:17px; color:#b9cbbd; }
+    .card { position:relative; isolation:isolate; min-width:0; padding:13px 17px 14px; color:var(--ink); background:#f5e5c0; border:1px solid #162d26; border-radius:12px; box-shadow:2px 5px 0 #17332d,2px 6px 0 #6b8975; }
+    .card::before { content:""; position:absolute; inset:5px; z-index:-1; border:1px solid #536c5c77; border-radius:8px; }
+    .card[data-module="支付"] { background:#eac797; }
+    .card[data-module="前端"] { background:#d3e2c6; }
+    .card-meta { display:flex; justify-content:space-between; font-weight:700; font-size:15px; }
+    .art { height:94px; display:block; width:100%; margin:8px auto; }
+    .art * { vector-effect:non-scaling-stroke; }
+    .card h3 { margin:4px 0 9px; font-size:clamp(22px,2.8vw,42px); line-height:1.2; letter-spacing:-.05em; overflow-wrap:anywhere; }
+    .card-foot { display:flex; justify-content:space-between; align-items:baseline; padding-top:7px; border-top:1px solid #718575; font-size:16px; }
+    .hours { font-size:23px; line-height:1; }
+    .lane[data-state="已完成"] .card { display:grid; grid-template-columns:59px minmax(0,1fr); column-gap:10px; align-items:center; padding:13px 15px; }
+    .lane[data-state="已完成"] .card-meta { grid-column:1 / -1; }
+    .lane[data-state="已完成"] .art { grid-row:2 / 4; width:61px; height:54px; margin:0; }
+    .lane[data-state="已完成"] h3 { font-size:26px; margin:4px 0 1px; }
+    .lane[data-state="已完成"] .card-foot { padding:0; border:0; justify-content:start; gap:9px; font-size:14px; }
+    .lane[data-state="已完成"] .hours { font-size:17px; }
+    footer { display:flex; justify-content:space-between; gap:10px; margin-top:12px; color:var(--soft); font-size:16px; }
+    #remaining { color:var(--ivory); }
+    @media(max-width:650px) {
+      main { padding:19px 15px; }
+      header { align-items:start; } .progress { min-width:100px; }
+      .table { display:block; } .lane,.lane:first-child,.lane:last-child { padding:14px 0; }
+      .lane + .lane { border-left:0; border-top:1px solid #58776a; }
+      .cards { min-height:62px; } .art { height:68px; } .card { max-width:100%; }
+      .progress-line { font-size:12px; } .progress-line output { font-size:20px; }
+    }
+    @media(prefers-reduced-motion:reduce) { progress::-webkit-progress-value { transition:none; } }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <div><small class="edition" id="edition"></small><h1>项目进度手牌</h1></div>
+      <div class="progress"><div class="progress-line"><span>版本完成度</span><output id="done" aria-live="polite">—</output></div><progress id="bar" max="1" value="0" aria-label="版本完成度"></progress></div>
+    </header>
+    <div class="table" id="table" aria-label="按状态分组的任务"></div>
+    <footer><span class="code">任务.cep</span><span id="remaining"></span></footer>
+    <p id="error" role="alert" hidden></p>
+  </main>
+  <script type="application/cepheus+json">
+    {
+      "format":"cepheus.presentation","version":1,"id":"release-hand","title":"项目进度手牌",
+      "data":{
+        "tasks":{"query":{"from":"objects","type":"任务","select":["$id","序号","模块","状态","剩余工时"]}},
+        "release":{"query":{"from":"objects","type":"迭代","select":["$id","版本"]},"limit":1}
+      },"views":[]
+    }
+  </script>
+  <script type="module">
+    import { connect } from "/cepheus/client.js";
+    const table = document.querySelector("#table");
+    const make = (tag, className, text) => {
+      const node = document.createElement(tag);
+      if (className) node.className = className;
+      if (text !== undefined) node.textContent = text;
+      return node;
+    };
+    const artwork = {
+      "支付": '<path d="m29 60 53-31 46 22-53 32z" fill="#346858"/><path d="m29 48 53-31 46 22-53 32z" fill="#fff1cc"/><path d="m49 46 34-19 24 11-34 20z" fill="#e5af72"/><ellipse cx="103" cy="57" rx="18" ry="10" fill="#c98e59"/><path d="M85 51v6c0 7 35 7 36-1v-5" fill="#dca562"/><ellipse cx="103" cy="51" rx="18" ry="9" fill="#f4d27f"/>',
+      "仓储": '<path d="m45 34 35-19 38 19-38 21z" fill="#f1c171"/><path d="m45 34 35 21v31L45 65z" fill="#c99561"/><path d="m80 55 38-21v32L80 86z" fill="#e6ac69"/><path d="m58 27 36 20 9-5-37-20z" fill="#fff0cf"/><path d="M94 47v14l9-5V42" fill="#f2dead"/>',
+      "前端": '<rect x="38" y="22" width="84" height="60" rx="5" fill="#b4d1b6"/><path d="M39 38h82" fill="none"/><circle cx="47" cy="30" r="2"/><circle cx="54" cy="30" r="2"/><path d="m58 59 11 11 27-25" fill="none" stroke-width="4"/>'
+    };
+    function card(row) {
+      const [name, order, module, , hours] = row;
+      const node = make("article", "card");
+      node.dataset.id = name; node.dataset.module = module;
+      const meta = make("div","card-meta");
+      meta.append(make("span","",module),make("span","","№ " + String(order).padStart(2,"0")));
+      const art = document.createElementNS("http://www.w3.org/2000/svg","svg");
+      art.setAttribute("viewBox","0 0 160 100"); art.setAttribute("aria-hidden","true"); art.setAttribute("class","art");
+      const shape = Object.hasOwn(artwork,module) ? artwork[module] : '<path d="m54 52 26-24 26 24-26 24z" fill="#c4d9bd"/>';
+      art.innerHTML = '<g fill="#213b34" stroke="#26483e" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round">'+shape+'</g>';
+      const foot=make("div","card-foot");
+      foot.append(make("span","","剩余工时"),make("b","hours",Number.isFinite(hours) ? hours+" h" : "—"));
+      node.append(meta,art,make("h3","",name),foot);
+      return node;
+    }
+    function lane(state, rows) {
+      const section=make("section","lane"); section.dataset.state=state;
+      const title=make("h2","",state); title.append(make("span","deck-count",String(rows.length).padStart(2,"0")));
+      const cards=make("div","cards"); cards.append(...rows.map(card)); section.append(title,cards);
+      return section;
+    }
+    function paint({datasets}) {
+      const before=new Map([...table.querySelectorAll(".card")].map(c=>[c.dataset.id,c.getBoundingClientRect()]));
+      const rows=[...datasets.tasks.rows].sort((a,b)=>a[1]-b[1]);
+      const states=[...new Set(["待接手","进行中","已完成",...rows.map(row=>row[3])])];
+      table.replaceChildren(...states.map(state=>lane(state,rows.filter(row=>row[3]===state))));
+      if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        for (const next of table.querySelectorAll(".card")) {
+          const from=before.get(next.dataset.id); if (!from) continue;
+          const to=next.getBoundingClientRect(), dx=from.x-to.x, dy=from.y-to.y;
+          if (Math.abs(dx)+Math.abs(dy)<2) continue;
+          next.style.zIndex="2";
+          const flight=next.animate([{transform:"translate("+dx+"px,"+dy+"px) rotate(-3deg)"},{transform:"translate(0,0) rotate(0)"}],{duration:760,easing:"cubic-bezier(.21,.74,.22,1)"});
+          flight.onfinish=()=>next.style.removeProperty("z-index");
+        }
+      }
+      const completed=rows.filter(row=>row[3]==="已完成").length;
+      document.querySelector("#done").textContent=completed+" / "+rows.length;
+      const bar=document.querySelector("#bar"); bar.max=Math.max(1,rows.length); bar.value=completed;
+      document.querySelector("#edition").textContent=(datasets.release.rows[0]??[]).filter(Boolean).join("   /   ");
+      document.querySelector("#remaining").textContent=rows.every(row=>Number.isFinite(row[4])) ? "合计剩余  "+rows.reduce((total,row)=>total+row[4],0)+" h" : "";
+    }
+    try { await connect({onScene:paint}); }
+    catch (error) { const message=document.querySelector("#error"); message.hidden=false; message.textContent=error.message; }
+  </script>
+</body>
+</html>

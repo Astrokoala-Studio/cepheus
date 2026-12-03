@@ -1,37 +1,25 @@
-# Cepheus Pitch v3 — Final Review
+# 《先看见，再开工》审片
 
-## Delivery
+[完整成片，5 分 49.2 秒](https://github.com/Astrokoala-Studio/cepheus/releases/download/v1.0.0/cepheus-pitch-vibe.mp4) · [模板与视图模型，31.8 秒](renders/cepheus-pitch-viewmodel-excerpt.mp4) · [成片分镜](review/final-master-contact.jpg)
 
-- Final file: `cepheus-pitch-v3-final.mp4`
-- Duration: 389.0 s (6:29)
-- Picture: 1920×1080, 30 fps, H.264, yuv420p, BT.709
-- Audio: AAC-LC, 48 kHz, stereo, 192 kb/s
-- Loudness: −16.17 LUFS integrated
-- True peak: −1.41 dBTP
-- Loudness range: 7.20 LU
-- Decode check: passed with no FFmpeg errors
-- Final contact sheet: `review/final-master-contact.jpg`
+| 时间 | 看什么 |
+| --- | --- |
+| 0:00–1:16 | 按下开工赌的是 AI 补写的决定刚好合意。验收时刚签收就退款。1:01，你让 AI 改代码。1:05，旁白指出过时的文档一样很危险。下一位 AI 读了第十七页，把已经修好的代码改回签收就退款。 |
+| 1:16–1:31 | 以前在 PR 里审代码。现在 AI 写完整个应用，代码几乎没人逐行审了。评审点移到开工之前，文档里的“仓库签收即退款”被标出，开发者追问“为什么不等质检？”。 |
+| 1:31–1:58 | “重生之，我让 AI 给我画 HTML 流程图。”AI 画出精美的退货路线，开发者跟着箭头读，一眼发现款退了才验货。两张节点卡交换位置。 |
+| 1:58–2:37 | 直接切到两份文件。你看到的 HTML 已经改好，AI 下一轮打开的八千字需求文档还保留原条款。 |
+| 2:37–3:50 | “这个流程，我想只写一遍。于是我开发了 Cepheus。”产品稿和旧规则给同一个退款条件写了两个值。旁白问怎么发现这种矛盾，两份文件汇入编译器，画面报出退款条件冲突。随后展示诊断行号和内置视图更新。 |
+| 3:50–4:07 | 流程跟着需求走，AI 也顺带少写代码。先看两个输入文件，再看 AI 从头生成 HTML 时重复写了什么。 |
+| 4:07–4:46 | 从流程图、表格、时间线中选流程图。九行视图模型查询节点和关系，把节点名绑到标签上。只改事实，图上的字就从“质检”变成“开箱质检”。接着读出 52 和 1,147 个 token 的实测结果，再比较上下文和等速输出耗时。 |
+| 4:46–5:18 | 售后项目有一副自定义任务牌。真实页面订阅任务事实。退款接口从进行中改为已完成，剩余工时从 4 小时改成 0，卡牌移入完成区，进度从 1/3 升到 2/3。 |
+| 5:18–5:49 | 这次可以看 AI 做的流程图、翻任务牌，指出与预期不同的地方。收回到两件事，开工前与 AI 对齐，让项目知识有更好的文档格式。 |
 
-## Content QA
+## 核验
 
-- S1: 8,000-character document is visualized as one continuously scrolling long scroll; includes the “开工” gamble, AI code output, and token burn.
-- S2: explains why reading is avoided without blaming the viewer: stale docs, unknown entry point, contradictions, and lost project understanding.
-- S3: introduces MVVM in plain language, shows eight polished mock views, dissolves Markdown into CEP, and demonstrates compile-time conflict detection plus notification.
-- S4–S5: uses the return/refund case. The AI's first diagram incorrectly places refund before inspection; the viewer catches it and the fact is corrected.
-- S6: token/context/time comparison uses real sample counts: Markdown 833, CEP 414 (−50.3%); HTML 1,147, CEPV 52 (−95.5%); 1,095 fewer generated tokens and ~9.3 s estimated at 50 tok/s.
-- S7: directly answers “why not just ask AI for HTML?” and contrasts Markdown + HTML with CEP + CEPV, including instant view refresh.
-- S8: reuses the S3 view system to show one fact broadcast into eight views.
-- S10: closes on the two core values: alignment with AI and a better document format.
-
-## Audio QA
-
-- Voice: Xiaomi MiMo `mimo-v2.5-tts`, voice “白桦”.
-- Direction: confident sales/founder delivery, normal-to-brisk pace, not documentary.
-- Music and effects are mixed under the voice.
-- Final loudness normalization and true-peak limiting applied.
-
-## Known non-blocking notes
-
-- HyperFrames check: 0 errors; 78 lint warnings, 25 contrast warnings, 24 craft warnings remain, mainly from intentionally small mock UI text, scroll texture text, and editable ids.
-- Token benchmark is a real sample comparison, not a product performance promise.
-- Music attribution is recorded in `CREDITS.md` and should accompany any public repost.
+- 成片为 1920 × 1080、30 fps、10,476 帧，十个章节。立体声 AAC 为 48 kHz，音画均为 349.200 秒。审片摘录取自成片 4:02.0 至 4:33.8。两份视频均通过完整解码。
+- 配乐为秋成《We Never（若如初见）Vibe 氛围版》。按 400 毫秒响度窗测量对白与配乐，在对白高于 −33 LUFS 的窗口里，两者的响度差中位数为 18.1 LU。成片综合响度为 −16.12 LUFS，真峰值为 −1.64 dBTP。
+- 用小米 MiMo 白桦音色重录了内置呈现模板、查询和字段绑定的说明。成片和摘录均已核对这段口播以及“五十二个 token”的读法，125 条字幕与录音对时。
+- 在退货样例的副本中将旧规则改为仓库签收后，编译器实际返回 E_PROPERTY_CONFLICT，定位到产品稿和旧规则各自的第 2 行。
+- 退货样例由本分支的 Cepheus 实际查询出九个节点、八条关系，含质检通过和不通过两条分支。用 cl100k_base 重算，Markdown 需求文档为 833 token，CEP 流程事实为 424 token。完整绘图文件分别为 1,147 和 52 token。
+- 任务手牌实录只保存了一次事实文件。页面未刷新，退款接口移入完成区，总剩余工时从 10 小时变成 6 小时。桌面和窄屏均已核对。
+- HyperFrames 运行、布局、动作、对比度、可读性和音频检查通过。

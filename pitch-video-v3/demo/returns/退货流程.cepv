@@ -1,0 +1,9 @@
+ViewModel 退货流程
+  presentation: flow
+  nodes:
+    type: 节点
+    sort: order
+  edges:
+    from: relations
+  label: 名称
+  summary: 说明
