@@ -1,12 +1,7 @@
-***
-
+---
 name: cepheus
-
 description: Use Cepheus for quick communication, information exchange and alignment through minimal .cep models, runtime queries and reusable presentations. Select a presentation and write one .cepv ViewModel; use the standalone CLI, MCP or embedded web server.
-
-
-
-***
+---
 
 # Cepheus
 
@@ -94,6 +89,14 @@ not: copy records into static arrays; add model entities to arrange a page.
 
 keep: uncertainty, source evidence, and the distinction between ordering and causality.
 
+Migration — existing Markdown
+
+Read the source as a rendered document. Use its heading hierarchy, section order, tables, lists, and callouts to understand how readers navigate, compare, and interpret the content.
+
+Model the underlying facts, relationships, definitions, and evidence as structured `.cep` records and fields. Keep original wording where it is itself evidence, such as a quotation. Avoid copying the document wholesale into a text field or encoding visual formatting as model entities.
+
+Recreate meaningful grouping, reading order, and emphasis through the chosen presentation and its `.cepv` queries, mappings, and settings. When the user requests facts only, deliver the `.cep` model. When a rendered migration is requested, compare the result with the source and check that readers can still follow its key sections, comparisons, and references.
+
 Rule — flow edges
 
 
@@ -179,7 +182,7 @@ Guide
 
 ## Related skills
 
-Two public skills cover work this skill deliberately leaves out. They are separate installs, not dependencies, and neither replaces a presentation or renders a view.
+These optional skills are installed separately.
 
 html-artifact (Apache-2.0) → https://github.com/MVPavan/via/tree/main/.claude/skills/html-artifact
 
@@ -192,6 +195,10 @@ frontend-design (Apache-2.0, Anthropic) → https://github.com/anthropics/skills
 use: the surrounding product UI, or one custom view added through `references/views.md`, needs a deliberate visual direction and a type/palette plan.
 
 not: a license to build a landing page, dashboard or website inside a presentation; the view still reuses renderers and stays inside the compact layout.
+
+frontend-reference-hunt (Apache-2.0) → https://github.com/LucasSantana-Dev/frontend-reference-hunt
+
+use: the surrounding product UI or a custom view needs real-world visual references before design. Use the reference board to inform typography, palette, spacing, layout, and motion.
 
 ## Other harnesses
 
