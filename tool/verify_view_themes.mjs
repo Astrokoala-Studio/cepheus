@@ -51,8 +51,9 @@ try {
   await mkdir(path.join(root, 'other'));
   await writeFile(path.join(root, '.cepignore'), '/other/\n');
   await writeFile(path.join(root, 'other', 'facts.cep'), 'Task Other\n  label: Peer project\n  latitude: 40.75\n  longitude: -73.98\n');
-  await writeFile(path.join(root, 'other', 'table.cepv'), 'ViewModel Table\n  presentation: table\n  rows:\n    type: Task\n    fields: [label]\n');
+  await writeFile(path.join(root, 'other', 'table.cepv'), 'ViewModel Table\n  presentation: table\n  rows:\n    type: Task\n    fields: [label]\n  options:\n    showTitle: false\n');
   await writeFile(path.join(root, 'other', 'map.cepv'), 'ViewModel Map\n  presentation: map\n  places:\n    type: Task\n  options:\n    mapStyle: offline\n');
+  await writeFile(path.join(root, 'other', '无效.cepv'), 'ViewModel Invalid\n  presentation: invalid\n');
   const source = name => readFile(path.join(root, name + '.cepv'), 'utf8');
   const originals = await Promise.all(cases.map(([name]) => source(name)));
 
@@ -73,6 +74,7 @@ try {
     });
   }
   const select = tab => tab.locator('[data-theme-picker]');
+  const switcher = tab => tab.locator('[data-cepv-switcher]');
   const open = name => view.goto(base + 'present.html?' + new URLSearchParams({ project: '.', viewmodel: name + '.cepv' }));
   await home.goto(base + 'browser.html?project=other');
   await home.waitForSelector('.model-browser[aria-busy="false"] .mb-table');
@@ -89,6 +91,9 @@ try {
   for (const [name, selector, property, pseudo] of cases) {
     await open(name);
     await palette(view, 'tokyo-night');
+    await view.waitForFunction(() => document.querySelector('[data-cepv-switcher]:enabled'));
+    assert.ok(await switcher(view).isVisible());
+    assert.equal(await switcher(view).inputValue(), name + '.cepv');
     const mark = view.locator(selector).first();
     await mark.waitFor({state:'attached'});
     const node = await mark.elementHandle();
@@ -134,6 +139,26 @@ try {
   assert.deepEqual(await view.evaluate(k => JSON.parse(localStorage.getItem(k)), key),
     {locale:'zh', keep:42, theme:'synthwave-84'});
 
+  await view.setViewportSize({width:320,height:700});
+  await view.goto(base + 'present.html?project=other&viewmodel=table.cepv');
+  await view.locator('main[data-mode="table"]').waitFor();
+  assert.ok(await switcher(view).isVisible(), 'A ViewModel that hides its title still lets you switch');
+  await view.waitForFunction(() => document.querySelector('[data-cepv-switcher]:enabled'));
+  assert.deepEqual(await switcher(view).locator('option').evaluateAll(options => options.map(option => option.value)), ['table.cepv','map.cepv']);
+  assert.ok(await view.locator('body > header').evaluate(header => header.scrollWidth <= header.clientWidth));
+  await switcher(view).selectOption('map.cepv');
+  await view.locator('main[data-mode="map"]').waitFor();
+  assert.equal(new URL(view.url()).searchParams.get('project'), 'other');
+  assert.equal(new URL(view.url()).searchParams.get('viewmodel'), 'map.cepv');
+  await palette(view, 'synthwave-84');
+  await view.goBack();
+  assert.equal(await switcher(view).inputValue(), 'table.cepv');
+  await view.setViewportSize({width:1280,height:720});
+  await open('联调里程碑');
+  await switcher(view).selectOption('联调排期.cepv');
+  await view.locator('main[data-mode="gantt"]').waitFor();
+  assert.equal(new URL(view.url()).searchParams.get('viewmodel'), '联调排期.cepv');
+
   // Geographic overlays and the virtualized table use the same roles. Embedded
   // presentations get one live preference from their parent without extra chrome.
   for (const [file, selector, property] of [['map.cepv', '.pin', 'fill'], ['table.cepv', '.ct-bar', 'backgroundColor']]) {
@@ -148,6 +173,7 @@ try {
     const mark = frame.locator(selector).first();
     await mark.waitFor({state:'attached'});
     assert.ok(await frame.locator('[data-theme-picker]').isHidden());
+    assert.ok(await switcher(frame).isHidden());
     const synth = await markColor(mark, property);
     await select(home).selectOption('light');
     await frame.waitForFunction(() => document.documentElement.dataset.cepheusPalette === 'catppuccin-latte');

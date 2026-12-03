@@ -13,8 +13,6 @@
 }
 .theme-picker:hover { border-color: var(--cp-line-strong); color: var(--cp-fg) }
 .theme-picker:focus-visible { outline: 2px solid var(--cp-accent); outline-offset: 2px }
-header.picker-only { justify-content: flex-end; min-height: 36px; padding-block: 4px }
-header.picker-only > :not(.theme-picker) { display: none }
 @media (max-width: 470px) {
   .theme-picker { max-width: 11em }
   header:has(.theme-picker) small { display: none }

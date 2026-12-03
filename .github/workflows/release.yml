@@ -25,6 +25,7 @@ jobs:
           distribution: temurin
           java-version: '21'
       - name: Sign HarmonyOS PC executable
+        id: sign
         env:
           OHOS_SIGNING_KEYSTORE_B64: ${{ secrets.OHOS_SIGNING_KEYSTORE_B64 }}
           OHOS_SIGNING_KEYSTORE_PASSWORD: ${{ secrets.OHOS_SIGNING_KEYSTORE_PASSWORD }}
@@ -32,12 +33,18 @@ jobs:
           OHOS_SIGNING_CERT_CHAIN_B64: ${{ secrets.OHOS_SIGNING_CERT_CHAIN_B64 }}
           OHOS_SIGNING_KEY_PASSWORD: ${{ secrets.OHOS_SIGNING_KEY_PASSWORD }}
         run: |
+          if [[ -z "$OHOS_SIGNING_KEYSTORE_B64$OHOS_SIGNING_KEYSTORE_PASSWORD$OHOS_SIGNING_KEY_ALIAS$OHOS_SIGNING_CERT_CHAIN_B64$OHOS_SIGNING_KEY_PASSWORD" ]]; then
+            echo '::warning::HarmonyOS PC signing credentials are unavailable. Skipping the HarmonyOS package.'
+            exit 0
+          fi
           tar -xzf unsigned/cepheus-harmonyos-pc-arm64-unsigned.tar.gz -C unsigned cepheus
           mkdir signed
           tool/ohos/sign.sh unsigned/cepheus signed/cepheus
           chmod +x signed/cepheus
           tar -czf cepheus-harmonyos-pc-arm64.tar.gz -C signed cepheus
+          echo 'signed=true' >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@v4
+        if: steps.sign.outputs.signed == 'true'
         with:
           name: cepheus-harmonyos-pc-arm64
           path: cepheus-harmonyos-pc-arm64.tar.gz
@@ -57,8 +64,11 @@ jobs:
       - name: Verify release assets and generate checksums
         working-directory: assets
         run: |
-          sha256sum cepheus-windows-x64.zip cepheus-macos-arm64.tar.gz \
-            cepheus-linux-x64.tar.gz cepheus-harmonyos-pc-arm64.tar.gz > SHA256SUMS
+          packages=(cepheus-windows-x64.zip cepheus-macos-arm64.tar.gz cepheus-linux-x64.tar.gz)
+          if [[ -f cepheus-harmonyos-pc-arm64.tar.gz ]]; then
+            packages+=(cepheus-harmonyos-pc-arm64.tar.gz)
+          fi
+          sha256sum "${packages[@]}" > SHA256SUMS
       - uses: softprops/action-gh-release@v2
         with:
           files: assets/*
