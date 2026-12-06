@@ -46,7 +46,8 @@ export function flowData(data, options = {}) {
   function add(source, target, label, record, bindings) {
     if (!source || !target) return;
     const key = JSON.stringify([source, target]);
-    const edge = edges.get(key) ?? { id: key, source, target, labels: [], summaries: [], details: [], links: [] };
+    const edge = edges.get(key) ?? { id: key, source, target, labels: [], summaries: [], details: [], links: [], record: undefined };
+    if (record && !edge.record) edge.record = record;
     if (label && !edge.labels.includes(label)) edge.labels.push(label);
     if (record) {
       const summary = valueText(record[bindings?.summary ?? options.edgeSummaryField ?? 'summary']);

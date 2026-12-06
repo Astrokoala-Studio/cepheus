@@ -3,6 +3,7 @@
   import ItemFacts from './ItemFacts.svelte';
   import Handoffs from './Handoffs.svelte';
   import RelationMatrix from './RelationMatrix.svelte';
+  import Network from './Network.svelte';
   import { traceLayout } from './trace-layout.js';
 
   let { state: view } = $props();
@@ -18,6 +19,7 @@
   const activeMode = $derived(mode ?? options.graphMode ?? 'trace');
   const matrix = $derived(activeMode === 'matrix');
   const handoffs = $derived(activeMode === 'handoffs' && Boolean(options.groupField));
+  const network = $derived(activeMode === 'network');
   const nodes = $derived(new Map(view.model.items.map(item => [item.id,item])));
   const focus = $derived(nodes.get(view.selection?.id) ?? nodes.get(options.focusId) ?? view.model.items[0]);
   const incoming = $derived(view.model.edges.filter(edge => edge.target === focus?.id));
@@ -106,7 +108,7 @@
   });
 </script>
 
-<section class="work relations" class:immersive={full && !matrix && !handoffs && focus} bind:this={workspace}>
+<section class="work relations" class:immersive={full && !matrix && !handoffs && !network && focus} bind:this={workspace}>
   <div class="relation-bar">
     <div class="relation-name">
       <svg class="relation-mark" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h5m4-1 5-5m-5 7 5 5"/><circle cx="4" cy="12" r="2"/><circle cx="12" cy="12" r="2.5"/><circle cx="20" cy="5" r="2"/><circle cx="20" cy="19" r="2"/></svg>
@@ -118,7 +120,8 @@
     </div>
     <div class="mode-tools">
       <div class="segmented">
-        <button aria-pressed={!matrix && !handoffs} onclick={() => mode='trace'}>{zh?'上下游':'Trace'}</button>
+        <button aria-pressed={!matrix && !handoffs && !network} onclick={() => mode='trace'}>{zh?'上下游':'Trace'}</button>
+        <button aria-pressed={network} onclick={() => mode='network'}>{zh?'关系网':'Network'}</button>
         {#if options.groupField}<button aria-pressed={handoffs} onclick={() => mode='handoffs'}>{zh?'分组交接':'Handoffs'}</button>{/if}
         <button aria-pressed={matrix} onclick={() => mode='matrix'}>{zh?'关系矩阵':'Matrix'}</button>
       </div>
@@ -132,6 +135,7 @@
   {#if !focus}<p class="empty">{zh?'没有匹配的对象':'No objects in this query'}</p>
   {:else if handoffs}<div class="alternate"><Handoffs {view} {zh} {nodes} {go}/></div>
   {:else if matrix}<div class="alternate"><RelationMatrix {view} {zh} {nodes} {focus} {go}/></div>
+  {:else if network}<div class="net-wrap"><Network {view} {zh} {nodes}/></div>
   {:else}
     <div class="stage">
       <!-- svelte-ignore a11y_no_noninteractive_tabindex a11y_no_noninteractive_element_interactions -->
@@ -143,6 +147,7 @@
             <defs><marker id={markerId} viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5.5" markerHeight="5.5" orient="auto"><path d="M0 0 8 4 0 8z" fill="var(--cp-accent-ink)"/></marker></defs>
             {#each layout.items as link}
               <path class="wire" d={link.path} marker-end={'url(#'+markerId+')'}/>
+              {#if link.edge.label}<text class="wire-label" x={link.label.x} y={link.label.y} text-anchor="middle" dominant-baseline="middle">{link.edge.label}</text>{/if}
             {/each}
             {#each layout.items as {edge, before, node}}
               {@const item=nodes.get(before ? edge.source : edge.target)}
@@ -210,9 +215,11 @@
   .segmented{background:var(--cp-bg);border-color:var(--cp-line);border-radius:7px;flex-wrap:nowrap}.segmented button{font-size:12px;font-weight:550;padding:5px 10px}.segmented button[aria-pressed=true]{background:var(--cp-surface);color:var(--cp-fg);box-shadow:0 1px 3px var(--cp-shadow)}
   .icon-btn{display:grid;place-items:center;width:31px;height:31px;flex:none;border:0;border-radius:5px;background:transparent;color:var(--cp-muted);font-size:19px;line-height:1}.icon-btn:hover,.zoom-value:hover{background:var(--cp-hover);color:var(--cp-accent-ink)}
   .stage{position:relative;flex:1 1 28rem;min-height:0;isolation:isolate}
+  .net-wrap{position:relative;display:flex;flex:1 1 auto;min-height:0}
   .diagram{position:absolute;inset:0;overflow:auto;overscroll-behavior:contain;outline-offset:-3px!important;background-color:var(--cp-bg);background-image:radial-gradient(circle,var(--cp-line) .85px,transparent .95px);background-size:19px 19px}
   .diagram.dragging,.diagram.dragging *{cursor:grabbing;user-select:none}.plane{display:grid;place-items:center}.network{display:block;max-width:none}
   .wire{fill:none;stroke:var(--cp-accent-ink);stroke-width:1.55;vector-effect:non-scaling-stroke}
+  .wire-label{font:600 11.5px Inter,"Noto Sans CJK SC","Microsoft YaHei",system-ui,sans-serif;fill:var(--cp-fg);paint-order:stroke;stroke:var(--cp-bg);stroke-width:4px;stroke-linejoin:round;pointer-events:none}
   .neighbor,.hub{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:4px;width:100%;height:100%;min-width:0;text-align:left;overflow:hidden;line-height:1.25;border-radius:9px}
   .neighbor{padding:7px 15px;background:var(--cp-surface);border:1px solid var(--cp-line-strong);color:var(--cp-fg)}.neighbor:hover{border-color:var(--cp-accent-ink);background:var(--cp-hover)}
   .neighbor small,.hub small{color:var(--cp-muted);font-size:11.5px}.neighbor strong,.hub strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}.neighbor strong{font-size:16px}

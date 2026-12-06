@@ -29,7 +29,7 @@ export function traceLayout(width, height, incoming, outgoing) {
         const bend = before ? -7 : 7;
         const path = 'M '+fromX+' '+fromY+' H '+(outer-bend)+' Q '+outer+' '+fromY+' '+outer+' '+(fromY+7)
           +' V '+(toY-7)+' Q '+outer+' '+toY+' '+(outer-bend)+' '+toY+' H '+toX;
-        items.push({edge, before, node, path});
+        items.push({edge, before, node, path, label: {x: Math.min(Math.max(outer, 34), w - 34), y: (fromY + toY) / 2}});
       });
     }
     return { width: w, height: h, hub, items };
@@ -49,7 +49,7 @@ export function traceLayout(width, height, incoming, outgoing) {
       const y1 = before ? cy : h / 2, y2 = before ? h / 2 : cy;
       const mid = (x1 + x2) / 2;
       const path = 'M '+x1+' '+y1+' C '+mid+' '+y1+' '+mid+' '+y2+' '+x2+' '+y2;
-      items.push({edge, before, node, path});
+      items.push({edge, before, node, path, label: {x: (x1 + x2) / 2, y: (y1 + y2) / 2}});
     });
   }
   return { width: w, height: h, hub, items };

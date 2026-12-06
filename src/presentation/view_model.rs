@@ -377,9 +377,9 @@ fn compile_spec(declaration: &Value) -> ModelResult<Value> {
             .unwrap_or_default()
             .to_owned();
         if let Some(ids) = selector.get("ids") {
-            let ids = ids.as_array().filter(|ids| from != "relations" && ids.len() <= 100
+            let ids = ids.as_array().filter(|ids| from != "relations"
                 && ids.iter().all(|id| nonempty(id) || id.as_object().is_some_and(|obj| obj.len() == 1 && id["$ref"].is_string())))
-                .ok_or_else(|| invalid(format!("{role}.ids must be a list of at most 100 object/group IDs or @references."), role))?;
+                .ok_or_else(|| invalid(format!("{role}.ids must be a list of object/group IDs or @references."), role))?;
             let ids = ids
                 .iter()
                 .map(|id| id.get("$ref").unwrap_or(id))

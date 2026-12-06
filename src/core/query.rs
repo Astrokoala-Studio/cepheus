@@ -10,7 +10,7 @@ use std::{
     time::{Duration, Instant},
 };
 
-const MAX_BYTES: usize = 65536;
+const MAX_BYTES: usize = 4 * 1024 * 1024;
 fn invalid(message: impl Into<String>) -> ModelError {
     ModelError::new("INVALID_QUERY", message)
 }
@@ -35,6 +35,16 @@ fn bounded(raw: &Value, fallback: usize, max: usize) -> ModelResult<usize> {
         .filter(|&n| n >= 1 && n <= max as u64)
         .map(|n| n as usize)
         .ok_or_else(|| invalid(format!("Expected integer from 1 to {max}.")))
+}
+/// Item counts have no ceiling: omitted means "all rows the response budget allows".
+fn items_limit(raw: &Value) -> ModelResult<usize> {
+    if raw.is_null() {
+        return Ok(usize::MAX);
+    }
+    raw.as_u64()
+        .filter(|&n| n >= 1)
+        .map(|n| usize::try_from(n).unwrap_or(usize::MAX))
+        .ok_or_else(|| invalid("Expected a positive integer.".to_string()))
 }
 fn kind(raw: &Value) -> ModelResult<&'static str> {
     match raw.as_str() {
@@ -283,7 +293,7 @@ impl<'a> ModelQuery<'a> {
     }
     fn status(&self, input: &Value, state: &Value) -> ModelResult<Value> {
         let all = state["diagnostics"].as_array().unwrap();
-        let limit = bounded(&input["limit"], 50, 200)?;
+        let limit = items_limit(&input["limit"])?;
         let hash = hash(canonical(&state["diagnostics"]));
         let offset =
             self.decode_cursor(&input["diagnosticCursor"], &hash, self.store.generation)?;
@@ -693,7 +703,7 @@ impl<'a> ModelQuery<'a> {
                 order.push((self.field(&json!(name), kind)?, direction));
             }
         }
-        let limit = bounded(&input["limit"], 50, 200)?;
+        let limit = items_limit(&input["limit"])?;
         let hash = hash(canonical(
             &json!({"query":q,"sources":input["sources"]==true,"project":input["project"]}),
         ));
@@ -889,7 +899,7 @@ impl<'a> ModelQuery<'a> {
             &json!({"section":section,"from":input["from"],"type":input["type"],"where":input["where"],"project":input["project"]}),
         ));
         let offset = self.decode_cursor(&input["cursor"], &hash, self.store.revision)?;
-        let limit = bounded(&input["limit"], 50, 200)?;
+        let limit = items_limit(&input["limit"])?;
         if section == "schema" {
             let mut result = self.page(
                 schema.fields.keys().map(|key| schema.field(key)),
@@ -910,18 +920,18 @@ impl<'a> ModelQuery<'a> {
     fn neighbors(&self, input: &Value) -> ModelResult<Value> {
         let ids = input["ids"]
             .as_array()
-            .filter(|v| !v.is_empty() && v.len() <= 100)
+            .filter(|v| !v.is_empty())
             .and_then(|ids| {
                 ids.iter()
                     .map(|id| id.as_str().map(nfc))
                     .collect::<Option<Vec<_>>>()
             })
-            .ok_or_else(|| invalid("ids requires 1–100 object IDs."))?;
+            .ok_or_else(|| invalid("ids requires at least one object ID."))?;
         let depth = bounded(&input["depth"], 1, 3)?;
-        let node_limit = bounded(&input["nodeLimit"], 100, 200)?;
-        let edge_limit = bounded(&input["edgeLimit"], 200, 500)?;
-        let group_limit = bounded(&input["groupLimit"], 20, 50)?;
-        let member_limit = bounded(&input["membershipLimit"], 200, 500)?;
+        let node_limit = items_limit(&input["nodeLimit"])?;
+        let edge_limit = items_limit(&input["edgeLimit"])?;
+        let group_limit = items_limit(&input["groupLimit"])?;
+        let member_limit = items_limit(&input["membershipLimit"])?;
         let direction = if input["direction"].is_null() {
             "both"
         } else {
