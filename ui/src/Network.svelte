@@ -5,6 +5,8 @@
   let { view, zh, nodes } = $props();
 
   let width = $state(840), height = $state(520);
+  let netEl = $state(null);
+  let pop = $state(null);
   // 直接开后就能选中一个人：present.html?...&viewmodel=…#pick=林时
   const startPick = () => { const m = /(?:^|[#&])pick=([^&]+)/.exec(globalThis.location?.hash ?? ''); return m ? decodeURIComponent(m[1]) : null; };
   let picked = $state(startPick());
@@ -64,6 +66,43 @@
       height: lonely.length ? lonelyY + CARD_H + 26 : Math.max(graph.height ?? 0, 240), cards, edges, lonely};
   }
 
+  // 点哪个人，就在他旁边弹出人物卡；点空白或再点一次收起
+  function popAt(rect) {
+    if (!rect || !netEl) return;
+    const base = netEl.getBoundingClientRect();
+    const W = 300;
+    let left = rect.right - base.left + 12;
+    if (left + W > netEl.clientWidth - 8) left = Math.max(8, rect.left - base.left - W - 12);
+    const top = Math.max(8, Math.min(rect.top - base.top - 6, netEl.clientHeight - 140));
+    pop = {x: left, y: top};
+  }
+  function toggle(id, event) {
+    picked = picked === id ? null : id;
+    if (!picked) { pop = null; return; }
+    popAt(event?.currentTarget?.getBoundingClientRect());
+  }
+  // 点空白或按 Esc 收起（延后一帧挂监听，避免打开的这一下自己把自己关掉）
+  $effect(() => {
+    if (!pop) return;
+    const away = (e) => {
+      if (!e.target?.closest?.('.net-card') && !e.target?.closest?.('.net-pop')) { picked = null; pop = null; }
+    };
+    const esc = (e) => { if (e.key === 'Escape') { picked = null; pop = null; } };
+    const timer = setTimeout(() => document.addEventListener('click', away));
+    document.addEventListener('keydown', esc);
+    return () => {
+      clearTimeout(timer);
+      document.removeEventListener('click', away);
+      document.removeEventListener('keydown', esc);
+    };
+  });
+  $effect(() => {
+    if (!picked) { pop = null; return; }
+    if (pop || !netEl || !layout.cards.length) return;   // 等节点真的画出来再定位
+    const hit = [...netEl.querySelectorAll('.net-card')].find(btn => btn.dataset.cid === picked);
+    if (hit) popAt(hit.getBoundingClientRect());
+  });
+
   // 好感度 −100…100 → 线宽、颜色、虚实。极端粗细约 3 倍，接近 0 是细虚线。
   function favor(link) {
     const raw = link.edge.record?.['好感度'];
@@ -89,7 +128,7 @@
   }
 </script>
 
-<div class="net" bind:clientWidth={width} bind:clientHeight={height} role="region" aria-label={zh ? '关系网' : 'Relation network'}>
+<div class="net" bind:this={netEl} bind:clientWidth={width} bind:clientHeight={height} role="region" aria-label={zh ? '关系网' : 'Relation network'}>
   <div class="net-plane" style:width={layout.width * scale + 'px'} style:height={layout.height * scale + 'px'}>
     <svg viewBox={'0 0 ' + layout.width + ' ' + layout.height} width={layout.width * scale} height={layout.height * scale} role="group" aria-label={zh ? '全部关系' : 'All relations'}>
       <defs>
@@ -112,18 +151,18 @@
       {#each layout.cards as card}
         {@const item = nodes.get(card.id)}
         <foreignObject x={card.x} y={card.y} width={card.width} height={card.height}>
-          <button class="net-card" class:active={item.id === view.selection?.id} onclick={() => view.select(item.id)} title={item.label}>
+          <button class="net-card" class:active={item.id === picked} data-cid={item.id} onclick={(e) => toggle(item.id, e)} title={item.label}>
             <small>{item.type === '主角' ? (zh ? '主角' : 'Protagonist') : (item.group || item.type || '')}</small><strong>{item.label}</strong>
           </button>
         </foreignObject>
       {/each}
     </svg>
   </div>
-  {#if card}
-    <aside class="net-fiche" aria-label={zh ? '人物卡' : 'Record card'}>
-      <header><small>{card.item.type || card.item.group || ''}</small><button class="net-fiche-close" title={zh ? '关闭' : 'Close'} onclick={() => picked = null}>×</button><h3>{card.item.label}</h3></header>
+  {#if card && pop}
+    <div class="net-pop" role="dialog" aria-label={zh ? '人物卡' : 'Record card'} style:left={pop.x + 'px'} style:top={pop.y + 'px'}>
+      <header><small>{card.item.type || card.item.group || ''}</small><button class="net-pop-close" title={zh ? '关闭' : 'Close'} onclick={() => { picked = null; pop = null; }}>×</button><h3>{card.item.label}</h3></header>
       <dl>{#each card.fields as field}<dt>{field.label}</dt><dd class:prose={field.key === '背景故事'}>{field.value}</dd>{/each}</dl>
-    </aside>
+    </div>
   {/if}
   {#if !layout.edges.length}<p class="net-empty">{zh ? '还没有任何关系' : 'No relations yet'}</p>{/if}
 </div>
@@ -149,18 +188,18 @@
   .net-card small { color: var(--cp-muted); font-size: 10.5px }
   .net-card strong { font-size: 14.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100% }
   .net-card:focus-visible { outline-offset: -4px }
-  .net-fiche { position: absolute; z-index: 2; top: 14px; right: 14px; width: min(340px, 46vw); max-height: calc(100% - 28px);
-    overflow: auto; padding: 14px 16px; border: 1px solid var(--cp-line-strong); border-radius: 11px;
-    background: var(--cp-surface); box-shadow: 0 8px 28px var(--cp-shadow) }
-  .net-fiche header { position: relative; padding-right: 22px }
-  .net-fiche header small { color: var(--cp-muted); font-size: 10.5px }
-  .net-fiche header h3 { margin: 2px 0 10px; font-size: 17px; font-weight: 650; color: var(--cp-fg) }
-  .net-fiche-close { position: absolute; top: -2px; right: -6px; width: 22px; height: 22px; padding: 0; line-height: 1;
+  .net-pop { position: absolute; z-index: 3; width: min(300px, 62vw); max-height: 62vh; overflow: auto;
+    padding: 12px 14px; border: 1px solid var(--cp-line-strong); border-radius: 10px;
+    background: var(--cp-surface); box-shadow: 0 10px 30px var(--cp-shadow) }
+  .net-pop header { position: relative; padding-right: 20px }
+  .net-pop header small { color: var(--cp-muted); font-size: 10.5px }
+  .net-pop header h3 { margin: 2px 0 9px; font-size: 16px; font-weight: 650; color: var(--cp-fg) }
+  .net-pop-close { position: absolute; top: -2px; right: -6px; width: 22px; height: 22px; padding: 0; line-height: 1;
     font-size: 15px; color: var(--cp-muted); background: transparent; border: 0; border-radius: 5px; cursor: pointer }
-  .net-fiche-close:hover { background: var(--cp-hover); color: var(--cp-fg) }
-  .net-fiche dl { display: grid; grid-template-columns: 52px 1fr; gap: 7px 10px; margin: 0 }
-  .net-fiche dt { color: var(--cp-muted); font-size: 11.5px; line-height: 1.65 }
-  .net-fiche dd { margin: 0; color: var(--cp-fg); font-size: 12.5px; line-height: 1.65; overflow-wrap: anywhere }
-  .net-fiche dd.prose { color: var(--cp-muted) }
+  .net-pop-close:hover { background: var(--cp-hover); color: var(--cp-fg) }
+  .net-pop dl { display: grid; grid-template-columns: 50px 1fr; gap: 6px 10px; margin: 0 }
+  .net-pop dt { color: var(--cp-muted); font-size: 11.5px; line-height: 1.6 }
+  .net-pop dd { margin: 0; color: var(--cp-fg); font-size: 12.5px; line-height: 1.6; overflow-wrap: anywhere }
+  .net-pop dd.prose { color: var(--cp-muted) }
   .net-empty { position: absolute; inset: auto 0 40% 0; text-align: center; color: var(--cp-muted); font-size: 13px }
 </style>
