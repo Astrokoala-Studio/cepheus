@@ -41,10 +41,17 @@
     }
     dagre.layout(graphic);
 
-    const cards = [...items.keys()].map(id => {
+    const linked = new Set(wired.size ? [...wired.keys()].flatMap(key => key.split('→')) : []);
+    const cards = [...items.keys()].filter(id => linked.has(id)).map(id => {
       const node = graphic.node(id);
       return {id, x: node.x - CARD_W / 2, y: node.y - CARD_H / 2, width: CARD_W, height: CARD_H};
     });
+
+    // 一条线都没有的人（开局还不认识）不进分层，单独排一行，免得线从他们身上穿过去
+    const graph = graphic.graph();
+    const lonely = [...items.keys()].filter(id => !linked.has(id));
+    const lonelyY = Math.max(graph.height ?? 0, 120) + 58;
+    lonely.forEach((id, i) => cards.push({id, x: 8 + i * (CARD_W + 18), y: lonelyY, width: CARD_W, height: CARD_H, lonely: true}));
 
     const edges = [...wired.values()].map(e => {
       const points = graphic.edge(e.source, e.target)?.points ?? [];
@@ -52,8 +59,9 @@
       return {edge: e, path: smooth(points), label: mid};
     }).filter(link => link.path && link.label);
 
-    const graph = graphic.graph();
-    return {width: Math.max(graph.width ?? 0, 240), height: Math.max(graph.height ?? 0, 240), cards, edges};
+    const lonelyWidth = lonely.length ? 16 + lonely.length * (CARD_W + 18) : 0;
+    return {width: Math.max(graph.width ?? 0, lonelyWidth, 240),
+      height: lonely.length ? lonelyY + CARD_H + 26 : Math.max(graph.height ?? 0, 240), cards, edges, lonely};
   }
 
   // 好感度 −100…100 → 线宽、颜色、虚实。极端粗细约 3 倍，接近 0 是细虚线。
@@ -98,6 +106,9 @@
           marker-end={'url(#net-arrow-' + kind + ')'} title={'好感度 ' + value}/>
         {#if link.edge.label}<text class="net-label" class:bad-text={kind === 'bad'} x={link.label.x} y={link.label.y - 9} text-anchor="middle" dominant-baseline="middle">{link.edge.label}</text>{/if}
       {/each}
+      {#if layout.lonely.length}
+        <text class="net-lonely-label" x="8" y={layout.height - CARD_H - 40}>{zh ? '开局还不认识' : 'Not yet known'}</text>
+      {/if}
       {#each layout.cards as card}
         {@const item = nodes.get(card.id)}
         <foreignObject x={card.x} y={card.y} width={card.width} height={card.height}>
@@ -127,6 +138,7 @@
   .net-wire.bad { stroke: var(--cp-danger-ink) }
   .net-wire.zero { stroke: var(--cp-muted); opacity: .85 }
   .net-label.bad-text { fill: var(--cp-danger-ink) }
+  .net-lonely-label { font: 600 11px Inter, "Noto Sans CJK SC", system-ui, sans-serif; fill: var(--cp-muted); letter-spacing: .04em }
   .net-label { font: 600 11.5px Inter, "Noto Sans CJK SC", "Microsoft YaHei", system-ui, sans-serif; fill: var(--cp-fg);
     paint-order: stroke; stroke: var(--cp-bg); stroke-width: 4px; stroke-linejoin: round; pointer-events: none }
   .net-card { display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 4px;
