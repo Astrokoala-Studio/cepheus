@@ -146,7 +146,7 @@
         {#if link.edge.label}<text class="net-label" class:bad-text={kind === 'bad'} x={link.label.x} y={link.label.y - 9} text-anchor="middle" dominant-baseline="middle">{link.edge.label}</text>{/if}
       {/each}
       {#if layout.lonely.length}
-        <text class="net-lonely-label" x="8" y={layout.height - CARD_H - 40}>{zh ? '开局还不认识' : 'Not yet known'}</text>
+        <text class="net-lonely-label" x="8" y={layout.height - CARD_H - 40}>{zh ? '暂无连线' : 'No links yet'}</text>
       {/if}
       {#each layout.cards as card}
         {@const item = nodes.get(card.id)}
