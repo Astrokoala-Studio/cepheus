@@ -10,4 +10,5 @@ export const presets = {
   infographic: {zh:'分布信息图',en:'Distribution'},
   table: {zh:'表格',en:'Table'},
   map: {zh:'地点地图',en:'Places'},
+  html: {zh:'自定义页',en:'Custom page'},
 };

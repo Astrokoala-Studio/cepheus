@@ -246,7 +246,14 @@ function header() {
   return `<header class="mb-header"><span class="mb-brand">Cepheus</span><span class="mb-project">${esc(data?.project ?? project)} <span>›</span> <strong>${l('Project home','项目首页')}</strong></span><span class="mb-status" data-stale="${Boolean(data?.stale)}"><span></span>${data?.stale ? l('Source errors · last good model','源文件有误 · 上次有效模型') : l('Compiled','已编译')}<small>${l('Revision','版本')} ${data?.revision ?? '—'}</small></span><div class="mb-preferences"><label class="mb-preference"><select data-theme-picker data-preference="theme" aria-label="${l('Appearance','外观')}">${themeOptions(state.locale)}</select></label><label class="mb-preference"><select data-preference="locale" aria-label="${l('Language','语言')}"><option value="zh" ${state.locale === 'zh' ? 'selected' : ''}>中文</option><option value="en" ${state.locale === 'en' ? 'selected' : ''}>English</option></select></label></div></header>`;
 }
 function presentationHref(item) {
-  return `/present.html?${new URLSearchParams({project: presentationCatalog?.projectPath ?? project, viewmodel: item.path})}`;
+  const projectPath = presentationCatalog?.projectPath ?? project;
+  if (item.path.endsWith('.html')) {
+    const encoded = Array.from(new TextEncoder().encode(projectPath)).map(byte => String.fromCharCode(byte)).join('');
+    const token = btoa(encoded).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+    const file = item.path.split('/').map(encodeURIComponent).join('/');
+    return `/p/${token}/${file}`;
+  }
+  return `/present.html?${new URLSearchParams({project: projectPath, viewmodel: item.path})}`;
 }
 function presentationCount() {
   if (!presentationCatalog && !presentationError) return '…';

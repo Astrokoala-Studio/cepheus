@@ -35,7 +35,7 @@ async function loadViewChoices() {
     const response = await fetch(`/api/presentations?${new URLSearchParams({project})}`, {cache:'no-store'});
     const body = await response.json();
     if (!response.ok || !body.ok) return;
-    const entries = body.presentations.filter(item => item.valid && item.path !== currentView);
+    const entries = body.presentations.filter(item => item.valid && item.path !== currentView && !item.path.endsWith('.html'));
     const currentEntry = body.presentations.find(item => item.path === currentView);
     const titles = new Map([[currentEntry?.title ?? currentChoice.text, 1]]);
     for (const {title} of entries) titles.set(title, (titles.get(title) ?? 0) + 1);

@@ -38,6 +38,7 @@ const PRESETS: &[(&str, &str)] = &[
     ("star-map", "nodes"),
     ("map", "places"),
     ("card", "records"),
+    ("html", ""),
 ];
 
 pub fn project_file(project: &Path, relative: &str) -> ModelResult<PathBuf> {
@@ -704,6 +705,64 @@ impl PresentationIndex {
                     json!({"path":relative,"title":file.file_stem().unwrap_or_default().to_string_lossy(),"presentation":null,
                     "valid":false,"error":{"code":failure.code,"message":failure.message},"modified":modified})
                 }
+            };
+            if cache.len() >= 1024 {
+                cache.clear();
+            }
+            cache.insert(key, entry.clone());
+            entries.push(entry);
+        }
+        let (compositions, composition_truncated) =
+            discover_bounded(&root, ".presentation.html", true, 200, budget)?;
+        truncated |= composition_truncated;
+        for file in compositions {
+            if start.elapsed() > budget {
+                truncated = true;
+                break;
+            }
+            let file = root.join(file);
+            let relative = file
+                .strip_prefix(&root)
+                .unwrap_or(&file)
+                .to_string_lossy()
+                .replace(std::path::MAIN_SEPARATOR, "/");
+            let Ok(file) = project_file(&root, &relative) else {
+                continue;
+            };
+            let Ok(metadata) = fs::metadata(&file) else {
+                continue;
+            };
+            let modified = metadata
+                .modified()
+                .ok()
+                .and_then(|date| date.duration_since(UNIX_EPOCH).ok())
+                .map_or(0, |date| date.as_millis());
+            let key = (file.clone(), modified, metadata.len());
+            if let Some(entry) = cache.get(&key) {
+                entries.push(entry.clone());
+                continue;
+            }
+            let entry = match PresentationDocument::load(&root, &relative) {
+                Ok(document) => {
+                    let spec = &document.spec;
+                    let mut entry = json!({
+                        "path":relative,
+                        "title":spec["title"].as_str().or_else(|| spec["id"].as_str()).unwrap_or(&relative),
+                        "presentation":"html","valid":true,"modified":modified,
+                    });
+                    for name in ["purpose", "audience"] {
+                        if let Some(value) = spec[name].as_str().filter(|value| !value.trim().is_empty()) {
+                            entry[name] = json!(value);
+                        }
+                    }
+                    entry
+                }
+                Err(failure) => json!({
+                    "path":relative,
+                    "title":relative,
+                    "presentation":"html","valid":false,"modified":modified,
+                    "error":{"code":failure.code,"message":failure.message}
+                }),
             };
             if cache.len() >= 1024 {
                 cache.clear();
