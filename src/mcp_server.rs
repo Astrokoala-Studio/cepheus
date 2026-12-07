@@ -1,7 +1,7 @@
 use crate::codec::{decode_document, encode_document, invalid_input, output_format};
 use crate::core::{ModelError, ModelResult};
 use crate::init::{guide_text, io_error};
-use crate::presentation::{PresentationService, ProjectHost};
+use crate::presentation::{PresentationIndex, PresentationService, ProjectHost, ViewUsageStore};
 use serde_json::{Value, json};
 use std::io::{self, BufRead, Write};
 use std::sync::LazyLock;
@@ -120,6 +120,11 @@ fn handle_tool(host: &ProjectHost, default_format: &str, id: Value, params: &Val
     }
     let input = Value::Object(arguments);
     let result = match name {
+        "cepheus_presentations" => PresentationIndex::default().list_with_usage(
+            host,
+            project.as_str(),
+            &ViewUsageStore::new(),
+        ),
         "cepheus_scene" => {
             let Some(path) = input["presentation"].as_str() else {
                 return rpc_error(
@@ -543,6 +548,26 @@ const TOOL_DEFINITION_JSON: &str = r##"
       "required": [
         "ids"
       ]
+    }
+  },
+  {
+    "name": "cepheus_presentations",
+    "description": "List existing .cepv ViewModels in the project (with path, title, target view, purpose, audience, valid flag, and visitCount sorted by most frequently viewed). Call this before proposing or creating a ViewModel so you know what already exists.",
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    },
+    "inputSchema": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "project": {
+          "type": "string",
+          "description": "Optional project path below the authorized root. Defaults to the server project."
+        }
+      }
     }
   },
   {

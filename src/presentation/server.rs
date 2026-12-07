@@ -19,23 +19,97 @@ use std::{
     collections::HashMap,
     convert::Infallible,
     env, fs, io,
-    net::TcpListener,
+    net::{IpAddr, TcpListener, UdpSocket},
     path::Path,
     pin::Pin,
-    sync::Arc,
+    sync::{
+        Arc,
+        atomic::{AtomicBool, Ordering},
+    },
     task::{Context, Poll},
     time::Duration,
 };
 use tokio::{
     io::{AsyncRead, ReadBuf},
-    sync::{Semaphore, watch},
+    sync::{Semaphore, mpsc, oneshot, watch},
     task::JoinSet,
 };
+
+type LanCommand = (bool, oneshot::Sender<ModelResult<Value>>);
+
+struct LanController {
+    enabled: AtomicBool,
+    port: u16,
+    local_address: String,
+    commands: mpsc::UnboundedSender<LanCommand>,
+}
+
+impl LanController {
+    fn status(&self) -> Value {
+        lan_status(
+            self.enabled.load(Ordering::Relaxed),
+            &self.local_address,
+            self.port,
+        )
+    }
+
+    fn set_enabled(&self, enable: bool) -> ModelResult<Value> {
+        let (reply_tx, reply_rx) = oneshot::channel();
+        self.commands
+            .send((enable, reply_tx))
+            .map_err(|_| error("SERVER_ERROR", "LAN controller is unavailable."))?;
+        reply_rx
+            .blocking_recv()
+            .map_err(|_| error("SERVER_ERROR", "LAN switch did not complete."))?
+    }
+}
+
+fn is_loopback_address(address: &str) -> bool {
+    let trimmed = address.trim().trim_matches(|c| c == '[' || c == ']');
+    trimmed.eq_ignore_ascii_case("localhost")
+        || trimmed
+            .parse::<IpAddr>()
+            .is_ok_and(|ip| ip.is_loopback())
+}
+
+fn detect_lan_ip() -> Option<String> {
+    let socket = UdpSocket::bind("0.0.0.0:0").ok()?;
+    socket
+        .connect("192.0.2.1:80")
+        .or_else(|_| socket.connect("8.8.8.8:80"))
+        .ok()?;
+    match socket.local_addr().ok()?.ip() {
+        IpAddr::V4(ip) if !ip.is_loopback() && !ip.is_unspecified() => Some(ip.to_string()),
+        _ => None,
+    }
+}
+
+fn lan_status(enabled: bool, local_address: &str, port: u16) -> Value {
+    let local_authority = if local_address.contains(':') {
+        format!("[{local_address}]")
+    } else {
+        local_address.to_owned()
+    };
+    let lan_url = if enabled {
+        detect_lan_ip().map(|ip| format!("http://{ip}:{port}/"))
+    } else {
+        None
+    };
+    json!({
+        "enabled": enabled,
+        "port": port,
+        "localUrl": format!("http://{local_authority}:{port}/"),
+        "lanUrl": lan_url,
+    })
+}
 
 pub struct PresentationServer {
     listener: TcpListener,
     app: Arc<Application>,
     url: String,
+    port: u16,
+    local_address: String,
+    lan_rx: mpsc::UnboundedReceiver<LanCommand>,
     shutdown: ServerShutdown,
     _watch: WatchLease,
 }
@@ -55,6 +129,8 @@ struct Application {
     scenes: PresentationService,
     presentations: PresentationIndex,
     info_cards: InfoCardService,
+    usage: ViewUsageStore,
+    lan: LanController,
 }
 
 impl PresentationServer {
@@ -80,17 +156,34 @@ impl PresentationServer {
         } else {
             address.to_owned()
         };
+        let initial_lan = !is_loopback_address(address);
+        let local_address = if initial_lan {
+            "127.0.0.1".to_owned()
+        } else {
+            address.to_owned()
+        };
+        let (lan_tx, lan_rx) = mpsc::unbounded_channel();
         let app = Arc::new(Application {
             info_cards: InfoCardService::new(host.clone()),
             scenes: PresentationService::new(host.clone()),
             host,
             presentation,
             presentations: PresentationIndex::default(),
+            usage: ViewUsageStore::new(),
+            lan: LanController {
+                enabled: AtomicBool::new(initial_lan),
+                port,
+                local_address: local_address.clone(),
+                commands: lan_tx,
+            },
         });
         Ok(Self {
             listener,
             app,
             url: format!("http://{authority}:{port}/"),
+            port,
+            local_address,
+            lan_rx,
             shutdown: ServerShutdown(watch::channel(false).0),
             _watch: watch,
         })
@@ -111,7 +204,8 @@ impl PresentationServer {
             .build()
             .map_err(server_io)?;
         runtime.block_on(async {
-            let listener = tokio::net::TcpListener::from_std(self.listener).map_err(server_io)?;
+            let mut listener = Some(tokio::net::TcpListener::from_std(self.listener).map_err(server_io)?);
+            let mut lan_rx = self.lan_rx;
             let mut shutdown = self.shutdown.0.subscribe();
             let workers = Arc::new(Semaphore::new(8));
             let mut connections = JoinSet::new();
@@ -119,8 +213,34 @@ impl PresentationServer {
                 tokio::select! {
                     biased;
                     _ = shutdown.changed() => break,
+                    Some((enable, reply)) = lan_rx.recv() => {
+                        let current = self.app.lan.enabled.load(Ordering::Relaxed);
+                        let outcome = if enable == current {
+                            Ok(lan_status(current, &self.local_address, self.port))
+                        } else {
+                            let target = if enable { "0.0.0.0" } else { self.local_address.as_str() };
+                            let previous = if current { "0.0.0.0" } else { self.local_address.as_str() };
+                            drop(listener.take());
+                            match bind_tokio_listener(target, self.port) {
+                                Ok(next) => {
+                                    listener = Some(next);
+                                    self.app.lan.enabled.store(enable, Ordering::Relaxed);
+                                    Ok(lan_status(enable, &self.local_address, self.port))
+                                }
+                                Err(failure) => {
+                                    if let Ok(restored) = bind_tokio_listener(previous, self.port) {
+                                        listener = Some(restored);
+                                    }
+                                    Err(failure)
+                                }
+                            }
+                        };
+                        let _ = reply.send(outcome);
+                    },
                     Some(_) = connections.join_next(), if !connections.is_empty() => {},
-                    accepted = listener.accept(), if connections.len() < 128 => {
+                    accepted = async {
+                        listener.as_ref().expect("active listener").accept().await
+                    }, if listener.is_some() && connections.len() < 128 => {
                         let (socket,_) = accepted.map_err(server_io)?;
                         let application = Arc::clone(&self.app);
                         let workers = Arc::clone(&workers);
@@ -144,6 +264,12 @@ impl PresentationServer {
 
 fn server_io(failure: io::Error) -> ModelError {
     error("SERVER_ERROR", failure.to_string())
+}
+
+fn bind_tokio_listener(address: &str, port: u16) -> ModelResult<tokio::net::TcpListener> {
+    let listener = TcpListener::bind((address, port)).map_err(server_io)?;
+    listener.set_nonblocking(true).map_err(server_io)?;
+    tokio::net::TcpListener::from_std(listener).map_err(server_io)
 }
 
 type ResponseBody = UnsyncBoxBody<Bytes, io::Error>;
@@ -172,11 +298,12 @@ async fn dispatch(
     let (parts, body) = request.into_parts();
     let path = parts.uri.path();
     let method = parts.method.clone();
-    let runtime_shell = matches!(path, "/present.html" | "/cepheus/present.html");
+    let runtime_shell =
+        matches!(path, "/present.html" | "/cepheus/present.html") || path.ends_with("/cepv");
     let mut result = if method == Method::POST
         && matches!(
             path,
-            "/api/query" | "/api/layout" | "/api/update" | "/api/create"
+            "/api/query" | "/api/layout" | "/api/update" | "/api/create" | "/api/visit" | "/api/lan"
         ) {
         match write_rejection(path, &parts.headers) {
             Some(rejection) => close(rejection),
@@ -345,7 +472,8 @@ fn write_rejection(path: &str, headers: &HeaderMap) -> Option<HttpResponse> {
         .trim()
         .to_ascii_lowercase();
     if mime != "application/json"
-        && (operation == "layout" || !["text/plain", "text/cep"].contains(&mime.as_str()))
+        && (matches!(operation, "layout" | "visit" | "lan")
+            || !["text/plain", "text/cep"].contains(&mime.as_str()))
     {
         return Some(rejected(415, "Use application/json."));
     }
@@ -403,12 +531,39 @@ impl Application {
                     "This file type is not a presentation asset.",
                 ));
             }
+            if extension == "html"
+                && request
+                    .headers
+                    .get("sec-fetch-dest")
+                    .and_then(|value| value.to_str().ok())
+                    != Some("iframe")
+            {
+                if let Ok(bytes) = bounded_read(Path::new(file.as_ref()), 4 * 1024 * 1024) {
+                    if let Ok(text) = String::from_utf8(bytes) {
+                        let injected = inject_nav_script(text);
+                        let length = injected.len() as u64;
+                        return Ok(asset(
+                            if head {
+                                full(Bytes::new())
+                            } else {
+                                full(Bytes::from(injected))
+                            },
+                            length,
+                            &file,
+                        ));
+                    }
+                }
+            }
             let opened = fs::File::open(file.as_ref())
                 .map_err(|_| error("ASSET_NOT_FOUND", "Project asset does not exist."))?;
             return file_response(opened, &file, head);
         }
-        let relative = if path == "/" {
+        let relative = if path == "/" || path == "/views" {
             "browser.html"
+        } else if path == "/graph" {
+            "graph.html"
+        } else if path.len() > "/cepv".len() && path.ends_with("/cepv") {
+            "present.html"
         } else {
             path.strip_prefix("/cepheus/")
                 .unwrap_or_else(|| path.strip_prefix('/').unwrap_or(path))
@@ -439,14 +594,42 @@ impl Application {
     }
 
     fn api(&self, request: &Parts, body: &str, path: &str) -> ModelResult<HttpResponse> {
-        let write = matches!(path, "/api/layout" | "/api/update" | "/api/create");
+        if path == "/api/lan" {
+            return match request.method {
+                Method::GET => Ok(success(self.lan.status())),
+                Method::POST => {
+                    let payload = read_json(body)?;
+                    let enabled = payload["enabled"]
+                        .as_bool()
+                        .ok_or_else(|| error("INVALID_LAN", "Expected boolean field 'enabled'."))?;
+                    Ok(success(self.lan.set_enabled(enabled)?))
+                }
+                _ => Ok(rejected(405, "Use GET or POST.")),
+            };
+        }
+        let write = matches!(path, "/api/layout" | "/api/update" | "/api/create" | "/api/visit");
         let post = write || path == "/api/query";
         if request.method != if post { Method::POST } else { Method::GET } {
             return Ok(rejected(405, if post { "Use POST." } else { "Use GET." }));
         }
         let query = parameters(request.uri.query().unwrap_or_default())?;
         let param = |key: &str| query.get(key).map(String::as_str);
-        let project = param("project");
+        let project = param("project").or_else(|| param("p"));
+        if path == "/api/visit" {
+            let payload = read_json(body)?;
+            let raw_view = payload["view"]
+                .as_str()
+                .ok_or_else(|| error("INVALID_VIEW", "Expected string field 'view'."))?;
+            let view = self.presentations.resolve_cepv(&self.host, project, raw_view)?;
+            let project_dir = self.host.project_directory(project)?;
+            project_file(&project_dir, &view)?;
+            let usage = self.usage.record_visit(&project_dir, &view)?;
+            return Ok(success(json!({
+                "view": view,
+                "visitCount": usage.count,
+                "lastVisited": usage.last_visited,
+            })));
+        }
         if write {
             return self.write(body, path, project);
         }
@@ -464,11 +647,15 @@ impl Application {
                 json!({"project":self.host.project_name(project)?,"result":self.host.run("model_describe",body,project)?})
             }
             "/api/graph" => self.graph(project)?,
-            "/api/presentations" => self.presentations.list(&self.host, project)?,
+            "/api/presentations" => {
+                self.presentations
+                    .list_with_usage(&self.host, project, &self.usage)?
+            }
             "/api/scene" => {
-                let path = param("presentation")
+                let raw = param("presentation")
                     .ok_or_else(|| error("INVALID_PRESENTATION", "Missing presentation path."))?;
-                json!({"scene":self.scenes.scene(path,project,param("requireFresh") == Some("true"))?})
+                let path = self.presentations.resolve_cepv(&self.host, project, raw)?;
+                json!({"scene":self.scenes.scene(&path,project,param("requireFresh") == Some("true"))?})
             }
             "/api/info" | "/api/location" => {
                 let id =
@@ -563,6 +750,25 @@ impl Application {
             Ok(result)
         })
     }
+}
+
+fn inject_nav_script(html: String) -> String {
+    const TAG: &str = r#"<script type="module" src="/cepheus/nav.js"></script>"#;
+    if html.contains("/cepheus/nav.js")
+        || (html.len() < 512 && html.contains("location.replace("))
+    {
+        return html;
+    }
+    let lower = html.to_ascii_lowercase();
+    if let Some(index) = lower.rfind("</body>").or_else(|| lower.rfind("</html>")) {
+        let mut out = String::with_capacity(html.len() + TAG.len() + 1);
+        out.push_str(&html[..index]);
+        out.push_str(TAG);
+        out.push('\n');
+        out.push_str(&html[index..]);
+        return out;
+    }
+    format!("{html}\n{TAG}\n")
 }
 
 fn extension(path: &str) -> String {
@@ -723,5 +929,161 @@ mod tests {
                 .unwrap()["enabled"],
             false
         );
+    }
+
+    #[test]
+    fn visits_sort_presentations_and_lan_toggles_cleanly() {
+        let root = tempfile::tempdir().unwrap();
+        let state = tempfile::tempdir().unwrap();
+        fs::write(
+            root.path().join("alpha.cepv"),
+            "ViewModel Alpha\n  presentation: flow\n  nodes:\n    type: Step\n",
+        )
+        .unwrap();
+        fs::write(
+            root.path().join("zeta.cepv"),
+            "ViewModel Zeta\n  presentation: table\n  rows:\n    type: Step\n",
+        )
+        .unwrap();
+        fs::write(
+            root.path().join("custom.html"),
+            "<!doctype html><html><body><h1>Custom</h1></body></html>",
+        )
+        .unwrap();
+
+        let host = ProjectHost::new(root.path(), None);
+        let mut server = PresentationServer::bind(host, "127.0.0.1", 0, None).unwrap();
+        // Use an isolated state file for this test.
+        let usage_file = state.path().join("view-usage.json");
+        let app = Arc::get_mut(&mut server.app).expect("unique app before serve");
+        app.usage = ViewUsageStore::with_path(usage_file);
+
+        let address = server
+            .url()
+            .trim_start_matches("http://")
+            .trim_end_matches('/')
+            .to_owned();
+        let shutdown = server.shutdown_handle();
+        let thread = std::thread::spawn(move || server.serve());
+
+        // Visit zeta.cepv twice so it sorts ahead of alpha.cepv.
+        for _ in 0..2 {
+            let body = r#"{"view":"zeta.cepv"}"#;
+            let req = format!(
+                "POST /api/visit HTTP/1.1\r\nHost: {address}\r\nOrigin: http://{address}\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}",
+                body.len()
+            );
+            let res = exchange(&address, req.as_bytes());
+            assert!(res.starts_with("HTTP/1.1 200"), "{res}");
+        }
+
+        let list_req = format!(
+            "GET /api/presentations HTTP/1.1\r\nHost: {address}\r\nConnection: close\r\n\r\n"
+        );
+        let list_res = exchange(&address, list_req.as_bytes());
+        assert!(list_res.starts_with("HTTP/1.1 200"), "{list_res}");
+        let json_body = list_res.split("\r\n\r\n").nth(1).unwrap();
+        let parsed: Value = serde_json::from_str(json_body).unwrap();
+        let items = parsed["presentations"].as_array().unwrap();
+        assert_eq!(items[0]["path"], "zeta.cepv");
+        assert_eq!(items[0]["visitCount"], 2);
+        assert_eq!(items[1]["path"], "alpha.cepv");
+        assert_eq!(items[1]["visitCount"], 0);
+
+        // Check custom HTML injection under /p/.
+        let encoded = URL_SAFE_NO_PAD.encode(".");
+        let html_req = format!(
+            "GET /p/{encoded}/custom.html HTTP/1.1\r\nHost: {address}\r\nConnection: close\r\n\r\n"
+        );
+        let html_res = exchange(&address, html_req.as_bytes());
+        assert!(html_res.starts_with("HTTP/1.1 200"), "{html_res}");
+        assert!(
+            html_res.contains(r#"<script type="module" src="/cepheus/nav.js"></script>"#),
+            "{html_res}"
+        );
+
+        // Check LAN status and toggle on -> off.
+        let lan_get = format!(
+            "GET /api/lan HTTP/1.1\r\nHost: {address}\r\nConnection: close\r\n\r\n"
+        );
+        let lan_res = exchange(&address, lan_get.as_bytes());
+        let lan_json: Value = serde_json::from_str(lan_res.split("\r\n\r\n").nth(1).unwrap()).unwrap();
+        assert_eq!(lan_json["enabled"], false);
+
+        for target in [true, false] {
+            let body = format!(r#"{{"enabled":{target}}}"#);
+            let req = format!(
+                "POST /api/lan HTTP/1.1\r\nHost: {address}\r\nOrigin: http://{address}\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}",
+                body.len()
+            );
+            let res = exchange(&address, req.as_bytes());
+            assert!(res.starts_with("HTTP/1.1 200"), "{res}");
+            let parsed: Value = serde_json::from_str(res.split("\r\n\r\n").nth(1).unwrap()).unwrap();
+            assert_eq!(parsed["enabled"], target);
+        }
+
+        // Verify clean routes: /views, /graph, and Chinese /<name>/cepv
+        fs::create_dir_all(root.path().join("sub")).unwrap();
+        fs::write(
+            root.path().join("sub").join("测试测试.cepv"),
+            "ViewModel 测试测试\n  presentation: flow\n  nodes:\n    type: Step\n",
+        )
+        .unwrap();
+        let views_req = format!("GET /views HTTP/1.1\r\nHost: {address}\r\nConnection: close\r\n\r\n");
+        let views_res = exchange(&address, views_req.as_bytes());
+        assert!(views_res.starts_with("HTTP/1.1 200"), "{views_res}");
+        assert!(views_res.contains("model-browser"), "{views_res}");
+
+        let graph_req = format!("GET /graph HTTP/1.1\r\nHost: {address}\r\nConnection: close\r\n\r\n");
+        let graph_res = exchange(&address, graph_req.as_bytes());
+        assert!(graph_res.starts_with("HTTP/1.1 200"), "{graph_res}");
+        assert!(graph_res.contains("graph.js"), "{graph_res}");
+
+        let encoded_cn = "%E6%B5%8B%E8%AF%95%E6%B5%8B%E8%AF%95";
+        let cepv_req = format!(
+            "GET /{encoded_cn}/cepv HTTP/1.1\r\nHost: {address}\r\nConnection: close\r\n\r\n"
+        );
+        let cepv_res = exchange(&address, cepv_req.as_bytes());
+        assert!(cepv_res.starts_with("HTTP/1.1 200"), "{cepv_res}");
+        assert!(cepv_res.contains("present.js"), "{cepv_res}");
+
+        // Visit via short Chinese stem resolves to sub/测试测试.cepv
+        let visit_cn_body = r#"{"view":"测试测试"}"#;
+        let visit_cn_req = format!(
+            "POST /api/visit HTTP/1.1\r\nHost: {address}\r\nOrigin: http://{address}\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{visit_cn_body}",
+            visit_cn_body.len()
+        );
+        let visit_cn_res = exchange(&address, visit_cn_req.as_bytes());
+        assert!(visit_cn_res.starts_with("HTTP/1.1 200"), "{visit_cn_res}");
+        let visit_cn_json: Value =
+            serde_json::from_str(visit_cn_res.split("\r\n\r\n").nth(1).unwrap()).unwrap();
+        assert_eq!(visit_cn_json["view"], "sub/测试测试.cepv");
+        assert_eq!(visit_cn_json["visitCount"], 1);
+
+        // Verify /api/presentations returns raw UTF-8 clean URL "/测试测试/cepv"
+        let list_res2 = exchange(&address, list_req.as_bytes());
+        let parsed2: Value =
+            serde_json::from_str(list_res2.split("\r\n\r\n").nth(1).unwrap()).unwrap();
+        let cn_entry = parsed2["presentations"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|item| item["path"] == "sub/测试测试.cepv")
+            .expect("cn entry");
+        assert_eq!(cn_entry["url"], "/测试测试/cepv");
+
+        shutdown.close();
+        thread.join().unwrap().unwrap();
+    }
+
+    #[test]
+    fn inject_nav_script_skips_redirects_and_duplicates() {
+        let redirect = r#"<!doctype html><html><script type="module">location.replace(viewModelUrl("flow.cepv"));</script></html>"#;
+        assert_eq!(inject_nav_script(redirect.into()), redirect);
+
+        let page = "<!doctype html><html><body><p>Hello</p></body></html>";
+        let once = inject_nav_script(page.into());
+        assert!(once.contains("/cepheus/nav.js"));
+        assert_eq!(inject_nav_script(once.clone()), once);
     }
 }

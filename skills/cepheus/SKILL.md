@@ -5,7 +5,7 @@ description: Use Cepheus for quick communication, information exchange and align
 
 # Cepheus
 
-Cepheus lets an agent and user communicate, exchange information and align quickly, often embedded in another product or conversation. Keep presentations focused and economical with space; the normal deliverable is one ViewModel connecting runtime data to an existing presentation.
+Cepheus separates **Model (`.cep` facts)**, **ViewModel (`.cepv` queries & field bindings)**, and **View (built-in renderer or custom `*.view.js` module)**. Use it to communicate, exchange information and align quickly. Keep views focused and economical with space.
 
 ## Default workflow
 
@@ -13,28 +13,41 @@ Step 1 — define
 
 do: identify the question or decision to align on.
 
-Step 2 — read
+Step 2 — read model & existing ViewModels
 
-do: read the relevant minimal `.cep` definitions and discover runtime schema.
+do: read the relevant minimal `.cep` definitions, inspect runtime schema, and check existing project `.cepv` ViewModels via `cepheus_presentations` (CLI `cepheus presentations`).
 
 only: the records and fields needed for that question. Prefer CEP for query and update requests; inputs detect CEP or JSON.
 
-Step 3 — choose a presentation
+Step 3 — discuss & choose a view (before authoring)
 
-Choose one template by the question the reader needs to answer.
+Unless the user already named the exact view they want, **discuss the view choice with the user before writing files**:
 
-- Reviewing an approval or a return path? Use **swimlanes** to follow each branch to its owner. Use **handoffs** when the question is which teams exchange work and which steps connect them.
-- Investigating a change? Use a **dependency trace** for one object’s neighbors and downstream paths, a **relationship matrix** for a direct connection between two named objects, or a **cluster atlas** to orient someone to a whole model.
-- Coordinating delivery? Use a **Gantt schedule** for overlapping intervals and dependencies, a **milestone calendar** for the events on one date, or a **status/owner board** for the team’s current queues.
-- Reviewing evidence? Use a **dossier** to compare fields on two records, or a **composition report** to show counts and shares and open the records behind a group.
+1. **Check existing `.cepv` ViewModels first**: if one already answers the question (or only needs a minor adjustment), propose reusing or updating it instead of duplicating.
+2. **Present 2–3 concrete view options** matched to the actual data shape — combining well-fitting built-in views and/or a tailored **custom `*.view.js` view** bound through a `.cepv` ViewModel. For each option, state in 1–2 lines: **what question it answers**, **which fields it binds**, and **what it leaves out**. Wait for the user to pick or steer.
 
-Use Home to inspect or edit raw facts, `table` to share searchable rows, and `map` for places with coordinates. Copy the chosen `.cepv`, bind it to actual model fields, and describe one thing the reader can verify in it. Appearance is each reader’s saved preference. [Selection guide and worked examples](references/presentations.md#reusable-view-templates) · [Runnable templates / 中文选型指南](templates/views/README.md)
+Match built-in views to the actual question and data shape:
 
-Step 4 — write one `*.cepv`
+- Reviewing an approval or a return path? Use **swimlanes** (`flow`) to follow each branch to its owner. Use **handoffs** (`graph`) when the question is which teams exchange work and which steps connect them.
+- Investigating a change? Use a **dependency trace** (`graph`) for one object’s neighbors and downstream paths, a **relationship matrix** (`graph`) for a direct connection between two named objects, or a **cluster atlas** (`star-map`) to orient someone to a whole model.
+- Coordinating delivery? Use a **Gantt schedule** (`gantt`) for overlapping intervals and dependencies, or a **milestone calendar** (`timeline`) for events on specific dates.
+- Reviewing evidence? Use a **dossier** (`card`) to compare fields on two records, or a **composition report** (`infographic`) to show counts and shares and open the records behind a group.
+- Geographic data with coordinates? Use `map`. Raw fact browsing/editing? Use Project Home (`/browser.html`).
 
-do: select the presentation, select records, map fields with `label`, `summary`, `details`, etc. The runtime infers the projection and supplies rendering, interaction and updates.
+**Avoid lazy defaults — discourage `table` and `kanban` unless they genuinely fit:**
 
-rule: a renderable file contains exactly one `ViewModel NAME`.
+- Do **not** default to `table` as a catch-all dump. Use `table` only when the reader specifically needs to search, sort, or scan many uniform rows of named columns.
+- Do **not** default to `kanban` just because records have a category, stage, or type field. Use `kanban` only when records genuinely represent work items moving across status/owner queues.
+
+**Build a custom `*.view.js` view when built-ins flatten or distort the question:**
+
+Do not force-fit data into an awkward built-in view. Whenever the question calls for a structure built-ins do not express well — e.g. a 2×2 tradeoff matrix, before/after state diff, waterfall/funnel, multi-dimension comparison, or domain-specific annotated diagram — propose and build a focused `*.view.js` module and bind it from a `.cepv` ViewModel (`presentation: views/my-view.view.js`). It stays indexed in the nav sidebar, inherits themes (`--cp-*`) and `InfoCard` hover, and needs no custom HTML page. [Selection guide and worked examples](references/presentations.md#reusable-view-templates) · [View module contract](references/views.md) · [Runnable templates / 中文选型指南](templates/views/README.md)
+
+Step 4 — write one `*.cepv` (and `*.view.js` if custom)
+
+do: bind the chosen view (`presentation: <builtin>` or `presentation: <relative>.view.js`), select records, and map fields with `label`, `summary`, `details`, etc. The runtime infers projections for built-ins and supplies rendering, navigation, theming and live updates.
+
+rule: a renderable `.cepv` contains exactly one `ViewModel NAME`.
 
 rule: `InfoCard TYPE` registrations live in a separate `.cepv`, discovered once.
 
@@ -44,35 +57,33 @@ optional: `purpose` and `audience` retain the communication context.
 
 see: references/presentations.md
 
-Step 5 — validate, then embed
-
-
+Step 5 — validate, then present
 
 1. `validate --viewmodel`
 
 2. inspect `scene` for query coverage or bindings
 
-3. open through the runtime and inspect the intended embed size; for a custom HTML page, run references/presentation-craft.md (quality gate and verification)
+3. open through the runtime and inspect the rendered view; for a custom HTML page, run references/presentation-craft.md (quality gate and verification)
 
 4. offer the key explanation or decision in the surrounding conversation
 
 Presentation quality
 
-Every presentation, builtin or custom, passes these before embedding:
+Every view, built-in or custom, passes these before presenting:
 
 1. five-second test: title, one claim line and the shape of the content visible first;
 2. one page, one claim; detail on selection, not on the surface;
 3. numbers and labels come from bound datasets, with units, sources and coverage where they change the reading;
 4. at most two strong emphases, and color only where it carries meaning;
-5. for custom HTML, read references/presentation-craft.md and run its quality gate and verification.
+5. for custom `*.view.js` or custom HTML, follow references/presentation-craft.md for typography, data-ink and visual verification.
 
 Not — never build a website
 
-Avoid navigation, landing pages, decorative headers, duplicated explanations, dashboards and custom HTML/CSS/JS unless the user actually needs them.
+Do not build landing pages, marketing heroes, decorative headers, site navigation chrome, or bloated multi-widget dashboards. (Cepheus already provides global navigation and theme switching.)
 
 Expand details on selection; do not put every field on screen.
 
-Reuse existing renderers; add one only when a real information structure is missing.
+Building a focused custom `*.view.js` view for a missing visual structure is encouraged; building website chrome around data is not.
 
 Invariant — facts stay apart from the view
 
@@ -123,6 +134,7 @@ see: references/views.md#map
 
 
 ```
+cepheus presentations --root /path/to/project
 cepheus validate --root /path/to/project --viewmodel answer.cepv
 cepheus scene --root /path/to/project --viewmodel answer.cepv
 cepheus serve --root /path/to/project --viewmodel answer.cepv

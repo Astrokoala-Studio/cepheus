@@ -162,7 +162,8 @@ fn mcp_stdio_keeps_protocol_and_errors_in_the_requested_format() {
     assert_eq!(messages[0]["error"]["code"], -32700);
     assert_eq!(messages[1]["result"]["protocolVersion"], "2024-11-05");
     let tools = messages[2]["result"]["tools"].as_array().unwrap();
-    assert_eq!(tools.len(), 9);
+    assert_eq!(tools.len(), 10);
+    assert!(tools.iter().any(|tool| tool["name"] == "cepheus_presentations"));
     assert!(
         tools
             .iter()

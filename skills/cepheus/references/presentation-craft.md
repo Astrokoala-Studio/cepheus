@@ -1,24 +1,19 @@
 # Presentation craft
 
-Read [html presentations](html-presentations.md) first; that file owns the
-contract. This file is how a custom HTML presentation earns its place, reads
-well and gets checked. It applies only to that path. A builtin presentation
-stays first choice, and nothing here licenses a site, navigation, landing page,
-decorative header or dashboard.
+This file covers visual craft, typography, data-ink discipline, and verification for **custom views (`*.view.js` bound to a `.cepv` ViewModel)** and **custom HTML presentations** (see [views.md](views.md) and [html presentations](html-presentations.md) for the contracts). Nothing here licenses website chrome, landing pages, decorative headers, or bloated dashboards — Cepheus already provides navigation and theming.
 
-## Reach for custom HTML only when a builtin view cannot carry the question
+## When to build a custom view
 
-State the reason before writing the page; if none applies, use a builtin view.
+Prefer a **custom `*.view.js` view** (bound via a `.cepv` ViewModel) whenever built-in views would flatten or distort the reader's question — for example:
 
-- Two or more views must stay synchronized through one selection.
-- A figure, diagram or annotated illustration must be drawn.
-- A data table must sort, filter or export beyond `table`.
-- An infographic page must hold a claim, a few numbers and one dominant visual
-  together.
-- A reference page is read non-linearly, with sections the reader returns to.
+- A 2×2 tradeoff matrix, waterfall, funnel, gap chart, or before/after diff.
+- A domain-specific figure, diagram, or annotated illustration.
+- A structured multi-dimension comparison where `table` or `card` hides the deciding contrast.
+- An infographic layout combining a claim, 3–5 numbers, and one dominant visual.
 
-Otherwise use `flow`, `timeline`, `table`, `graph`, `star-map`, `map`, `card`
-or `kanban`. Two pages for two claims beat one page that does both.
+Reach for a **custom HTML presentation** only when two or more views must synchronize through one shared selection or the page needs an editorial prose-plus-exhibits layout.
+
+Do **not** fall back to `table` or `kanban` out of convenience when a tailored `*.view.js` view would answer the question more clearly. Two focused views for two claims beat one cluttered view that does both.
 
 ## The page
 

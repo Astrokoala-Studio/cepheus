@@ -7,6 +7,7 @@ mod info_card;
 mod kanban;
 mod layout;
 mod server;
+mod usage;
 mod view_model;
 
 pub use browser::read as read_model_browser;
@@ -19,6 +20,7 @@ pub use host::{ProjectHost, WatchLease};
 pub use info_card::InfoCardService;
 pub use layout::save_presentation_layout;
 pub use server::{PresentationServer, ServerShutdown};
+pub use usage::{ViewUsage, ViewUsageStore};
 
 use crate::core::{ModelError, ModelResult};
 use serde_json::{Value, json};

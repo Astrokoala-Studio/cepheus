@@ -6,33 +6,16 @@
 <style>
   *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;font:14px/1.5 Inter,system-ui,"Microsoft YaHei",sans-serif;background:var(--cp-bg);color:var(--cp-fg)}
   body{display:flex;flex-direction:column}
-  body>header{display:flex;align-items:center;gap:clamp(10px,2vw,28px);padding:12px clamp(14px,3.2vw,48px);min-height:60px;background:var(--cp-surface);color:var(--cp-fg);border-bottom:1px solid var(--cp-line)}
-  body>header a{display:inline-flex;align-items:center;gap:8px;flex:none;color:var(--cp-accent-ink);text-decoration:none;font-size:13px}
-  body>header a::before{content:'‹';display:grid;place-items:center;width:23px;height:23px;border:1px solid var(--cp-line);border-radius:50%;font:20px/1 Georgia,serif}body>header a:hover{color:var(--cp-accent-ink)}
-  body>header h1{margin:0;padding-left:clamp(10px,2vw,28px);border-left:1px solid var(--cp-line);font-size:clamp(14px,1.5vw,20px);font-weight:600;letter-spacing:-.035em;line-height:1.35;overflow-wrap:anywhere}body>header small{margin-left:auto;white-space:nowrap;color:var(--cp-muted);font-size:12px}
-  .has-view-heading{min-height:38px;padding-block:6px;gap:12px}.has-view-heading h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;padding:0;border:0}.has-view-heading small{margin:0;border-left:1px solid var(--cp-line);padding-left:12px}
-  .cepv-switcher{display:flex;align-items:center;gap:6px;min-width:0;margin-inline-start:auto;color:var(--cp-muted);font-size:12px}
-  .cepv-switcher select{margin:0;width:clamp(7rem,21vw,16rem);max-width:100%;text-overflow:ellipsis;color:var(--cp-fg)}
-  .cepv-switcher select:disabled{cursor:default;color:var(--cp-muted)}
-  .cepv-switcher + .theme-picker{margin-inline-start:0}
-  body>header.picker-only{min-height:36px;padding-block:4px}
-  .picker-only :is(h1,small){display:none}
+  body>header{display:flex;align-items:center;gap:clamp(10px,2vw,24px);padding:10px clamp(14px,3.2vw,36px);min-height:48px;background:var(--cp-surface);color:var(--cp-fg);border-bottom:1px solid var(--cp-line)}
+  body>header h1{margin:0;font-size:clamp(14px,1.5vw,19px);font-weight:600;letter-spacing:-.035em;line-height:1.35;overflow-wrap:anywhere}
+  body>header small{margin-left:auto;white-space:nowrap;color:var(--cp-muted);font-size:12px}
   body>header :is(h1,small):empty{display:none}
-  @media(max-width:600px){
-    body>header{flex-wrap:wrap}
-    body>header:not(.has-view-heading) h1{order:1;flex-basis:100%;padding-left:0;border:0}
-    .cepv-switcher{flex:1;justify-content:flex-end}
-    .cepv-switcher select{width:100%;max-width:16rem}
-    body>header>.theme-picker{max-width:30%}
-  }
   main{flex:1;min-height:0;min-width:0;overflow:auto;height:100%}main[data-mode=flow],main[data-mode=star-map],main[data-mode=graph],main[data-mode=table]{overflow:hidden}
   html:fullscreen:has(main[data-mode=graph]) body>header{display:none}
   [data-cepheus-status]{margin:0;padding:5px 12px;color:var(--cp-warning-ink);background:var(--cp-warning-soft);font-size:12px}[data-error=true]{color:var(--cp-danger-ink)}[hidden]{display:none!important}
 </style>
 <header hidden>
-  <a href="/" data-catalog></a><h1></h1><small></small>
-  <label class="cepv-switcher" hidden><span>CEPV</span><select class="theme-picker" data-cepv-switcher disabled></select></label>
-  <select class="theme-picker" data-theme-picker hidden></select>
+  <h1></h1><small></small>
 </header>
 <main id="cepheus-view" aria-label="Presentation"></main><p data-cepheus-status role="status" hidden></p>
 <script type="module" src="/cepheus/present.js"></script>

@@ -33,9 +33,15 @@ export function rows(dataset) {
 }
 
 function locationContext() {
-  if (location.pathname === '/present.html') {
-    const parameters = new URLSearchParams(location.search);
-    return { presentation: parameters.get('viewmodel'), project: parameters.get('project') ?? '.' };
+  const parameters = new URLSearchParams(location.search);
+  const queryProject = parameters.get('p') ?? parameters.get('project') ?? '.';
+  if (location.pathname === '/present.html' || location.pathname === '/cepheus/present.html') {
+    return { presentation: parameters.get('viewmodel'), project: queryProject };
+  }
+  if (location.pathname.length > 5 && location.pathname.endsWith('/cepv')) {
+    const raw = location.pathname.slice(1, -5);
+    const presentation = raw.split('/').map(decodeURIComponent).join('/');
+    return { presentation, project: queryProject };
   }
   const match = location.pathname.match(/^\/p\/([^/]+)\/(.+)$/);
   if (!match) return {};
@@ -45,7 +51,13 @@ function locationContext() {
 }
 
 export function viewModelUrl(path, options = {}) {
-  return `/present.html?${new URLSearchParams({ viewmodel: path, project: options.project ?? locationContext().project ?? '.' })}`;
+  const project = options.project ?? locationContext().project ?? '.';
+  if (/\.cepv$/i.test(path)) {
+    const stem = path.replace(/\.cepv$/i, '').replace(/^\/+/, '');
+    const suffix = project && project !== '.' ? `?${new URLSearchParams({ p: project })}` : '';
+    return `/${stem}/cepv${suffix}`;
+  }
+  return `/present.html?${new URLSearchParams({ viewmodel: path, project })}`;
 }
 
 // Hosts create a context once; every view inherits the platform's reference UI.
@@ -71,7 +83,7 @@ export async function connect(options = {}) {
   let disposed = false, timer = null, current = null, inFlight = null;
   let mounts = [], signature = '', writing = false, layoutQueue = Promise.resolve();
   const context = createViewContext({project:settings.project,root:settings.root ?? document});
-  if (settings.presentation.endsWith('.cepv')) context.updateLayout = (change) => {
+  if (settings.presentation.endsWith('.cepv') || location.pathname.endsWith('/cepv')) context.updateLayout = (change) => {
     const operation = layoutQueue.then(async () => {
       if (disposed) throw new Error('Presentation is closed.');
       await inFlight;
@@ -82,7 +94,7 @@ export async function connect(options = {}) {
         if (settings.project != null) parameters.set('project', settings.project);
         const response = await fetch(`/api/layout?${parameters}`, {
           method:'POST', headers:{'Content-Type':'application/json'},
-          body:JSON.stringify({...change, presentation:settings.presentation, expectedRevision:current.presentation.revision}),
+          body:JSON.stringify({...change, presentation:current.presentation.path ?? settings.presentation, expectedRevision:current.presentation.revision}),
         });
         const body = await response.json();
         if (!response.ok || !body.ok) throw new Error(body.error?.message ?? 'Cannot save layout.');

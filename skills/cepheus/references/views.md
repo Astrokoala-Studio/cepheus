@@ -46,14 +46,18 @@ export function mount(element, initial) {
 }
 ```
 
-The matching mount entry is:
+The matching `.cepv` ViewModel binding is simply:
 
-```json
-{"id":"list","element":"list-panel","module":"views/list.view.js",
- "data":{"items":"people"},"options":{}}
+```cep
+ViewModel PeopleList
+  presentation: views/list.view.js
+  items:
+    type: Person
 ```
 
-`module` is relative to the presentation's HTML directory, not the package root.
+(Or, inside an advanced multi-view HTML composition, a mount entry: `{"id":"list","element":"list-panel","module":"views/list.view.js","data":{"items":"people"},"options":{}}`.)
+
+`module` / `presentation` is relative to the `.cepv` (or HTML) file's directory, not the package root.
 View CSS may be linked from that HTML, or created inside a mount. Keep CSS scoped
 to the view/container or use Shadow DOM when useful. No Svelte, React or bundler
 is required for a presentation author. The flow and timeline built-ins are already

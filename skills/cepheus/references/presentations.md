@@ -31,9 +31,26 @@ Start from the decision the reader is making. These ten `.cepv` files all work a
 | Explain a percentage and show what was counted. How much of the plan belongs to Operations? | [Composition report](../templates/views/composition.cepv) · `infographic` | The ranking shows Operations has 2 of 5 items (40%). With `group` and `options.breakdownField`, select Operations × Planned to see the two records behind that cell. |
 | Introduce a model to a new team member. Where does each object belong? | [Cluster atlas](../templates/views/atlas.cepv) · `star-map` | The index highlights members of the bound `clusterField`. Select the publication step to see its direct connections to verification and monitoring. |
 
-Use Home for finding and editing the underlying facts. For a shared table of named fields, bind `rows` to `table`. For a geographic question, bind `places` with latitude and longitude to `map`. The browser saves each reader’s theme choice across Home and views on the same origin.
+Use Home for finding and editing the underlying facts. For a geographic question, bind `places` with latitude and longitude to `map`.
 
-Use one focused view. Surrounding conversation carries the main explanation.
+**Discourage lazy defaults (`table` and `kanban`):**
+- Do not use `table` as a fallback dump for comparisons, processes, or structured decisions — use it only when the reader genuinely wants to search, sort, or scan many uniform rows.
+- Do not use `kanban` just because records carry a category or phase field — use it only when records genuinely represent work-in-progress queues by status or owner.
+
+**Custom view modules (`*.view.js`) in `.cepv`:**
+When built-in views would flatten or distort the question (e.g., 2×2 tradeoff matrix, before/after diff, waterfall, funnel, multi-dimension comparison, or a domain-specific annotated diagram), build a reusable `*.view.js` module following [views.md](views.md) and reference it directly from a `.cepv` ViewModel:
+
+```cep
+ViewModel TradeoffMatrix
+  presentation: views/tradeoff.view.js
+  items:
+    type: Option
+    fields: [impact, effort, summary]
+```
+
+This keeps the clean `Model (.cep) → ViewModel (.cepv) → View (*.view.js)` separation, requires no custom HTML page, and automatically inherits Cepheus navigation, themes (`--cp-*`), and `InfoCard` hover.
+
+Use one focused view. Discuss options with the user before authoring when multiple views fit or a custom view is warranted. Surrounding conversation carries the main explanation.
 Selection reveals detail. Arrows need explicit meaning ([flow edge
 meaning](#flow-edge-meaning)); ordering alone does not establish causality.
 Dates, chapter numbers and step labels retain their
@@ -355,17 +372,18 @@ cepheus scene --root /path/to/project --viewmodel answer.cepv
 cepheus serve --root /path/to/project --viewmodel answer.cepv
 ```
 
-The printed URL opens the ViewModel. Select another with
-`/present.html?project=.&viewmodel=answer.cepv` (URL-encode values).
-The `serve` home page is the model browser; its Presentations tab lists every
-automatically discovered `.cepv` and links to these URLs.
-`/api/presentations?project=…` returns the same index. An invalid
-ViewModel stays listed with its reason, and `InfoCard` registrations are omitted.
-Index discovery follows `.cepignore` and the `cepheus/` knowledge directory.
-Relationship exploration remains available at `/graph.html`.
-Use it as an iframe source; the runtime-owned shell permits cross-origin
-embedding and fills the host container. Project authorization still scopes files
-and queries. `--presentation` also accepts ViewModels.
+The printed URL opens the ViewModel. Clean routes are `/` (Project Home),
+`/views` (View library), `/graph` (Relationship map), and `/<name>/cepv` for
+any `.cepv` ViewModel (using the filename without `.cepv`, or `/<dir>/<name>/cepv`
+when multiple folders share the same filename; append `?p=<project>` only for a
+non-default sub-project). `/api/presentations` and `cepheus_presentations`
+return each ViewModel's `url` directly. Legacy `/present.html?viewmodel=…`
+remains supported. An invalid ViewModel stays listed with its reason, and
+`InfoCard` registrations are omitted. Index discovery follows `.cepignore` and
+the `cepheus/` knowledge directory. Use `/<name>/cepv` or `/present.html` as an
+iframe source; the runtime-owned shell permits cross-origin embedding and fills
+the host container. Project authorization still scopes files and queries.
+`--presentation` also accepts ViewModels.
 
 ViewModel paths are relative to the selected project root, including when the
 project uses a `cepheus/` knowledge directory. Put automatically discovered

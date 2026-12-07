@@ -4,13 +4,14 @@ use crate::init::{
     absolute_path, export_skill, guide_text, io_error, run_init, run_upgrade, skill_conflict,
 };
 use crate::mcp_server;
-use crate::presentation::{PresentationServer, PresentationService, ProjectHost};
+use crate::presentation::{
+    PresentationIndex, PresentationServer, PresentationService, ProjectHost, ViewUsageStore,
+};
 use serde_json::{Map, Value, json};
 use std::collections::HashMap;
 use std::fs::File;
 use std::io::{self, Read, Write};
 use std::path::Path;
-use url::Url;
 
 const USAGE: &str = r#"Cepheus — a programming language for knowledge
 
@@ -26,6 +27,7 @@ Usage: cepheus COMMAND [OPTIONS]
   describe        [--section types|properties|schema] [--type TYPE]
   neighbors       --ids ID1,ID2 [--depth 1..3]
   call            --method model_METHOD --input CEP|JSON|@FILE (full model API)
+  presentations   List discovered .cepv ViewModels (sorted by visit count)
   scene           --viewmodel FILE (evaluate queries and presentation bindings)
   serve           [--viewmodel FILE] [--port 8787] [--address 127.0.0.1]
   mcp             Serve MCP on stdio; stdout contains protocol messages only
@@ -96,7 +98,7 @@ const COMMON_FLAGS: &[&str] = &["root", "project", "json", "format"];
 fn allowed_flags(command: &str) -> Option<&'static [&'static str]> {
     Some(match command {
         "init" => &["force"],
-        "upgrade" | "mcp" => &[],
+        "upgrade" | "mcp" | "presentations" => &[],
         "status" => &["limit", "cursor"],
         "validate" => &["presentation", "viewmodel"],
         "query" => &[
@@ -451,6 +453,11 @@ fn run_cli(args: &[String], format: &mut &'static str) -> CliResult<u8> {
                 input,
             )?
         }
+        "presentations" => PresentationIndex::default().list_with_usage(
+            &host,
+            project,
+            &ViewUsageStore::new(),
+        )?,
         "scene" => PresentationService::new(host.clone()).scene(
             required_flag(&flags, "presentation")?,
             project,
@@ -462,16 +469,14 @@ fn run_cli(args: &[String], format: &mut &'static str) -> CliResult<u8> {
             let presentation = flags.get("presentation").cloned();
             let server = PresentationServer::bind(host, address, port, presentation)?;
             let url = server.url();
-            let mut browser = Url::parse(url)
-                .and_then(|url| url.join("browser.html"))
-                .map_err(|error| ModelError::new("IO_ERROR", error.to_string()))?;
-            browser
-                .query_pairs_mut()
-                .append_pair("project", project.unwrap_or("."));
+            let home = match project.filter(|p| !p.is_empty() && *p != ".") {
+                Some(p) => format!("{url}?p={p}"),
+                None => url.to_owned(),
+            };
             {
                 let mut stdout = io::stdout().lock();
                 writeln!(stdout, "Cepheus presentation server listening on {url}")?;
-                writeln!(stdout, "Model browser: {browser}")?;
+                writeln!(stdout, "Project home: {home}")?;
                 stdout.flush()?;
             }
             server.serve()?;

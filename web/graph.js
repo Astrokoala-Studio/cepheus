@@ -2,17 +2,13 @@
 // the model browser, which lists every ViewModel and links here.
 import { mount } from '/cepheus/views/star-map.js';
 import { createViewContext } from '/cepheus/client.js';
+import { mountNav } from './nav.js';
 
-import { setupThemePicker } from './theme.js';
-
-setupThemePicker(document.querySelector('[data-theme-picker]'), 'zh');
+mountNav();
 const scene = document.getElementById('scene');
 const status = document.querySelector('[data-cepheus-status]');
-const homeLink = document.querySelector('[data-home]');
-const requestedProject = new URLSearchParams(location.search).get('project');
-if (requestedProject) {
-  homeLink.href = `/browser.html?${new URLSearchParams({project: requestedProject})}`;
-}
+const params = new URLSearchParams(location.search);
+const requestedProject = params.get('p') ?? params.get('project');
 
 async function loadGraph() {
   const parameters = new URLSearchParams();

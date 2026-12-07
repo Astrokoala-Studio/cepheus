@@ -35,6 +35,7 @@ const PRESETS: &[(&str, &str)] = &[
     ("infographic", "items"),
     ("table", "rows"),
     ("graph", "nodes"),
+    ("relation-map", "nodes"),
     ("star-map", "nodes"),
     ("map", "places"),
     ("card", "records"),
@@ -72,13 +73,38 @@ pub fn project_asset_url(project: &str, path: &str) -> String {
     format!("/p/{project}/{path}")
 }
 
+fn strip_cepv_ext(path: &str) -> Option<&str> {
+    path.strip_suffix(".cepv")
+        .or_else(|| path.strip_suffix(".CEPV"))
+}
+
+pub fn cepv_url_display(project: &str, route_target: &str) -> String {
+    let trimmed = route_target.trim_start_matches('/');
+    if project.is_empty() || project == "." {
+        format!("/{trimmed}/cepv")
+    } else {
+        format!("/{trimmed}/cepv?p={project}")
+    }
+}
+
 pub fn presentation_url(project: &str, path: &str) -> String {
-    if path.ends_with(".cepv") || path.ends_with(".json") {
-        let encode = |value: &str| {
-            utf8_percent_encode(value, QUERY_ENCODE)
-                .to_string()
-                .replace("%20", "+")
-        };
+    let encode = |value: &str| {
+        utf8_percent_encode(value, QUERY_ENCODE)
+            .to_string()
+            .replace("%20", "+")
+    };
+    if let Some(stem) = strip_cepv_ext(path) {
+        let encoded_path = stem
+            .split('/')
+            .map(|item| utf8_percent_encode(item, SEGMENT_ENCODE).to_string())
+            .collect::<Vec<_>>()
+            .join("/");
+        if project.is_empty() || project == "." {
+            format!("/{encoded_path}/cepv")
+        } else {
+            format!("/{encoded_path}/cepv?p={}", encode(project))
+        }
+    } else if path.ends_with(".json") {
         format!(
             "/present.html?project={}&viewmodel={}",
             encode(project),
@@ -156,14 +182,19 @@ fn from_view_model(input: &Value, path: &str) -> ModelResult<Value> {
     if input["format"] != "cepheus.viewmodel" || input["version"] != 1 {
         return Err(invalid("Expected format cepheus.viewmodel, version 1."));
     }
-    let preset = input["presentation"].as_str().unwrap_or_default();
-    let required = alias_for(preset).ok_or_else(|| {
-        let names = PRESETS.iter().map(|(name, _)| *name).collect::<Vec<_>>();
-        invalid(format!(
-            "Unknown presentation. Choose {}.",
-            names.join(", ")
-        ))
-    })?;
+    let preset = input["presentation"].as_str().unwrap_or_default().trim();
+    let custom_module = preset.ends_with(".js") && !preset.starts_with("builtin:");
+    let required = if custom_module {
+        None
+    } else {
+        Some(alias_for(preset).ok_or_else(|| {
+            let names = PRESETS.iter().map(|(name, _)| *name).collect::<Vec<_>>();
+            invalid(format!(
+                "Unknown presentation. Choose {}, or a project .js view module.",
+                names.join(", ")
+            ))
+        })?)
+    };
     let data = object(&input["data"], "data")?;
     let options = input
         .get("options")
@@ -175,29 +206,35 @@ fn from_view_model(input: &Value, path: &str) -> ModelResult<Value> {
         return Err(invalid("Declare layout at the ViewModel top level."));
     }
     let layout = input.get("layout").map(presentation_layout).transpose()?;
-    if layout.is_some() && preset != "flow" {
+    if layout.is_some() && !matches!(preset, "flow" | "relation-map") {
         return Err(invalid(
-            "Saved node positions currently apply to flow presentations.",
+            "Saved node positions currently apply to flow and relation-map presentations.",
         ));
     }
-    let default_aliases = json!([required]);
-    let configured_aliases = match preset {
-        _ if required == "items" => options.get("itemAliases"),
-        "flow" | "star-map" => options.get("nodeAliases"),
-        _ => None,
-    };
-    let aliases = configured_aliases
-        .filter(|value| !value.is_null())
-        .unwrap_or(&default_aliases);
-    if aliases.as_array().is_none_or(|list| {
-        list.is_empty()
-            || !list
-                .iter()
-                .all(|alias| alias.as_str().is_some_and(|key| data.contains_key(key)))
-    }) {
-        return Err(invalid(format!(
-            "Bind {required} (or configured aliases) to a runtime query in data."
-        )));
+    if let Some(required) = required {
+        let default_aliases = json!([required]);
+        let configured_aliases = match preset {
+            _ if required == "items" => options.get("itemAliases"),
+            "flow" | "star-map" | "relation-map" => options.get("nodeAliases"),
+            _ => None,
+        };
+        let aliases = configured_aliases
+            .filter(|value| !value.is_null())
+            .unwrap_or(&default_aliases);
+        if aliases.as_array().is_none_or(|list| {
+            list.is_empty()
+                || !list
+                    .iter()
+                    .all(|alias| alias.as_str().is_some_and(|key| data.contains_key(key)))
+        }) {
+            return Err(invalid(format!(
+                "Bind {required} (or configured aliases) to a runtime query in data."
+            )));
+        }
+    } else if data.is_empty() {
+        return Err(invalid(
+            "Bind at least one dataset in data for a custom view module.",
+        ));
     }
     for key in ["compact", "showTitle"] {
         if options.get(key).is_some_and(|value| !value.is_boolean()) {
@@ -225,10 +262,15 @@ fn from_view_model(input: &Value, path: &str) -> ModelResult<Value> {
         .keys()
         .map(|alias| (alias.clone(), json!(alias)))
         .collect();
+    let module = if custom_module {
+        preset.to_owned()
+    } else {
+        format!("builtin:{preset}")
+    };
     let mut spec = json!({
         "format":"cepheus.presentation","version":1,"id":format!("vm-{}", &sha(path)[..32]),
         "title":input.get("title").filter(|value| !value.is_null()).unwrap_or(&default_title),
-        "data":data,"views":[{"id":"main","element":"cepheus-view","module":format!("builtin:{preset}"),"data":bindings,"options":view_options}]
+        "data":data,"views":[{"id":"main","element":"cepheus-view","module":module,"data":bindings,"options":view_options}]
     });
     merge(&mut spec, pick(input, &["audience", "purpose"]));
     Ok(spec)
@@ -788,9 +830,111 @@ impl PresentationIndex {
                 })
                 .then_with(|| a["path"].as_str().cmp(&b["path"].as_str()))
         });
+        let project_path = project.unwrap_or(&host.default_project);
+        let mut stem_counts: HashMap<String, usize> = HashMap::new();
+        for entry in &entries {
+            if let Some(stem) = entry["path"]
+                .as_str()
+                .and_then(strip_cepv_ext)
+                .and_then(|value| value.rsplit('/').next())
+            {
+                *stem_counts.entry(stem.to_owned()).or_insert(0) += 1;
+            }
+        }
+        for entry in &mut entries {
+            if let Some(without_ext) = entry["path"].as_str().and_then(strip_cepv_ext) {
+                let file_stem = without_ext.rsplit('/').next().unwrap_or(without_ext);
+                let target = if stem_counts.get(file_stem).copied().unwrap_or(0) == 1 {
+                    file_stem
+                } else {
+                    without_ext
+                };
+                entry["url"] = json!(cepv_url_display(project_path, target));
+            }
+        }
         Ok(
-            json!({"project":host.project_name(project)?,"projectPath":project.unwrap_or(&host.default_project),"count":entries.len(),"truncated":truncated,"presentations":entries}),
+            json!({"project":host.project_name(project)?,"projectPath":project_path,"count":entries.len(),"truncated":truncated,"presentations":entries}),
         )
+    }
+
+    pub fn resolve_cepv(
+        &self,
+        host: &ProjectHost,
+        project: Option<&str>,
+        target: &str,
+    ) -> ModelResult<String> {
+        let trimmed = target.trim().trim_start_matches('/');
+        let trimmed = trimmed.strip_suffix("/cepv").unwrap_or(trimmed);
+        if trimmed.is_empty() {
+            return Err(error("INVALID_PRESENTATION", "Missing presentation path."));
+        }
+        let root = host.project_directory(project)?;
+        if trimmed.ends_with(".cepv") || trimmed.ends_with(".CEPV") || trimmed.ends_with(".json") || trimmed.ends_with(".html") {
+            return Ok(trimmed.to_owned());
+        }
+        let direct = format!("{trimmed}.cepv");
+        if project_file(&root, &direct).is_ok() {
+            return Ok(direct);
+        }
+        let listed = self.list(host, project)?;
+        let entries = values(&listed["presentations"]);
+        let mut exact_matches = Vec::new();
+        let mut stem_matches = Vec::new();
+        for entry in entries {
+            let Some(path) = entry["path"].as_str() else {
+                continue;
+            };
+            let Some(without_ext) = strip_cepv_ext(path) else {
+                continue;
+            };
+            if without_ext == trimmed {
+                exact_matches.push(path.to_owned());
+            } else if without_ext.rsplit('/').next() == Some(trimmed) {
+                stem_matches.push(path.to_owned());
+            }
+        }
+        if exact_matches.len() == 1 {
+            return Ok(exact_matches.remove(0));
+        }
+        if stem_matches.len() == 1 {
+            return Ok(stem_matches.remove(0));
+        }
+        if stem_matches.len() > 1 {
+            return Err(error(
+                "AMBIGUOUS_PRESENTATION",
+                format!(
+                    "Multiple .cepv files match '{trimmed}'. Include the folder path, e.g. /{}/cepv.",
+                    strip_cepv_ext(&stem_matches[0]).unwrap_or(&stem_matches[0])
+                ),
+            ));
+        }
+        Err(error("ASSET_NOT_FOUND", format!("ViewModel '{trimmed}.cepv' does not exist.")))
+    }
+
+    pub fn list_with_usage(
+        &self,
+        host: &ProjectHost,
+        project: Option<&str>,
+        usage: &ViewUsageStore,
+    ) -> ModelResult<Value> {
+        let mut listed = self.list(host, project)?;
+        let project_dir = host.project_directory(project)?;
+        let counts = usage.counts_for_project(&project_dir);
+        if let Some(entries) = listed["presentations"].as_array_mut() {
+            for entry in entries.iter_mut() {
+                let view_path = entry["path"].as_str().unwrap_or_default();
+                let stats = counts.get(view_path).copied().unwrap_or_default();
+                entry["visitCount"] = json!(stats.count);
+                entry["lastVisited"] = json!(stats.last_visited);
+            }
+            entries.sort_by_key(|entry| {
+                (
+                    std::cmp::Reverse(entry["visitCount"].as_u64().unwrap_or(0)),
+                    std::cmp::Reverse(entry["lastVisited"].as_u64().unwrap_or(0)),
+                )
+            });
+        }
+        Ok(listed)
     }
 }
 
@@ -821,5 +965,40 @@ mod tests {
         let listed = index.list(&host, None).unwrap();
         assert_eq!(listed["count"], 500);
         assert_eq!(listed["truncated"], true);
+    }
+
+    #[test]
+    fn cepv_supports_custom_js_view_module() {
+        let directory = tempfile::tempdir().unwrap();
+        fs::write(
+            directory.path().join("model.cep"),
+            "Option Alpha\n  score: 9\n",
+        )
+        .unwrap();
+        fs::write(
+            directory.path().join("matrix.view.js"),
+            "export function mount() { return { dispose() {} }; }\n",
+        )
+        .unwrap();
+        fs::write(
+            directory.path().join("tradeoff.cepv"),
+            "ViewModel Tradeoff\n  presentation: matrix.view.js\n  items:\n    type: Option\n",
+        )
+        .unwrap();
+        let host = ProjectHost::new(directory.path(), None);
+        let service = PresentationService::new(host.clone());
+        let scene = service.scene("tradeoff.cepv", None, true).unwrap();
+        let view = &scene["views"][0];
+        assert_eq!(view["module"], "matrix.view.js");
+        assert!(
+            view["moduleUrl"]
+                .as_str()
+                .is_some_and(|url| url.ends_with("/matrix.view.js")),
+            "{view}"
+        );
+        let listed = PresentationIndex::default().list(&host, None).unwrap();
+        assert_eq!(listed["count"], 1);
+        assert_eq!(listed["presentations"][0]["valid"], true);
+        assert_eq!(listed["presentations"][0]["presentation"], "matrix.view.js");
     }
 }

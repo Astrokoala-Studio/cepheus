@@ -3,9 +3,11 @@ import {cover, flowCover} from './view-covers.js';
 import {presets as PRESET_META} from './view-catalog.js';
 import {valueType, editValue, fieldUpdate, fieldRemoval, fieldSources, preferredFieldSource} from './field-editor.js';
 import {createViewContext} from './client.js';
+import {mountNav} from './nav.js';
+const nav = mountNav();
 const app = document.querySelector('.model-browser');
 const navigation = new URLSearchParams(location.search);
-const project = navigation.get('project') ?? '.';
+const project = navigation.get('p') ?? navigation.get('project') ?? '.';
 const viewContext = createViewContext({project,root:app});
 // Breaking view schemas need separate namespaces: stale open tabs must never
 // normalize and overwrite a newer client's relation definitions.
@@ -18,7 +20,7 @@ const state = {
   mode: saved.mode === 'schema' ? 'schema' : 'items',
   kind: ['all','object','edge','group'].includes(saved.kind) ? saved.kind : 'all',
   type: typeof saved.type === 'string' ? saved.type : '', source: typeof saved.source === 'string' ? saved.source : '',
-  view: navigation.get('view') === 'presentations' ? 'presentations' : 'model',
+  view: location.pathname === '/views' || navigation.get('view') === 'presentations' ? 'presentations' : 'model',
   q: '', page: 0, key: '', field: '', focusField: '', locateRecord: '', hasField: '', related: null, detail: 'properties',
   locale: ['zh','en'].includes(preferences.locale) ? preferences.locale : navigator.language.startsWith('zh') ? 'zh' : 'en',
 };
@@ -76,8 +78,11 @@ let fieldEditor = null, saveNotice = '', pendingFieldFocus = false, lastFieldDel
 const selectedField = () => (data?.fields ?? []).find(field => pathKey(fieldPath(field)) === state.field) ?? data?.fields?.[0];
 function remember(changedView) {
   const url = new URL(location.href);
+  url.pathname = state.view === 'presentations' ? '/views' : '/';
   url.searchParams.delete('addRelation');
-  for (const [key,value] of Object.entries({type:state.type,kind:state.kind === 'all' ? '' : state.kind,mode:state.mode === 'items' ? '' : state.mode,view:state.view === 'presentations' ? 'presentations' : ''})) {
+  url.searchParams.delete('view');
+  if (project === '.') { url.searchParams.delete('project'); url.searchParams.delete('p'); }
+  for (const [key,value] of Object.entries({type:state.type,kind:state.kind === 'all' ? '' : state.kind,mode:state.mode === 'items' ? '' : state.mode})) {
     if (value) url.searchParams.set(key,value); else url.searchParams.delete(key);
   }
   history.replaceState(null,'',url);
@@ -253,7 +258,9 @@ function presentationHref(item) {
     const file = item.path.split('/').map(encodeURIComponent).join('/');
     return `/p/${token}/${file}`;
   }
-  return `/present.html?${new URLSearchParams({project: projectPath, viewmodel: item.path})}`;
+  if (item.url) return item.url;
+  const stem = item.path.replace(/\.cepv$/i, '').replace(/^\/+/, '');
+  return `/${stem}/cepv${projectPath && projectPath !== '.' ? '?' + new URLSearchParams({ p: projectPath }) : ''}`;
 }
 function presentationCount() {
   if (!presentationCatalog && !presentationError) return '…';
@@ -335,7 +342,8 @@ function presentationPage() {
 }
 function viewTabs() {
   const active = state.view === 'presentations';
-  const mapHref = `/graph.html?${new URLSearchParams({project: presentationCatalog?.projectPath ?? project})}`;
+  const proj = presentationCatalog?.projectPath ?? project;
+  const mapHref = `/graph${proj && proj !== '.' ? '?' + new URLSearchParams({ p: proj }) : ''}`;
   return `<nav class="mb-view-tabs" role="tablist" aria-label="${l('Project views','项目视图')}"><button type="button" role="tab" id="mb-tab-model" aria-controls="mb-view-panel" aria-selected="${!active}" class="mb-view-tab${active ? '' : ' active'}" data-action="view" data-view="model">${l('Model','模型')}</button><button type="button" role="tab" id="mb-tab-presentations" aria-controls="mb-view-panel" aria-selected="${active}" class="mb-view-tab${active ? ' active' : ''}" data-action="view" data-view="presentations">${l('Presentations','呈现')} <span class="mb-count" data-presentation-count>${presentationCount()}</span></button><a class="mb-view-link" href="${esc(mapHref)}">${l('Relationship map','关系星图')} ↗</a></nav>`;
 }
 function syncPresentationSearch() {
@@ -610,7 +618,7 @@ app.addEventListener('click', event => {
   const target = event.target.closest('[data-action]'); if (!target || target.disabled) return;
   const action = target.dataset.action; clearTimeout(debounce); debounce = null;
   if (fieldEditor?.saving) {event.preventDefault();return;}
-  if (action === 'view') { const view = target.dataset.view === 'presentations' ? 'presentations' : 'model'; if (view !== state.view) { state.view = view; remember(); render(); } return; }
+  if (action === 'view') { const view = target.dataset.view === 'presentations' ? 'presentations' : 'model'; if (view !== state.view) { state.view = view; nav?.setPageType(view === 'presentations' ? 'presentations' : 'home'); remember(); render(); } return; }
   if (action === 'presentation-retry') { presentationSignature = ''; loadPresentations(); return; }
   if (action === 'presentation-clear') { presentationQuery = ''; render(); return; }
   if (action === 'add-field' || action === 'edit-field') { openFieldEditor(action === 'edit-field' ? target.dataset.field : null); return; }
@@ -693,7 +701,7 @@ app.addEventListener('change', event => {
   }
   const preference = event.target.dataset.preference;
   if (preference === 'theme') selectTheme(event.target.value);
-  else if (preference === 'locale') { state.locale = event.target.value; savePreference('locale', state.locale); render(); }
+  else if (preference === 'locale') { state.locale = event.target.value; savePreference('locale', state.locale); nav?.setLocale(state.locale); render(); }
   else if (preference === 'source') { state.source = event.target.value; state.page = 0; load(); }
 });
 app.addEventListener('dragstart',event => {
