@@ -560,8 +560,6 @@ impl Application {
         }
         let relative = if path == "/" || path == "/views" {
             "browser.html"
-        } else if path == "/graph" {
-            "graph.html"
         } else if path.len() > "/cepv".len() && path.ends_with("/cepv") {
             "present.html"
         } else {
@@ -646,7 +644,6 @@ impl Application {
                 }
                 json!({"project":self.host.project_name(project)?,"result":self.host.run("model_describe",body,project)?})
             }
-            "/api/graph" => self.graph(project)?,
             "/api/presentations" => {
                 self.presentations
                     .list_with_usage(&self.host, project, &self.usage)?
@@ -729,26 +726,6 @@ impl Application {
                 .run(&format!("model_{operation}"), body, project)?
         };
         Ok(success(json!({"result":result})))
-    }
-
-    fn graph(&self, project: Option<&str>) -> ModelResult<Value> {
-        let name = self.host.project_name(project)?;
-        self.host.with_runtime(project, |runtime| {
-            runtime.run("model_status",json!({}))?;
-            let records = |from: &str, select: [&str;2]| crate::core::ModelQuery::new(&runtime.store).run("model_query",json!({"query":{"from":from,"select":select},"limit":200}));
-            let objects = records("objects",["$id","$type"])?;
-            let relations = records("relations",["$source","$target"])?;
-            let groups = records("groups",["$id","$members"])?;
-            let mut result = pick(&objects,&["session","revision","stale"]);
-            merge(&mut result,json!({
-                "project":name,"projectPath":project.unwrap_or(&self.host.default_project),
-                "truncated":([&objects,&relations,&groups].iter().any(|result| result["truncated"] == true)),
-                "nodes":values(&objects["rows"]).iter().map(|row|json!({"id":row[0],"type":row[1]})).collect::<Vec<_>>(),
-                "edges":values(&relations["rows"]).iter().map(|row|json!({"source":row[0],"target":row[1]})).collect::<Vec<_>>(),
-                "groups":values(&groups["rows"]).iter().map(|row|json!({"id":row[0],"members":row[1]})).collect::<Vec<_>>(),
-            }));
-            Ok(result)
-        })
     }
 }
 
@@ -1033,11 +1010,6 @@ mod tests {
         let views_res = exchange(&address, views_req.as_bytes());
         assert!(views_res.starts_with("HTTP/1.1 200"), "{views_res}");
         assert!(views_res.contains("model-browser"), "{views_res}");
-
-        let graph_req = format!("GET /graph HTTP/1.1\r\nHost: {address}\r\nConnection: close\r\n\r\n");
-        let graph_res = exchange(&address, graph_req.as_bytes());
-        assert!(graph_res.starts_with("HTTP/1.1 200"), "{graph_res}");
-        assert!(graph_res.contains("graph.js"), "{graph_res}");
 
         let encoded_cn = "%E6%B5%8B%E8%AF%95%E6%B5%8B%E8%AF%95";
         let cepv_req = format!(

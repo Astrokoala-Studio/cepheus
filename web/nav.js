@@ -1,5 +1,7 @@
-import { userTheme, themeOptions, selectTheme, themeChange, readPreferences, preferenceKey } from './theme.js';
+import { userTheme, themeOptions, selectTheme, themeChange, readPreferences, savePreference, preferenceKey } from './theme.js';
 import { presets } from './view-catalog.js';
+
+export const localeChange = 'cepheus-locale-change';
 
 const navSingleton = Symbol.for('cepheus.nav');
 const collapseKey = 'cepheus.nav.collapsed';
@@ -36,13 +38,6 @@ function detectContext() {
       currentView: params.get('viewmodel') ?? '',
     };
   }
-  if (path === '/graph' || path === '/graph.html' || path === '/cepheus/graph.html') {
-    return {
-      project,
-      pageType: 'graph',
-      currentView: '',
-    };
-  }
   const custom = path.match(/^\/p\/([^/]+)\/(.+)$/);
   if (custom) {
     return {
@@ -56,9 +51,9 @@ function detectContext() {
 
 function readCollapsed() {
   try {
-    return localStorage.getItem(collapseKey) === '1';
+    return localStorage.getItem(collapseKey) !== '0';
   } catch {
-    return false;
+    return true;
   }
 }
 
@@ -73,7 +68,7 @@ function saveCollapsed(value) {
 function resolveLocale() {
   const pref = readPreferences().locale;
   if (pref === 'zh' || pref === 'en') return pref;
-  return (document.documentElement.lang || navigator.language || 'en').toLowerCase().startsWith('zh') ? 'zh' : 'en';
+  return (navigator.language || document.documentElement.lang || 'en').toLowerCase().startsWith('zh') ? 'zh' : 'en';
 }
 
 function esc(value) {
@@ -94,10 +89,6 @@ function libraryUrl(project) {
   return `/views${projectSuffix(project)}`;
 }
 
-function graphUrl(project) {
-  return `/graph${projectSuffix(project)}`;
-}
-
 function viewUrl(project, item) {
   if (typeof item === 'object' && item?.url) return item.url;
   const viewPath = typeof item === 'string' ? item : item?.path ?? '';
@@ -115,11 +106,11 @@ function ensureLayoutStyle() {
     }
     @media (orientation: landscape) and (min-width: 769px) {
       html[data-cepheus-nav-mounted] {
-        padding-left: var(--cp-nav-left, 216px);
+        padding-left: var(--cp-nav-left, 164px);
         padding-bottom: 0;
       }
       html[data-cepheus-nav-mounted][data-cepheus-nav-collapsed="true"] {
-        padding-left: 48px;
+        padding-left: 42px;
       }
     }
     @media (orientation: portrait), (max-width: 768px) {
@@ -143,10 +134,10 @@ const SHADOW_CSS = `
   :host {
     position: fixed;
     z-index: 2147482000;
-    font: 12.5px/1.45 Inter, "Segoe UI", "Microsoft YaHei", system-ui, sans-serif;
+    font: 12px/1.4 Inter, "Segoe UI", "Microsoft YaHei", system-ui, sans-serif;
     color: var(--cp-fg);
-    --rail-w: 216px;
-    --rail-collapsed: 48px;
+    --rail-w: 164px;
+    --rail-collapsed: 42px;
   }
   * { box-sizing: border-box; }
   [hidden] { display: none !important; }
@@ -165,8 +156,11 @@ const SHADOW_CSS = `
     background: var(--cp-surface);
     border-right: 1px solid var(--cp-line);
     color: var(--cp-fg);
-    transition: width 140ms ease;
+    transition: width 140ms ease, box-shadow 140ms ease;
     user-select: none;
+  }
+  :host([data-peeking="true"]) .rail {
+    box-shadow: 6px 0 24px var(--cp-shadow);
   }
   :host([data-collapsed="true"]) .rail {
     width: var(--rail-collapsed);
@@ -174,26 +168,26 @@ const SHADOW_CSS = `
   .rail-head {
     display: flex;
     align-items: center;
-    gap: 6px;
-    padding: 10px 8px 10px 10px;
+    gap: 4px;
+    padding: 7px 6px 7px 8px;
     border-bottom: 1px solid var(--cp-line);
-    min-height: 46px;
+    min-height: 40px;
   }
   :host([data-collapsed="true"]) .rail-head {
     flex-direction: column;
-    padding: 8px 6px;
-    gap: 6px;
+    padding: 6px 4px;
+    gap: 4px;
   }
   .home-link {
     flex: 1;
     min-width: 0;
     display: flex;
     align-items: center;
-    gap: 8px;
-    padding: 5px 7px;
+    gap: 6px;
+    padding: 4px 6px;
     border-radius: 6px;
     font-weight: 600;
-    font-size: 13px;
+    font-size: 12.5px;
     letter-spacing: -0.02em;
     color: var(--cp-fg);
   }
@@ -216,15 +210,15 @@ const SHADOW_CSS = `
     flex: none;
     display: grid;
     place-items: center;
-    width: 28px;
-    height: 28px;
-    border-radius: 6px;
+    width: 26px;
+    height: 26px;
+    border-radius: 5px;
     color: var(--cp-muted);
   }
   .icon-btn:hover { background: var(--cp-hover); color: var(--cp-fg); }
   svg.ico {
-    width: 16px;
-    height: 16px;
+    width: 15px;
+    height: 15px;
     flex: none;
     fill: none;
     stroke: currentColor;
@@ -237,21 +231,21 @@ const SHADOW_CSS = `
     display: flex;
     flex-direction: column;
     gap: 2px;
-    padding: 8px 8px 6px;
+    padding: 6px 6px 5px;
     border-bottom: 1px solid var(--cp-line-soft);
   }
   :host([data-collapsed="true"]) .rail-shortcuts {
-    padding: 8px 6px;
+    padding: 6px 4px;
     align-items: center;
   }
   .nav-item {
     display: flex;
     align-items: center;
-    gap: 8px;
-    padding: 6px 8px;
+    gap: 6px;
+    padding: 5px 6px;
     border-radius: 6px;
     color: var(--cp-muted);
-    font-size: 12px;
+    font-size: 11.5px;
     min-width: 0;
   }
   .nav-item:hover { background: var(--cp-hover); color: var(--cp-fg); }
@@ -260,9 +254,9 @@ const SHADOW_CSS = `
     color: var(--cp-accent-ink);
     font-weight: 500;
   }
-  :host([data-collapsed="true"]) .nav-item {
-    width: 34px;
-    height: 32px;
+  :host([data-collapsed="true"]) .rail .nav-item {
+    width: 30px;
+    height: 30px;
     justify-content: center;
     padding: 0;
   }
@@ -279,18 +273,18 @@ const SHADOW_CSS = `
     min-height: 0;
     display: flex;
     flex-direction: column;
-    padding: 8px 8px 6px;
+    padding: 6px 6px 5px;
   }
   :host([data-collapsed="true"]) .rail-views {
     align-items: center;
-    padding: 8px 6px;
+    padding: 6px 4px;
   }
   .section-head {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 2px 8px 6px;
-    font-size: 10.5px;
+    padding: 2px 6px 5px;
+    font-size: 10px;
     font-weight: 600;
     letter-spacing: 0.04em;
     text-transform: uppercase;
@@ -328,11 +322,11 @@ const SHADOW_CSS = `
   .view-link {
     display: flex;
     align-items: center;
-    gap: 7px;
-    padding: 6px 8px;
-    border-radius: 6px;
+    gap: 6px;
+    padding: 5px 6px;
+    border-radius: 5px;
     color: var(--cp-fg);
-    font-size: 12px;
+    font-size: 11.5px;
     min-width: 0;
   }
   .view-link:hover { background: var(--cp-hover); }
@@ -372,15 +366,15 @@ const SHADOW_CSS = `
 
   .rail-foot {
     border-top: 1px solid var(--cp-line);
-    padding: 8px;
+    padding: 6px;
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: 6px;
     background: var(--cp-bg);
   }
   :host([data-collapsed="true"]) .rail-foot {
     align-items: center;
-    padding: 8px 6px;
+    padding: 6px 4px;
   }
   .lan-box {
     display: flex;
@@ -473,8 +467,24 @@ const SHADOW_CSS = `
     color: var(--cp-danger-ink);
     padding: 0 4px;
   }
+  .prefs-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
   .theme-select {
-    width: 100%;
+    flex: 1;
+    min-width: 0;
+    padding: 5px 6px;
+    border: 1px solid var(--cp-line);
+    border-radius: 5px;
+    background: var(--cp-surface);
+    color: var(--cp-fg);
+    font-size: 11.5px;
+    cursor: pointer;
+  }
+  .locale-select {
+    flex: none;
     padding: 5px 6px;
     border: 1px solid var(--cp-line);
     border-radius: 5px;
@@ -484,7 +494,7 @@ const SHADOW_CSS = `
     cursor: pointer;
   }
 
-  /* ---------- Portrait: Bottom Bar + Slide-up Sheet ---------- */
+  /* ---------- Portrait: Bottom Bar + Views Popup ---------- */
   .bottom-bar {
     display: none;
     position: fixed;
@@ -497,69 +507,72 @@ const SHADOW_CSS = `
     gap: 6px;
     box-shadow: 0 -4px 18px var(--cp-shadow);
   }
-  .bottom-home {
+  .bottom-btn {
     flex: none;
     display: inline-flex;
     align-items: center;
     gap: 5px;
-    padding: 6px 9px;
+    height: 34px;
+    padding: 0 9px;
     border-radius: 7px;
-    font-weight: 600;
     font-size: 12px;
+    line-height: 1;
+    color: var(--cp-fg);
     background: var(--cp-bg);
     border: 1px solid var(--cp-line);
-  }
-  .bottom-home[aria-current="page"] {
-    background: var(--cp-selected);
-    border-color: var(--cp-accent);
-    color: var(--cp-accent-ink);
-  }
-  .bottom-pills {
-    flex: 1;
-    min-width: 0;
-    display: flex;
-    align-items: center;
-    gap: 5px;
-    overflow-x: auto;
-    scrollbar-width: none;
-  }
-  .bottom-pills::-webkit-scrollbar { display: none; }
-  .pill {
-    flex: 0 1 auto;
-    max-width: 130px;
-    overflow: hidden;
-    text-overflow: ellipsis;
     white-space: nowrap;
-    padding: 6px 9px;
-    border-radius: 7px;
-    font-size: 12px;
-    color: var(--cp-muted);
-    background: var(--cp-bg);
-    border: 1px solid var(--cp-line-soft);
   }
-  .pill[aria-current="page"] {
+  .bottom-btn[aria-current="page"],
+  .bottom-btn[aria-expanded="true"],
+  .bottom-btn[aria-checked="true"] {
     background: var(--cp-selected);
     border-color: var(--cp-accent);
     color: var(--cp-accent-ink);
     font-weight: 550;
   }
-  .bottom-menu-btn {
-    flex: none;
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    padding: 6px 9px;
+  .bottom-btn:disabled { opacity: 0.5; cursor: wait; }
+  .bottom-search {
+    flex: 1;
+    min-width: 64px;
+    height: 34px;
+    padding: 0 9px;
     border-radius: 7px;
     border: 1px solid var(--cp-line);
     background: var(--cp-bg);
     color: var(--cp-fg);
     font-size: 12px;
   }
+  .bottom-search::placeholder { color: var(--cp-muted); }
+  .bottom-controls {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    flex: none;
+  }
+  .bottom-select {
+    height: 34px;
+    max-width: 96px;
+    min-width: 0;
+    padding: 6px 6px;
+    border-radius: 7px;
+    border: 1px solid var(--cp-line);
+    background: var(--cp-bg);
+    color: var(--cp-fg);
+    font-size: 11.5px;
+    line-height: 20px;
+    vertical-align: middle;
+    cursor: pointer;
+  }
+  @media (max-width: 440px) {
+    .bottom-btn .btn-label { display: none; }
+    .bottom-btn { padding: 0 8px; }
+    .bottom-select { max-width: 78px; }
+  }
   .sheet-backdrop {
     display: none;
     position: fixed;
-    inset: 0;
-    background: rgba(0, 0, 0, 0.35);
+    inset: 0 0 calc(52px + env(safe-area-inset-bottom, 0px)) 0;
+    background: rgba(0, 0, 0, 0.28);
     z-index: 1;
   }
   .sheet-backdrop[data-open="true"] { display: block; }
@@ -568,42 +581,24 @@ const SHADOW_CSS = `
     position: fixed;
     left: 0;
     right: 0;
-    bottom: 0;
+    bottom: calc(52px + env(safe-area-inset-bottom, 0px));
     z-index: 2;
-    max-height: 75vh;
+    max-height: 60vh;
     background: var(--cp-surface);
     border-top: 1px solid var(--cp-line-strong);
-    border-radius: 14px 14px 0 0;
-    box-shadow: 0 -8px 32px var(--cp-shadow);
+    border-radius: 12px 12px 0 0;
+    box-shadow: 0 -8px 28px var(--cp-shadow);
     flex-direction: column;
-    padding-bottom: env(safe-area-inset-bottom, 0px);
   }
   .sheet[data-open="true"] { display: flex; }
-  .sheet-head {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 12px 14px;
-    border-bottom: 1px solid var(--cp-line);
-    font-weight: 600;
-    font-size: 13px;
-  }
   .sheet-body {
     flex: 1;
     min-height: 0;
     overflow-y: auto;
-    padding: 10px 12px;
+    padding: 8px 10px 10px;
     display: flex;
     flex-direction: column;
-    gap: 4px;
-  }
-  .sheet-foot {
-    border-top: 1px solid var(--cp-line);
-    padding: 10px 12px 12px;
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    background: var(--cp-bg);
+    gap: 3px;
   }
 
   @media (orientation: portrait), (max-width: 768px) {
@@ -620,7 +615,6 @@ const ICONS = {
   collapse: '<svg class="ico" viewBox="0 0 20 20"><path d="M12.5 5.5 8 10l4.5 4.5M5 4v12"/></svg>',
   expand: '<svg class="ico" viewBox="0 0 20 20"><path d="M7.5 5.5 12 10l-4.5 4.5M15 4v12"/></svg>',
   library: '<svg class="ico" viewBox="0 0 20 20"><rect x="3" y="4" width="6" height="5" rx="1"/><rect x="11" y="4" width="6" height="5" rx="1"/><rect x="3" y="11" width="6" height="5" rx="1"/><rect x="11" y="11" width="6" height="5" rx="1"/></svg>',
-  graph: '<svg class="ico" viewBox="0 0 20 20"><circle cx="5" cy="5.5" r="2"/><circle cx="15" cy="6" r="2"/><circle cx="10" cy="14.5" r="2"/><path d="M6.8 6.4 13.1 6M6.1 7.2l2.9 5.5M13.9 7.7l-2.9 5"/></svg>',
   views: '<svg class="ico" viewBox="0 0 20 20"><path d="M3.5 5.5h13M3.5 10h13M3.5 14.5h9"/></svg>',
   close: '<svg class="ico" viewBox="0 0 20 20"><path d="M5 5l10 10M15 5 5 15"/></svg>',
 };
@@ -640,7 +634,8 @@ export function mountNav() {
     pageType: ctx.pageType,
     currentView: ctx.currentView,
     locale: resolveLocale(),
-    collapsed: readCollapsed(),
+    collapsed: readCollapsed(ctx.pageType),
+    peeking: false,
     sheetOpen: false,
     filter: '',
     views: [],
@@ -659,8 +654,15 @@ export function mountNav() {
   const root = document.createElement('div');
   shadow.append(styleEl, root);
 
+  let peekTimer = null;
+
+  function visualCollapsed() {
+    return state.collapsed && !state.peeking;
+  }
+
   function syncCollapsedAttrs() {
-    host.dataset.collapsed = String(state.collapsed);
+    host.dataset.collapsed = String(visualCollapsed());
+    host.dataset.peeking = String(state.collapsed && state.peeking);
     document.documentElement.dataset.cepheusNavCollapsed = String(state.collapsed);
   }
 
@@ -716,16 +718,16 @@ export function mountNav() {
   function render() {
     syncCollapsedAttrs();
     const activeEl = shadow.activeElement;
-    const filterFocused = activeEl?.matches('.filter-input');
+    const filterFocused = activeEl?.matches('.filter-input, .bottom-search');
+    const filterTarget = activeEl?.matches('.bottom-search') ? '.bottom-search' : '.rail .filter-input';
     const filterSel = filterFocused ? [activeEl.selectionStart, activeEl.selectionEnd] : null;
 
     const views = filteredViews();
-    const topPills = state.views.slice(0, 3);
     const homeHref = homeUrl(state.project);
     const libHref = libraryUrl(state.project);
-    const mapHref = graphUrl(state.project);
-    const themeHtml = `<select class="theme-select" data-action="theme" aria-label="${t('Appearance', '外观')}">${themeOptions(state.locale)}</select>`;
+    const prefsHtml = `<div class="prefs-row"><select class="theme-select" data-action="theme" aria-label="${t('Appearance', '外观')}">${themeOptions(state.locale)}</select><select class="locale-select" data-action="locale" aria-label="${t('Language', '语言')}"><option value="zh" ${state.locale === 'zh' ? 'selected' : ''}>中文</option><option value="en" ${state.locale === 'en' ? 'selected' : ''}>EN</option></select></div>`;
 
+    const isCollapsed = visualCollapsed();
     root.innerHTML = `
       <aside class="rail" aria-label="${t('Cepheus navigation', 'Cepheus 导航')}">
         <div class="rail-head">
@@ -733,7 +735,7 @@ export function mountNav() {
             ${ICONS.home}
             <span class="home-label">${esc(state.projectName)}</span>
           </a>
-          <button type="button" class="icon-btn" data-action="collapse" aria-label="${state.collapsed ? t('Expand sidebar', '展开侧边栏') : t('Collapse sidebar', '收起侧边栏')}" title="${state.collapsed ? t('Expand sidebar', '展开侧边栏') : t('Collapse sidebar', '收起侧边栏')}">
+          <button type="button" class="icon-btn" data-action="collapse" aria-label="${state.collapsed ? t('Pin sidebar open', '固定展开侧边栏') : t('Auto-hide sidebar', '自动收起侧边栏')}" title="${state.collapsed ? t('Pin sidebar open', '固定展开侧边栏') : t('Auto-hide sidebar', '自动收起侧边栏')}">
             ${state.collapsed ? ICONS.expand : ICONS.collapse}
           </button>
         </div>
@@ -742,66 +744,53 @@ export function mountNav() {
             ${ICONS.library}
             <span class="nav-item-text hide-collapsed">${t('View library', '视图库')}</span>
           </a>
-          <a class="nav-item" href="${esc(mapHref)}" ${state.pageType === 'graph' ? 'aria-current="page"' : ''} title="${t('Relationship map', '关系星图')}">
-            ${ICONS.graph}
-            <span class="nav-item-text hide-collapsed">${t('Relationship map', '关系星图')}</span>
-          </a>
         </div>
         <div class="rail-views">
-          ${state.collapsed
-            ? `<button type="button" class="icon-btn" data-action="collapse" title="${t('Show views', '展开视图列表')}" aria-label="${t('Show views', '展开视图列表')}">${ICONS.views}</button>`
+          ${isCollapsed
+            ? `<button type="button" class="icon-btn" data-action="expand-views" title="${t('Show views', '展开视图列表')}" aria-label="${t('Show views', '展开视图列表')}">${ICONS.views}</button>`
             : `<div class="section-head"><span>${t('Views', '视图')}</span><span class="badge">${state.views.length}</span></div>
                ${state.views.length > 8 ? `<input type="search" class="filter-input" data-action="filter" value="${esc(state.filter)}" placeholder="${t('Filter views…', '筛选视图…')}" aria-label="${t('Filter views', '筛选视图')}">` : ''}
                <div class="view-list">${renderViewItems(views)}</div>`
           }
         </div>
         <div class="rail-foot">
-          ${state.collapsed
+          ${isCollapsed
             ? `<button type="button" class="icon-btn" data-action="toggle-lan" title="${t('LAN sharing', '局域网访问')}: ${state.lan.enabled ? t('On', '已开启') : t('Off', '已关闭')}" aria-label="${t('Toggle LAN sharing', '切换局域网访问')}" ${state.lan.busy ? 'disabled' : ''}><span class="lan-dot" data-on="${state.lan.enabled}"></span></button>`
-            : `${renderLanBlock()}${themeHtml}`
+            : `${renderLanBlock()}${prefsHtml}`
           }
         </div>
       </aside>
 
-      <nav class="bottom-bar" aria-label="${t('Cepheus navigation', 'Cepheus 导航')}">
-        <a class="bottom-home" href="${esc(homeHref)}" ${state.pageType === 'home' ? 'aria-current="page"' : ''} title="${t('Project home', '项目首页')}">
-          ${ICONS.home}
-          <span>${t('Home', '首页')}</span>
-        </a>
-        <div class="bottom-pills">
-          ${topPills.map(item => {
-            const active = state.pageType === 'present' && item.path === state.currentView;
-            return `<a class="pill" href="${esc(viewUrl(state.project, item))}" ${active ? 'aria-current="page"' : ''} title="${esc(item.title)}">${esc(item.title)}</a>`;
-          }).join('')}
-        </div>
-        <button type="button" class="bottom-menu-btn" data-action="open-sheet" aria-expanded="${state.sheetOpen}" aria-label="${t('All views & settings', '全部视图与设置')}">
-          ${ICONS.views}
-          <span>${t('Views', '视图')}</span>
-        </button>
-      </nav>
-
       <div class="sheet-backdrop" data-open="${state.sheetOpen}" data-action="close-sheet"></div>
-      <section class="sheet" data-open="${state.sheetOpen}" role="dialog" aria-label="${t('Views & settings', '视图与设置')}">
-        <div class="sheet-head">
-          <span>${esc(state.projectName)}</span>
-          <button type="button" class="icon-btn" data-action="close-sheet" aria-label="${t('Close', '关闭')}">${ICONS.close}</button>
-        </div>
+      <section class="sheet" data-open="${state.sheetOpen}" role="dialog" aria-label="${t('Views', '视图')}">
         <div class="sheet-body">
-          <a class="nav-item" href="${esc(homeHref)}" ${state.pageType === 'home' ? 'aria-current="page"' : ''}>${ICONS.home}<span class="nav-item-text">${t('Project home', '项目首页')}</span></a>
-          <a class="nav-item" href="${esc(libHref)}" ${state.pageType === 'presentations' ? 'aria-current="page"' : ''}>${ICONS.library}<span class="nav-item-text">${t('View library', '视图库')}</span></a>
-          <a class="nav-item" href="${esc(mapHref)}" ${state.pageType === 'graph' ? 'aria-current="page"' : ''}>${ICONS.graph}<span class="nav-item-text">${t('Relationship map', '关系星图')}</span></a>
-          <div class="section-head" style="margin-top:6px"><span>${t('Views (by frequency)', '视图（按访问频率）')}</span><span class="badge">${state.views.length}</span></div>
-          ${renderViewItems(state.views)}
-        </div>
-        <div class="sheet-foot">
-          ${renderLanBlock()}
-          ${themeHtml}
+          ${renderViewItems(views)}
         </div>
       </section>
+
+      <nav class="bottom-bar" aria-label="${t('Cepheus navigation', 'Cepheus 导航')}">
+        <a class="bottom-btn" href="${esc(homeHref)}" ${state.pageType === 'home' ? 'aria-current="page"' : ''} title="${t('Project home', '项目首页')}" aria-label="${t('Project home', '项目首页')}">
+          ${ICONS.home}
+          <span class="btn-label">${t('Home', '首页')}</span>
+        </a>
+        <a class="bottom-btn" href="${esc(libHref)}" ${state.pageType === 'presentations' ? 'aria-current="page"' : ''} title="${t('View library', '视图库')}" aria-label="${t('View library', '视图库')}">
+          ${ICONS.library}
+          <span class="btn-label">${t('Views', '视图')}</span>
+        </a>
+        <input type="search" class="bottom-search" data-action="bottom-filter" value="${esc(state.filter)}" placeholder="${t('Search views…', '搜索视图…')}" aria-label="${t('Search views', '搜索视图')}">
+        <div class="bottom-controls">
+          <button type="button" class="bottom-btn" role="switch" aria-checked="${state.lan.enabled}" data-action="toggle-lan" title="${t('LAN sharing', '局域网访问')}" aria-label="${t('LAN sharing', '局域网访问')}" ${state.lan.busy ? 'disabled' : ''}>
+            <span class="lan-dot" data-on="${state.lan.enabled}" aria-hidden="true"></span>
+            <span>LAN</span>
+          </button>
+          <select class="bottom-select" data-action="theme" aria-label="${t('Appearance', '外观')}">${themeOptions(state.locale)}</select>
+          <button type="button" class="bottom-btn" data-action="toggle-locale" title="${t('Switch language', '切换语言')}" aria-label="${t('Switch language', '切换语言')}">${state.locale === 'zh' ? '中文' : 'EN'}</button>
+        </div>
+      </nav>
     `;
 
     if (filterFocused) {
-      const input = root.querySelector('.filter-input');
+      const input = root.querySelector(filterTarget);
       if (input) {
         input.focus({ preventScroll: true });
         if (filterSel) input.setSelectionRange(filterSel[0], filterSel[1]);
@@ -855,8 +844,10 @@ export function mountNav() {
     const target = event.target.closest('[data-action]');
     if (!target) return;
     const action = target.dataset.action;
-    if (action === 'collapse') {
-      state.collapsed = !state.collapsed;
+    if (action === 'collapse' || action === 'expand-views') {
+      clearTimeout(peekTimer);
+      state.peeking = false;
+      state.collapsed = action === 'expand-views' ? false : !state.collapsed;
       saveCollapsed(state.collapsed);
       render();
     } else if (action === 'open-sheet') {
@@ -867,15 +858,69 @@ export function mountNav() {
       render();
     } else if (action === 'toggle-lan') {
       void toggleLan();
+    } else if (action === 'toggle-locale') {
+      const next = state.locale === 'zh' ? 'en' : 'zh';
+      savePreference('locale', next);
+      state.locale = next;
+      render();
+      window.dispatchEvent(new CustomEvent(localeChange, { detail: next }));
     } else if (action === 'copy-lan') {
       void copyLanUrl();
     }
   });
 
+  host.addEventListener('pointerdown', () => {
+    clearTimeout(peekTimer);
+  });
+
+  host.addEventListener('pointerenter', event => {
+    if (event.pointerType === 'touch') return;
+    clearTimeout(peekTimer);
+    if (state.collapsed && !state.peeking) {
+      peekTimer = setTimeout(() => {
+        if (state.collapsed && !state.peeking) {
+          state.peeking = true;
+          render();
+        }
+      }, 180);
+    }
+  });
+
+  host.addEventListener('pointerleave', event => {
+    if (event.pointerType === 'touch' || !state.peeking) return;
+    clearTimeout(peekTimer);
+    peekTimer = setTimeout(() => {
+      if (shadow.activeElement?.matches('select,input')) return;
+      if (state.peeking) {
+        state.peeking = false;
+        render();
+      }
+    }, 160);
+  });
+
+  shadow.addEventListener('focusout', () => {
+    if (!state.peeking) return;
+    clearTimeout(peekTimer);
+    peekTimer = setTimeout(() => {
+      if (!host.matches(':hover') && !shadow.activeElement?.matches('select,input')) {
+        state.peeking = false;
+        render();
+      }
+    }, 160);
+  });
+
+  root.addEventListener('focusin', event => {
+    if (event.target.dataset?.action === 'bottom-filter' && !state.sheetOpen) {
+      state.sheetOpen = true;
+      render();
+    }
+  });
+
   root.addEventListener('input', event => {
     const target = event.target;
-    if (target.dataset?.action === 'filter') {
+    if (target.dataset?.action === 'filter' || target.dataset?.action === 'bottom-filter') {
       state.filter = target.value;
+      if (target.dataset?.action === 'bottom-filter') state.sheetOpen = true;
       render();
     }
   });
@@ -884,6 +929,14 @@ export function mountNav() {
     const target = event.target;
     if (target.dataset?.action === 'theme') {
       selectTheme(target.value);
+    } else if (target.dataset?.action === 'locale') {
+      const next = target.value === 'zh' ? 'zh' : 'en';
+      savePreference('locale', next);
+      if (next !== state.locale) {
+        state.locale = next;
+        render();
+      }
+      window.dispatchEvent(new CustomEvent(localeChange, { detail: next }));
     }
   });
 

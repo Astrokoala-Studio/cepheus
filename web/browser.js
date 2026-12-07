@@ -3,7 +3,7 @@ import {cover, flowCover} from './view-covers.js';
 import {presets as PRESET_META} from './view-catalog.js';
 import {valueType, editValue, fieldUpdate, fieldRemoval, fieldSources, preferredFieldSource} from './field-editor.js';
 import {createViewContext} from './client.js';
-import {mountNav} from './nav.js';
+import {mountNav, localeChange} from './nav.js';
 const nav = mountNav();
 const app = document.querySelector('.model-browser');
 const navigation = new URLSearchParams(location.search);
@@ -342,9 +342,7 @@ function presentationPage() {
 }
 function viewTabs() {
   const active = state.view === 'presentations';
-  const proj = presentationCatalog?.projectPath ?? project;
-  const mapHref = `/graph${proj && proj !== '.' ? '?' + new URLSearchParams({ p: proj }) : ''}`;
-  return `<nav class="mb-view-tabs" role="tablist" aria-label="${l('Project views','项目视图')}"><button type="button" role="tab" id="mb-tab-model" aria-controls="mb-view-panel" aria-selected="${!active}" class="mb-view-tab${active ? '' : ' active'}" data-action="view" data-view="model">${l('Model','模型')}</button><button type="button" role="tab" id="mb-tab-presentations" aria-controls="mb-view-panel" aria-selected="${active}" class="mb-view-tab${active ? ' active' : ''}" data-action="view" data-view="presentations">${l('Presentations','呈现')} <span class="mb-count" data-presentation-count>${presentationCount()}</span></button><a class="mb-view-link" href="${esc(mapHref)}">${l('Relationship map','关系星图')} ↗</a></nav>`;
+  return `<nav class="mb-view-tabs" role="tablist" aria-label="${l('Project views','项目视图')}"><button type="button" role="tab" id="mb-tab-model" aria-controls="mb-view-panel" aria-selected="${!active}" class="mb-view-tab${active ? '' : ' active'}" data-action="view" data-view="model">${l('Model','模型')}</button><button type="button" role="tab" id="mb-tab-presentations" aria-controls="mb-view-panel" aria-selected="${active}" class="mb-view-tab${active ? ' active' : ''}" data-action="view" data-view="presentations">${l('Presentations','呈现')} <span class="mb-count" data-presentation-count>${presentationCount()}</span></button></nav>`;
 }
 function syncPresentationSearch() {
   const page = app.querySelector('.mb-presentations-page'), existing = page?.querySelector('.mb-presentations-search');
@@ -457,8 +455,9 @@ function render({scrollTop, prependHeight, resetInspector = false, resetList = f
   const sortFocus = focus?.dataset.sort;
   const focusedKey = focus?.matches('button[data-action="record"]') ? focus.dataset.key : null;
   if (data?.fields?.length && !data.fields.some(field => pathKey(fieldPath(field)) === state.field)) state.field = pathKey(fieldPath(data.fields[0]));
-  const modelView = (error ? `<div class="mb-message" role="alert">${esc(error)}<button class="mb-inline-button" data-action="retry">${l('Retry','重试')}</button></div>` : '') + (data ? `<div class="mb-body" id="mb-view-panel" role="tabpanel" aria-labelledby="mb-tab-model">${sidebar()}<main class="mb-center">${toolbar()}<section>${state.mode === 'schema' ? schemaTable() : itemTable()}</section></main>${state.mode === 'schema' ? fieldInspector() : itemInspector()}</div><footer class="mb-footer"><span>${num(data.overview.total)} ${l('items','条目')}</span><span>${num(data.overview.types.length)} ${l('types','类型')}</span><span>${num(data.overview.sources.length)} ${l('source files','来源文件')}</span><span>${l('Observed schema','从条目观测结构')}</span></footer>` : !error ? `<div class="mb-empty" role="status">${l('Loading model…','正在读取模型…')}</div>` : '');
-  app.innerHTML = `<div class="mb-masthead">${header()}${viewTabs()}</div>` + (state.view === 'presentations' ? presentationPage() : modelView);
+  const statusPill = `<span class="mb-status" data-stale="${Boolean(data?.stale)}"><span></span>${data?.stale ? l('Source errors · last good model','源文件有误 · 上次有效模型') : l('Compiled','已编译')}<small>${l('Revision','版本')} ${data?.revision ?? '—'}</small></span>`;
+  const modelView = (error ? `<div class="mb-message" role="alert">${esc(error)}<button class="mb-inline-button" data-action="retry">${l('Retry','重试')}</button></div>` : '') + (data ? `<div class="mb-body" id="mb-view-panel" role="tabpanel">${sidebar()}<main class="mb-center">${toolbar()}<section>${state.mode === 'schema' ? schemaTable() : itemTable()}</section></main>${state.mode === 'schema' ? fieldInspector() : itemInspector()}</div><footer class="mb-footer"><span>${num(data.overview.total)} ${l('items','条目')}</span><span>${num(data.overview.types.length)} ${l('types','类型')}</span><span>${num(data.overview.sources.length)} ${l('source files','来源文件')}</span><span>${l('Observed schema','从条目观测结构')}</span>${statusPill}</footer>` : !error ? `<div class="mb-empty" role="status">${l('Loading model…','正在读取模型…')}</div>` : '');
+  app.innerHTML = state.view === 'presentations' ? presentationPage() : modelView;
   renderFeature();
   if (data && state.mode === 'items' && state.q.trim() && sortSettings()) {
     const button = document.createElement('button');button.type = 'button';button.className = 'mb-inline-button';
@@ -774,6 +773,9 @@ app.addEventListener('keydown',event => {
   } else if (event.ctrlKey || event.metaKey || event.target.matches('input[data-field-input="value"]') && !event.shiftKey) {
     event.preventDefault();saveField();
   }
+});
+window.addEventListener(localeChange,({detail}) => {
+  if (detail && detail !== state.locale) { state.locale = detail; render(); }
 });
 window.addEventListener(themeChange,applyTheme);
 window.addEventListener('storage', event => {

@@ -65,7 +65,7 @@ Step 5 — validate, then present
 
 3. open through the runtime and inspect the rendered view; for a custom HTML page, run references/presentation-craft.md (quality gate and verification)
 
-4. offer the key explanation or decision in the surrounding conversation
+4. offer the key explanation or decision in the surrounding conversation; open Cepheus pages auto-refresh on `.cep` and `.cepv` edits, so never ask the user to refresh or reload the browser
 
 Presentation quality
 
@@ -169,7 +169,7 @@ see: references/model.md#create-a-definition
 
 Watch
 
-Resident MCP and web runtimes track `.cep` creation, edits, deletion, renames and new directories, and re-read `.cepignore`. Saving is enough; only valid changes publish a revision. An invalid edit can keep the last good publication (`stale: true`), so use `requireFresh` when the conclusion must reflect current files.
+Resident MCP and web runtimes track `.cep` creation, edits, deletion, renames and new directories, and re-read `.cepignore`. Saving is enough; only valid changes publish a revision. Open browser views auto-refresh automatically on `.cep` and `.cepv` edits — do not remind the user to refresh or reload the page. An invalid edit can keep the last good publication (`stale: true`), so use `requireFresh` when the conclusion must reflect current files.
 
 Reference — read only what this step needs
 

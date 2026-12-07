@@ -373,7 +373,7 @@ cepheus serve --root /path/to/project --viewmodel answer.cepv
 ```
 
 The printed URL opens the ViewModel. Clean routes are `/` (Project Home),
-`/views` (View library), `/graph` (Relationship map), and `/<name>/cepv` for
+`/views` (View library), and `/<name>/cepv` for
 any `.cepv` ViewModel (using the filename without `.cepv`, or `/<dir>/<name>/cepv`
 when multiple folders share the same filename; append `?p=<project>` only for a
 non-default sub-project). `/api/presentations` and `cepheus_presentations`
@@ -405,7 +405,7 @@ and queries the project-wide `InfoCard TYPE` default on demand. Individual
 ViewModels need no card declarations, hover handlers or preload queries.
 See [registration](views.md#automatic-reference-info).
 
-The SDK refreshes every 2.5 seconds, including `.cepv` edits. Each scene uses one
+The SDK auto-refreshes every 2.5 seconds, including `.cep` and `.cepv` edits — do not tell the user to manually refresh or reload the browser. Each scene uses one
 model publication; invalid ViewModels do not stale the fact model. Query/transport
 errors are shown, and the last successful display is retained. Stale and partial
 datasets stay visible. Default/maximum dataset limit is 200, maximum 16 datasets;
