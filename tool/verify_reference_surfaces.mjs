@@ -50,11 +50,11 @@ try {
  assert.equal(await info().getAttribute('data-pinned'),'true','Pinned global info follows runtime publication even after its browser trigger is replaced');
  await page.keyboard.press('Escape');await hidden();
  await page.locator('[data-field-row="nested"] [data-cepheus-ref="Ada"]').hover();await card('Ada');
- await page.locator('.mb-brand').click();await hidden();
+ await page.locator('.mb-footer').click();await hidden();
  await page.locator('[data-field-row="location"] [data-cepheus-ref="Lab"]').hover();await card('Research lab');
- await page.locator('.mb-brand').click();await hidden();
+ await page.locator('.mb-footer').click();await hidden();
  await page.locator('[data-field-row="fallback"] [data-cepheus-ref="Plain"]').hover();await card('Plain');assert.match(await info().locator('main').innerText(),/No custom card/);
- await page.locator('.mb-brand').click();await hidden();
+ await page.locator('.mb-footer').click();await hidden();
 
  await page.goto(base+'p/Lg/surfaces.html');await page.waitForFunction(()=>window.ready);reads.length=0;
  await page.locator('#a [data-cepheus-ref]').hover();await card('Ada');assert.equal(await info().count(),1);

@@ -45,7 +45,7 @@ try {
  await page.waitForTimeout(2800);
  assert.equal(await sameInput(),true,'Peer renders and background refresh cannot interrupt composition');assert.equal(queries.length,0);
  await commit('刘备');assert.equal(await page.locator('tr[data-key="entity:刘备"]').count(),1);
- assert.equal(await page.locator('[data-preference="theme"]').inputValue(),'light');
+ assert.equal(await page.locator('.model-browser').getAttribute('data-theme'),'light');
 
  // Release a superseded response after a new composition has started.
  let release, intercepted;
