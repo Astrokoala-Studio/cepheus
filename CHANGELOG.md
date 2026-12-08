@@ -1,0 +1,30 @@
+# Changelog
+
+All notable changes to Cepheus are documented in this file.
+
+## [1.1.0] - 2026-12-08
+
+### Added
+- **Kanban Swimlanes**: Horizontal swimlanes grouped by `rowField`, `groupField`, or `assigneeField`, with optional explicit `rows` definitions (`label`, `values`, `order`, `color`, `collapsed`, `description`), `unassignedRowLabel`, collapsible swimlane groups, and live `Columns / Swimlanes` (`状态列 / 泳道`) toolbar switching.
+- **Kanban Multi-Column Card Grid**: `cardColumns` option (`"auto"` or `1`–`6`, plus per-column `columns.<id>.cardColumns` overrides) and live `List / Grid` (`单列 / 多列`) toolbar switching so boards with few categories and many entries make full use of horizontal space.
+- **Kanban Anchored Side Detail Popup**: Clicking a card opens its full detail card in a floating popup anchored beside the card (auto-flipping near viewport edges, dismissible via outside click, `Esc`, or Close) instead of expanding inline.
+- **Responsive Global Navigation**: Every served page includes a unified navigation rail (default-collapsed minimal sidebar on desktop; single-row bottom bar with direct Views link and focus-triggered search popup on portrait screens), with views sorted by visit frequency, live theme & locale switching, and a runtime LAN access toggle.
+- **Clean URLs & Custom `.cepv` Views**: Clean `/`, `/views`, and `/<name>/cepv` routes, HTML composition indexing in the view library, and support for custom JS modules in `.cepv` ViewModels.
+
+### Changed
+- **Kanban Visual Redesign**: Compact header and toolbar, clearly bounded tinted column wells (with subtle dashed empty wells in swimlanes), denser card metadata layout, and sharper figure-ground separation between columns and cards.
+- **Streamlined Model Browser & Narrow-Screen Filters**: Removed duplicate masthead/tabs in favor of global navigation, synced browser locale with the nav switch, and converted narrow-screen type filters into wrap-around pills.
+- **Removed Default Standalone `/graph` Page**: Removed `/graph`, `/api/graph`, and `web/graph.{html,js}` + `web/style.css` (built-in `star-map` ViewModels remain available).
+- **Relationship Graph & Query Improvements**: Dagre layered layout, edge weight/color styling, hover/click character card popovers, isolated-node grouping, and removal of the 100-row query cap.
+- **Skill Documentation**: Documented Kanban swimlanes/card-grid options and automatic browser refresh on `.cep`/`.cepv` edits.
+
+## [1.0.1] - 2026-12-03
+
+### Added
+- Quick CEPV view switcher in the presentation header.
+- HarmonyOS PC release packaging support in CI.
+
+## [1.0.0] - 2026-12-02
+
+### Added
+- Initial 1.0 release of Cepheus knowledge modeling runtime, CLI, MCP server, and built-in presentation views (`flow`, `graph`, `star-map`, `kanban`, `gantt`, `timeline`, `card`, `infographic`, `table`, `map`).
