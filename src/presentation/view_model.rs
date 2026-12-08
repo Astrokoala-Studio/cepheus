@@ -556,7 +556,7 @@ fn inferred_fields(role: &str, from: &str, preset: &str, options: &Value) -> Vec
             ] {
                 add(default(key, fallback));
             }
-            for key in ["assigneeField", "priorityField", "tagField"] {
+            for key in ["assigneeField", "priorityField", "tagField", "rowField"] {
                 add(opt(key));
             }
             add_details(&options["badgeFields"], &mut add);

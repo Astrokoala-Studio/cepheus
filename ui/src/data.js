@@ -121,6 +121,9 @@ export function messages(options = {}) {
     sort: '排序', sortOrder: '默认顺序', sortDue: '截止日期', sortProgress: '进度', sortLabel: '标题',
     allAssignees: '全部负责人', clearFilters: '清除筛选', clearSearch: '清除搜索',
     collapse: '折叠', expand: '展开',
+    columnsMode: '状态列', swimlanesMode: '泳道', swimlanes: '泳道',
+    ungrouped: '未分组', unassigned: '未指派',
+    cardStack: '单列', cardGrid: '多列', cardLayout: '卡片排版',
   } : {
     search: 'Search this view', all: 'All groups', empty: 'No matching items in this scene', clear: 'Clear selection',
     partial: 'Some query results are truncated', invalid: 'records without identity omitted', omitted: 'links have unloaded endpoints',
@@ -136,6 +139,9 @@ export function messages(options = {}) {
     sort: 'Sort', sortOrder: 'Query order', sortDue: 'Due date', sortProgress: 'Progress', sortLabel: 'Title',
     allAssignees: 'All owners', clearFilters: 'Clear filters', clearSearch: 'Clear search',
     collapse: 'Collapse', expand: 'Expand',
+    columnsMode: 'Columns', swimlanesMode: 'Swimlanes', swimlanes: 'swimlanes',
+    ungrouped: 'Ungrouped', unassigned: 'Unassigned',
+    cardStack: 'List', cardGrid: 'Grid', cardLayout: 'Card layout',
   };
 }
 

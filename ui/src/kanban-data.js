@@ -474,6 +474,13 @@ function positiveLimit(value) {
   return number != null && number >= 1 && number <= 1000 ? Math.floor(number) : null;
 }
 
+function normalizeCardColumns(value) {
+  if (value === 'auto') return 'auto';
+  const number = numeric(value);
+  if (number != null && Number.isInteger(number) && number >= 1 && number <= 6) return number;
+  return null;
+}
+
 function columnLabel(record, field, fallback) {
   const label = valueText(record[field]);
   return label || fallback;
@@ -549,6 +556,7 @@ export function kanbanData(data, options = {}) {
   const assigneeField = options.assigneeField;
   const priorityField = options.priorityField;
   const tagField = options.tagField;
+  const rowField = options.rowField ?? options.groupField ?? assigneeField ?? null;
   const badgeFields = badgeSpecs(options.badgeFields);
   const linkField = options.linkField;
   const columnLabelField = options.columnLabelField ?? 'label';
@@ -561,11 +569,17 @@ export function kanbanData(data, options = {}) {
     ? new Map(Object.entries(options.statusMap).filter(([key, value]) => key && typeof value === 'string')) : new Map();
   const definitions = options.columns && typeof options.columns === 'object' && !Array.isArray(options.columns)
     ? Object.entries(options.columns).slice(0, 32) : [];
+  const rowDefinitions = options.rows && typeof options.rows === 'object' && !Array.isArray(options.rows)
+    ? Object.entries(options.rows).slice(0, 32) : [];
+  const boardCardColumns = normalizeCardColumns(options.cardColumns);
   const columns = [];
   const columnById = new Map();
+  const rows = [];
+  const rowById = new Map();
   const ruleErrors = [];
   const reportedRules = new Set();
   let rank = 0;
+  let rowRank = 0;
 
   function reportRule(column, error) {
     const message = String(error?.message ?? error);
@@ -587,6 +601,7 @@ export function kanbanData(data, options = {}) {
       id, label: columnLabel(record, columnLabelField, id), description: valueText(record[columnSummaryField]),
       color: safeColor(record[columnColorField], null), wipLimit: positiveLimit(record[columnLimitField]),
       orderValue: recordOrder(record, columnOrderField), values: [], when: null, default: false, inferred: false,
+      cardColumns: null,
     });
   }
   for (const [index, [id, definition]] of definitions.entries()) {
@@ -594,7 +609,7 @@ export function kanbanData(data, options = {}) {
     const existing = columnById.get(id);
     const column = existing ?? addColumn({
       id, label: id, description: '', color: null, wipLimit: null, orderValue: 1_000_000 + index,
-      values: [], when: null, default: false, inferred: false,
+      values: [], when: null, default: false, inferred: false, cardColumns: null,
     });
     if (typeof spec.label === 'string' && spec.label.trim()) column.label = spec.label;
     if (typeof spec.description === 'string') column.description = spec.description;
@@ -611,7 +626,33 @@ export function kanbanData(data, options = {}) {
     if (typeof spec.wipLimit === 'number') column.wipLimit = positiveLimit(spec.wipLimit);
     if (typeof spec.order === 'number' && Number.isFinite(spec.order)) column.orderValue = spec.order;
     if (spec.default === true) column.default = true;
+    const colCardColumns = normalizeCardColumns(spec.cardColumns);
+    if (colCardColumns != null) column.cardColumns = colCardColumns;
   }
+  function addRow(row) {
+    if (rowById.has(row.id)) return rowById.get(row.id);
+    row.rank = rowRank++;
+    rows.push(row);
+    rowById.set(row.id, row);
+    return row;
+  }
+  for (const [index, [id, definition]] of rowDefinitions.entries()) {
+    const spec = typeof definition === 'string' ? { label: definition } : definition && typeof definition === 'object' ? definition : {};
+    const row = addRow({
+      id, label: id, description: '', color: null, orderValue: 1_000_000 + index,
+      values: [], collapsed: false, inferred: false, ungrouped: false,
+    });
+    if (typeof spec.label === 'string' && spec.label.trim()) row.label = spec.label;
+    if (typeof spec.description === 'string') row.description = spec.description;
+    if (typeof spec.color === 'string' && /^#[0-9a-fA-F]{3,8}$/.test(spec.color)) row.color = spec.color;
+    if (spec.values != null) row.values = Array.isArray(spec.values) ? spec.values : [spec.values];
+    if (typeof spec.order === 'number' && Number.isFinite(spec.order)) row.orderValue = spec.order;
+    if (spec.collapsed === true) row.collapsed = true;
+  }
+  for (const row of rows) {
+    if (row.orderValue == null) row.orderValue = row.rank;
+  }
+  rows.sort(compareColumns);
   for (const column of columns) {
     if (column.orderValue == null) column.orderValue = column.rank;
   }
@@ -760,8 +801,60 @@ export function kanbanData(data, options = {}) {
   }
   if (options.reverse === true) columns.reverse();
   const visibleCards = cards.filter((card) => card.column != null);
+  const unassignedRowLabel = typeof options.unassignedRowLabel === 'string' && options.unassignedRowLabel.trim()
+    ? options.unassignedRowLabel.trim()
+    : (rowField && rowField === assigneeField && !options.rowField && !options.groupField
+      ? (zh ? '未指派' : 'Unassigned')
+      : (zh ? '未分组' : 'Ungrouped'));
+  const inferredRows = [];
+  let ungroupedRow = null;
+
+  function placeRow(record) {
+    if (!rowField) return null;
+    const raw = rawStatus(record, rowField);
+    if (!raw.missing) {
+      if (raw.id && rowById.has(raw.id)) return rowById.get(raw.id);
+      for (const row of rows) {
+        if (row.values?.some((value) => valueMatches(raw.value, value))) return row;
+        if (raw.text && raw.text === row.label) return row;
+      }
+      const id = raw.id ?? raw.text;
+      if (id) {
+        const inferred = addRow({
+          id, label: raw.text || id, description: '', color: null,
+          orderValue: 2_000_000 + inferredRows.length, values: [],
+          collapsed: false, inferred: true, ungrouped: false,
+        });
+        inferredRows.push(inferred);
+        return inferred;
+      }
+    }
+    if (!ungroupedRow) {
+      ungroupedRow = {
+        id: '__ungrouped', label: unassignedRowLabel, description: '', color: null,
+        orderValue: 3_000_000, values: [], collapsed: false, inferred: true, ungrouped: true, rank: 3_000_000,
+      };
+    }
+    return ungroupedRow;
+  }
+
+  for (const card of visibleCards) {
+    const row = placeRow(card.record);
+    card.row = row?.id ?? null;
+    card.rowLabel = row?.label ?? '';
+  }
+  inferredRows.sort((left, right) => left.label.localeCompare(right.label, undefined, { numeric: true }));
+  const explicitRows = rows.filter((row) => !row.inferred);
+  const finalRows = [...explicitRows, ...inferredRows, ...(ungroupedRow ? [ungroupedRow] : [])];
+  const defaultBoardMode = options.boardMode === 'columns'
+    ? 'columns'
+    : (options.boardMode === 'swimlanes' || options.boardMode === 'owners' || Boolean(options.rowField) || rowDefinitions.length > 0)
+      ? 'swimlanes'
+      : 'columns';
+
   return {
     items: visibleCards, columns: columns.filter((column) => column.items.length || !column.unmapped),
+    rows: finalRows, rowField, defaultBoardMode, cardColumns: boardCardColumns,
     unmapped: unmapped.length && omitted === 0 ? unmapped.length : 0,
     omitted, invalid, partial, ruleErrors,
   };

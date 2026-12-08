@@ -228,7 +228,7 @@ loop inside each view.
 | `builtin:timeline` | `items` with a mapped date or order | `timelineMode: agenda` opens the date picker and journal. See [Timeline](#timeline). |
 | `builtin:gantt` | `items` with `dateField`, optional `endField`, `groupField` and `relations` | Inclusive ISO dates set the bars. Owner filtering and dependency lines use the mapped groups and references. |
 | `builtin:infographic` | `items` grouped by `groupField` (defaults to `$type`) | `breakdownField` adds a second category. Selecting a group or cross-tab cell lists its records. |
-| `builtin:kanban` | `items`, optional `statuses` with labels, order and work-in-progress limits | `statusField` maps cards to columns. `assigneeField` enables switching to owner lanes. `boardMode: owners` opens that grouping. See [Kanban](#kanban). |
+| `builtin:kanban` | `items`, optional `statuses` with labels, order and work-in-progress limits | `statusField` maps cards to columns. `rowField`, `groupField` or `assigneeField` enables horizontal swimlanes (`boardMode: swimlanes`). `cardColumns` (`"auto"` or `1`–`6`) lays cards out in a multi-column grid inside each column. See [Kanban](#kanban). |
 | `builtin:table` | `rows`: any projected table | `labels`: column labels in projection order; `pageSize` 50–200 (default: the dataset's `limit`); `density`: `comfortable` (default) or `compact`; `columnWidths`: per column, in pixels (`320`) or percent (`"24%"`); `searchPlaceholder`; `caption`: the toolbar's explanation line, where the `.cepv` caption arrives |
 | `builtin:card` | `records` with `$id` and the fields to inspect | `detailFields` chooses comparison rows. `cardMode: compare` opens two records side by side. `id` sets the initial record and `hideMissing` hides missing fields. |
 | `builtin:map` | `places`: `$id`, numeric latitude/longitude and optional label/note/sources | See [Map](#map) |
@@ -393,7 +393,12 @@ status, progress or order back to the model.
 | `labelField`, `summaryField`, `detailFields`, `linkField` | Same meaning as other built-ins; defaults `label`, `summary` |
 | `assigneeField`, `priorityField`, `tagField` | Optional card metadata: owner avatar, priority pill, tags |
 | `badgeFields` | Up to 8 strings or `{field,label}` entries; extra card badges |
-| `columns` | Mapping keyed by column ID; each value is a string label or an object with `label`, `values`, `when`, `wipLimit`, `color`, `order`, `default`, `description` |
+| `columns` | Mapping keyed by column ID; each value is a string label or an object with `label`, `values`, `when`, `wipLimit`, `color`, `order`, `default`, `description`, `cardColumns` |
+| `rowField`, `groupField` | Field used to group cards into horizontal swimlanes (falls back to `assigneeField` when omitted) |
+| `rows` | Optional mapping keyed by swimlane ID; each value is a string label or an object with `label`, `values`, `color`, `order`, `collapsed`, `description` |
+| `boardMode` | Initial layout: `columns` (default unless `rowField`/`rows` is set), `swimlanes`, or `owners` (alias for swimlanes by `assigneeField`) |
+| `unassignedRowLabel` | Label for the fallback swimlane when cards lack a swimlane value |
+| `cardColumns` | Card grid columns inside each kanban column: `1` (default vertical stack), `2`–`6` (fixed grid), or `"auto"` (responsive multi-column grid); per-column `columns.<id>.cardColumns` overrides it |
 | `statusMap` | Mapping from original status values to column IDs |
 | `defaultColumn`, `unmappedColumn` | Fallbacks for unmatched cards; `showUnmapped` keeps the latter visible |
 | `inferColumns` | Add undeclared status values as columns; default false |

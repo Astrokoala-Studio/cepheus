@@ -254,3 +254,41 @@ test('kanban keeps prototype-named identities inside its own maps', () => {
   assert.equal(model.items[0].column, 'constructor');
   assert.deepEqual(model.columns.map((column) => column.id).sort(), ['__proto__', 'constructor']);
 });
+
+test('kanban groups cards into explicit, inferred, and fallback swimlanes and preserves cardColumns', () => {
+  const model = kanbanData({
+    items: set(['$id', 'status', 'team'], [
+      ['a', 'todo', 'core'],
+      ['b', 'todo', 'platform'],
+      ['c', 'doing', 'ops'],
+      ['d', 'doing', null],
+    ]),
+  }, {
+    statusField: 'status',
+    rowField: 'team',
+    cardColumns: 'auto',
+    columns: {
+      todo: { label: 'To Do', cardColumns: 2 },
+      doing: { label: 'Doing' },
+    },
+    rows: {
+      platform: { label: 'Platform', order: 1, collapsed: true },
+      core: { label: 'Core', order: 2, color: '#2f7d63' },
+    },
+  });
+  assert.equal(model.defaultBoardMode, 'swimlanes');
+  assert.equal(model.cardColumns, 'auto');
+  assert.equal(model.columns.find((c) => c.id === 'todo').cardColumns, 2);
+  assert.equal(model.columns.find((c) => c.id === 'doing').cardColumns, null);
+  assert.deepEqual(model.rows.map((r) => r.id), ['platform', 'core', 'ops', '__ungrouped']);
+  assert.equal(model.rows[0].collapsed, true);
+  assert.equal(model.items.find((i) => i.id === 'a').row, 'core');
+  assert.equal(model.items.find((i) => i.id === 'c').row, 'ops');
+  assert.equal(model.items.find((i) => i.id === 'd').row, '__ungrouped');
+
+  const owners = kanbanData({
+    items: set(['$id', 'status', 'owner'], [['x', 'todo', 'Ada'], ['y', 'todo', null]]),
+  }, { statusField: 'status', assigneeField: 'owner', boardMode: 'owners', columns: { todo: 'To Do' } });
+  assert.equal(owners.defaultBoardMode, 'swimlanes');
+  assert.deepEqual(owners.rows.map((r) => r.label), ['Ada', 'Unassigned']);
+});

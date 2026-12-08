@@ -14,7 +14,14 @@ const TEXT_FIELDS: &[&str] = &[
     "assigneeField",
     "priorityField",
     "tagField",
+    "rowField",
+    "groupField",
 ];
+
+fn valid_card_columns(value: &Value) -> bool {
+    value.as_str() == Some("auto")
+        || value.as_u64().is_some_and(|count| (1..=6).contains(&count))
+}
 
 fn failure(path: &str, field: &str, message: impl Into<String>) -> ModelError {
     let mut failure = error("INVALID_PRESENTATION", message);
@@ -47,6 +54,7 @@ pub(super) fn validate(options: &Value, path: &str) -> ModelResult<()> {
         "columnSummaryField",
         "searchPlaceholder",
         "purpose",
+        "unassignedRowLabel",
     ]) {
         if !options[field].is_null() && !text(&options[field]) {
             return Err(invalid(field, format!("{field} must be nonempty text.")));
@@ -77,6 +85,23 @@ pub(super) fn validate(options: &Value, path: &str) -> ModelResult<()> {
         return Err(invalid(
             "sort",
             "sort must be order, due, progress or label.".into(),
+        ));
+    }
+    let board_mode = &options["boardMode"];
+    if !board_mode.is_null()
+        && board_mode
+            .as_str()
+            .is_none_or(|mode| !["columns", "swimlanes", "owners"].contains(&mode))
+    {
+        return Err(invalid(
+            "boardMode",
+            "boardMode must be columns, swimlanes or owners.".into(),
+        ));
+    }
+    if !options["cardColumns"].is_null() && !valid_card_columns(&options["cardColumns"]) {
+        return Err(invalid(
+            "cardColumns",
+            "cardColumns must be \"auto\" or an integer from 1 to 6.".into(),
         ));
     }
     for field in ["defaultColumn", "unmappedColumn"] {
@@ -193,6 +218,7 @@ pub(super) fn validate(options: &Value, path: &str) -> ModelResult<()> {
                     "order",
                     "default",
                     "description",
+                    "cardColumns",
                 ]
                 .contains(&key.as_str())
                 {
@@ -249,6 +275,9 @@ pub(super) fn validate(options: &Value, path: &str) -> ModelResult<()> {
                     }
                     "default" if !value.is_boolean() => "default must be a boolean.",
                     "description" if !value.is_string() => "description must be text.",
+                    "cardColumns" if !valid_card_columns(value) => {
+                        "cardColumns must be \"auto\" or an integer from 1 to 6."
+                    }
                     _ => continue,
                 };
                 return Err(invalid(&field, format!("Column {id} {message}")));
@@ -262,6 +291,93 @@ pub(super) fn validate(options: &Value, path: &str) -> ModelResult<()> {
                 "columns",
                 "Only one column can be the default.".into(),
             ));
+        }
+    }
+    if !options["rows"].is_null() {
+        let rows = options["rows"].as_object().ok_or_else(|| {
+            invalid(
+                "rows",
+                "rows must map swimlane IDs to labels or definitions.".into(),
+            )
+        })?;
+        if rows.len() > 32 {
+            return Err(invalid(
+                "rows",
+                "A kanban has at most 32 swimlanes.".into(),
+            ));
+        }
+        for (id, definition) in rows {
+            if !column_id(&json!(id)) {
+                return Err(invalid(
+                    "rows",
+                    "Swimlane IDs must be nonempty text of at most 64 characters.".into(),
+                ));
+            }
+            if definition.is_string() {
+                if !text(definition) {
+                    return Err(invalid(
+                        "rows",
+                        "Swimlane labels must be nonempty text.".into(),
+                    ));
+                }
+                continue;
+            }
+            let field = format!("rows.{id}");
+            let Some(entries) = definition.as_object() else {
+                return Err(invalid(
+                    "rows",
+                    format!("Swimlane {id} must be a label or a definition mapping."),
+                ));
+            };
+            for (key, value) in entries {
+                if ![
+                    "label",
+                    "values",
+                    "color",
+                    "order",
+                    "collapsed",
+                    "description",
+                ]
+                .contains(&key.as_str())
+                {
+                    return Err(invalid(&field, format!("Unknown swimlane option: {key}")));
+                }
+                if value.is_null() {
+                    continue;
+                }
+                let message = match key.as_str() {
+                    "label" if !text(value) => "label must be nonempty text.",
+                    "values"
+                        if value.is_object()
+                            || value.as_array().is_some_and(|list| {
+                                list.len() > 32
+                                    || list
+                                        .iter()
+                                        .any(|value| value.is_array() || value.is_object())
+                            }) =>
+                    {
+                        "values must be up to 32 scalar values."
+                    }
+                    "color"
+                        if value
+                            .as_str()
+                            .and_then(|color| color.strip_prefix('#'))
+                            .is_none_or(|color| {
+                                !(3..=8).contains(&color.len())
+                                    || !color.bytes().all(|byte| byte.is_ascii_hexdigit())
+                            }) =>
+                    {
+                        "color must be a hex color such as #2f7d63."
+                    }
+                    "order" if value.as_f64().is_none_or(|order| order.abs() > 1_000_000.0) => {
+                        "order must be a finite number."
+                    }
+                    "collapsed" if !value.is_boolean() => "collapsed must be a boolean.",
+                    "description" if !value.is_string() => "description must be text.",
+                    _ => continue,
+                };
+                return Err(invalid(&field, format!("Swimlane {id} {message}")));
+            }
         }
     }
     if !options["statusMap"].is_null() {
