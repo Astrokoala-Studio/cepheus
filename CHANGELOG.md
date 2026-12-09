@@ -2,6 +2,17 @@
 
 All notable changes to Cepheus are documented in this file.
 
+## [1.1.1] - 2026-12-09
+
+### Changed
+- **Right-Edge Navigation Rail**: The desktop navigation now sits on the right edge, with matching page padding and a mirrored collapse affordance.
+
+### Fixed
+- **Kanban Swimlane Containers**: Row wells now span the full horizontal track grid, so group backgrounds no longer stop at the viewport edge when the board scrolls sideways.
+- **Kanban Empty Columns**: Empty lanes stay narrow (150px in swimlanes, 180px in column mode) instead of absorbing flexible space; populated lanes take the remaining width.
+- **Kanban Header Visibility**: The board is height-bound and scrolls internally, keeping the title, toolbar and sticky column headers visible on long boards.
+- **Navigation Auto-Hide**: Peek now closes by pointer geometry and on leaving the window, window blur or a hidden tab; a manual collapse no longer re-opens under the pointer.
+
 ## [1.1.0] - 2026-12-08
 
 ### Added
