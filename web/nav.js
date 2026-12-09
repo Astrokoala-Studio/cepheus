@@ -106,21 +106,22 @@ function ensureLayoutStyle() {
     }
     @media (orientation: landscape) and (min-width: 769px) {
       html[data-cepheus-nav-mounted] {
-        padding-left: var(--cp-nav-left, 164px);
+        padding-right: var(--cp-nav-right, 164px);
         padding-bottom: 0;
       }
       html[data-cepheus-nav-mounted][data-cepheus-nav-collapsed="true"] {
-        padding-left: 42px;
+        padding-right: 42px;
       }
     }
     @media (orientation: portrait), (max-width: 768px) {
       html[data-cepheus-nav-mounted] {
         padding-left: 0;
+        padding-right: 0;
         padding-bottom: calc(52px + env(safe-area-inset-bottom, 0px));
       }
     }
     html:fullscreen[data-cepheus-nav-mounted] {
-      padding-left: 0 !important;
+      padding-right: 0 !important;
       padding-bottom: 0 !important;
     }
     html:fullscreen [data-cepheus-nav-host] {
@@ -146,21 +147,21 @@ const SHADOW_CSS = `
   button { cursor: pointer; border: 0; background: none; padding: 0; }
   :focus-visible { outline: 2px solid var(--cp-accent-ink); outline-offset: 2px; }
 
-  /* ---------- Landscape: Left Sidebar ---------- */
+  /* ---------- Landscape: Right Sidebar ---------- */
   .rail {
     position: fixed;
-    inset: 0 auto 0 0;
+    inset: 0 0 0 auto;
     width: var(--rail-w);
     display: flex;
     flex-direction: column;
     background: var(--cp-surface);
-    border-right: 1px solid var(--cp-line);
+    border-left: 1px solid var(--cp-line);
     color: var(--cp-fg);
     transition: width 140ms ease, box-shadow 140ms ease;
     user-select: none;
   }
   :host([data-peeking="true"]) .rail {
-    box-shadow: 6px 0 24px var(--cp-shadow);
+    box-shadow: -6px 0 24px var(--cp-shadow);
   }
   :host([data-collapsed="true"]) .rail {
     width: var(--rail-collapsed);
@@ -612,8 +613,8 @@ const SHADOW_CSS = `
 
 const ICONS = {
   home: '<svg class="ico" viewBox="0 0 20 20"><path d="M3 9.5 10 3.5l7 6M5.5 8.5V16.5h9V8.5"/></svg>',
-  collapse: '<svg class="ico" viewBox="0 0 20 20"><path d="M12.5 5.5 8 10l4.5 4.5M5 4v12"/></svg>',
-  expand: '<svg class="ico" viewBox="0 0 20 20"><path d="M7.5 5.5 12 10l-4.5 4.5M15 4v12"/></svg>',
+  collapse: '<svg class="ico" viewBox="0 0 20 20"><path d="M7.5 5.5 12 10l-4.5 4.5"/></svg>',
+  expand: '<svg class="ico" viewBox="0 0 20 20"><path d="M12.5 5.5 8 10l4.5 4.5"/></svg>',
   library: '<svg class="ico" viewBox="0 0 20 20"><rect x="3" y="4" width="6" height="5" rx="1"/><rect x="11" y="4" width="6" height="5" rx="1"/><rect x="3" y="11" width="6" height="5" rx="1"/><rect x="11" y="11" width="6" height="5" rx="1"/></svg>',
   views: '<svg class="ico" viewBox="0 0 20 20"><path d="M3.5 5.5h13M3.5 10h13M3.5 14.5h9"/></svg>',
   close: '<svg class="ico" viewBox="0 0 20 20"><path d="M5 5l10 10M15 5 5 15"/></svg>',
@@ -655,6 +656,29 @@ export function mountNav() {
   shadow.append(styleEl, root);
 
   let peekTimer = null;
+  let peekSuppressed = false;
+  const pointer = { x: 0, y: 0, active: false };
+
+  function peekHeldByForm() {
+    return Boolean(shadow.activeElement?.matches('select,input'));
+  }
+
+  function pointerInsideRail() {
+    const rect = shadow.querySelector('.rail')?.getBoundingClientRect();
+    return Boolean(rect) && pointer.x >= rect.left && pointer.x <= rect.right
+      && pointer.y >= rect.top && pointer.y <= rect.bottom;
+  }
+
+  function closePeekSoon(delay = 160) {
+    if (!state.peeking) return;
+    clearTimeout(peekTimer);
+    peekTimer = setTimeout(() => {
+      if (!state.peeking || peekHeldByForm()) return;
+      if (pointer.active && pointerInsideRail()) return;
+      state.peeking = false;
+      render();
+    }, delay);
+  }
 
   function visualCollapsed() {
     return state.collapsed && !state.peeking;
@@ -848,6 +872,7 @@ export function mountNav() {
       clearTimeout(peekTimer);
       state.peeking = false;
       state.collapsed = action === 'expand-views' ? false : !state.collapsed;
+      peekSuppressed = action === 'collapse' && state.collapsed;
       saveCollapsed(state.collapsed);
       render();
     } else if (action === 'open-sheet') {
@@ -875,7 +900,11 @@ export function mountNav() {
 
   host.addEventListener('pointerenter', event => {
     if (event.pointerType === 'touch') return;
+    pointer.x = event.clientX;
+    pointer.y = event.clientY;
+    pointer.active = true;
     clearTimeout(peekTimer);
+    if (peekSuppressed) return;
     if (state.collapsed && !state.peeking) {
       peekTimer = setTimeout(() => {
         if (state.collapsed && !state.peeking) {
@@ -886,27 +915,58 @@ export function mountNav() {
     }
   });
 
-  host.addEventListener('pointerleave', event => {
-    if (event.pointerType === 'touch' || !state.peeking) return;
+  // Close by geometry instead of relying on mouseout: leaving the window can skip pointerleave.
+  document.addEventListener('pointermove', event => {
+    if (event.pointerType === 'touch') return;
+    pointer.x = event.clientX;
+    pointer.y = event.clientY;
+    pointer.active = true;
+    const inside = pointerInsideRail();
+    if (!inside) peekSuppressed = false;
+    if (state.peeking && !inside) closePeekSoon(120);
+  }, true);
+
+  document.addEventListener('pointerleave', event => {
+    if (event.pointerType === 'touch') return;
+    pointer.active = false;
+    peekSuppressed = false;
+    closePeekSoon(120);
+  }, true);
+
+  document.addEventListener('pointerdown', event => {
+    if (!state.peeking) return;
+    if (event.composedPath?.().includes(host)) return;
     clearTimeout(peekTimer);
-    peekTimer = setTimeout(() => {
-      if (shadow.activeElement?.matches('select,input')) return;
-      if (state.peeking) {
-        state.peeking = false;
-        render();
-      }
-    }, 160);
+    state.peeking = false;
+    render();
+  }, true);
+
+  window.addEventListener('blur', () => {
+    pointer.active = false;
+    peekSuppressed = true;
+    if (!state.peeking || peekHeldByForm()) return;
+    clearTimeout(peekTimer);
+    state.peeking = false;
+    render();
   });
+
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden || !state.peeking) return;
+    peekSuppressed = true;
+    clearTimeout(peekTimer);
+    state.peeking = false;
+    render();
+  });
+
+  document.addEventListener('mouseout', event => {
+    if (event.relatedTarget) return;
+    pointer.active = false;
+    closePeekSoon(80);
+  }, true);
 
   shadow.addEventListener('focusout', () => {
     if (!state.peeking) return;
-    clearTimeout(peekTimer);
-    peekTimer = setTimeout(() => {
-      if (!host.matches(':hover') && !shadow.activeElement?.matches('select,input')) {
-        state.peeking = false;
-        render();
-      }
-    }, 160);
+    closePeekSoon();
   });
 
   root.addEventListener('focusin', event => {
