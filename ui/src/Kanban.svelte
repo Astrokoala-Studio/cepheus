@@ -114,6 +114,14 @@
     return 260;
   }
 
+  // An empty column keeps a thin, readable well instead of absorbing a flexible share.
+  const emptyTrackWidth = 150;
+
+  function trackWidth(column) {
+    if (column.collapsed) return 52;
+    return column.total ? laneMinWidth(column.cardCols) : emptyTrackWidth;
+  }
+
   const matching = $derived(view.model.items.filter(matches));
   const columnRoles = $derived(seriesScale(view.model.columns.filter(column => !column.unmapped).map(column => column.id)));
   const board = $derived(view.model.columns.map((column) => {
@@ -163,10 +171,16 @@
   const swimlaneGridTemplate = $derived(
     board.map((column) => {
       if (column.collapsed) return '52px';
+      if (!column.total) return `${emptyTrackWidth}px`;
       const minW = laneMinWidth(column.cardCols);
       const weight = typeof column.cardCols === 'number' && column.cardCols > 1 ? column.cardCols : 1;
       return `minmax(${minW}px,${weight}fr)`;
     }).join(' ')
+  );
+
+  // The row wells must span the whole track grid so their backgrounds do not stop at the viewport edge.
+  const swimlaneMinWidth = $derived(
+    board.reduce((width, column) => width + trackWidth(column), 0) + Math.max(0, board.length - 1) * 10
   );
 
   function toggleColumn(id) {
@@ -380,7 +394,7 @@
     {/if}
     {#if swimlaneMode}
       <div class="swimlane-board" role="region" aria-label={words.board}>
-        <div class="swimlane-scroll">
+        <div class="swimlane-scroll" style={`min-width:max(100%,${swimlaneMinWidth}px)`}>
           <div class="swimlane-col-head" style={`grid-template-columns:${swimlaneGridTemplate}`}>
             {#each board as column (column.id)}
               {#if column.collapsed}
@@ -433,7 +447,7 @@
     {:else}
     <div class="board" class:grid-board={isGridActive} role="list" aria-label={words.board}>
       {#each board as column (column.id)}
-        <section class="lane" class:collapsed={column.collapsed} class:grid-lane={!column.collapsed && column.multiCol} role="listitem" data-column={column.id} style={`--lane-color:${column.paint}${!column.collapsed && column.multiCol ? `;--lane-min:${laneMinWidth(column.cardCols)}px;--lane-grow:${typeof column.cardCols === 'number' ? column.cardCols : 1}` : ''}`} aria-label={`${column.label}: ${column.cards.length} ${words.cards}`}>
+        <section class="lane" class:collapsed={column.collapsed} class:grid-lane={!column.collapsed && column.multiCol} class:is-empty={!column.collapsed && !column.total} role="listitem" data-column={column.id} style={`--lane-color:${column.paint}${!column.collapsed && column.multiCol ? `;--lane-min:${laneMinWidth(column.cardCols)}px;--lane-grow:${typeof column.cardCols === 'number' ? column.cardCols : 1}` : ''}`} aria-label={`${column.label}: ${column.cards.length} ${words.cards}`}>
           {#if column.collapsed}
             <button type="button" class="collapsed-lane" aria-expanded="false" aria-label={`${words.expand} ${column.label}`} onclick={() => toggleColumn(column.id)}>
               <span class="lane-dot" aria-hidden="true"></span>
@@ -494,7 +508,7 @@
 </section>
 
 <style>
-  .kanban-view{display:flex;flex-direction:column;min-height:100%;color:var(--cp-fg);background:var(--cp-bg);overflow:hidden}
+  .kanban-view{display:flex;flex-direction:column;height:100%;min-height:0;color:var(--cp-fg);background:var(--cp-bg);overflow:hidden}
   .board-head{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;padding:12px 20px 10px;background:var(--cp-surface)}
   .board-heading{min-width:0;flex:1 1 280px;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
   h2{margin:0;font-size:18px;line-height:1.25;font-weight:700;letter-spacing:-.02em;color:var(--cp-fg)}
@@ -535,6 +549,7 @@
   .lane{position:relative;display:flex;flex:1 1 270px;flex-direction:column;min-width:250px;max-width:420px;min-height:0;border:1px solid color-mix(in srgb,var(--cp-line) 90%,transparent);border-radius:10px;background:color-mix(in srgb,var(--cp-line) 24%,var(--cp-bg));overflow:hidden}
   .lane::before{content:"";position:absolute;z-index:2;top:0;left:0;right:0;height:3px;background:var(--lane-color,var(--cp-accent))}
   .lane.grid-lane{flex:var(--lane-grow,1) 1 var(--lane-min,320px);min-width:var(--lane-min,320px);max-width:none}
+  .lane.is-empty{flex:0 1 190px;min-width:170px;max-width:210px}
   .lane.collapsed{flex:0 0 46px;min-width:46px;max-width:46px}
   .lane-header{position:sticky;z-index:1;top:0;display:flex;align-items:center;gap:7px;padding:11px 11px 9px;border-bottom:1px solid color-mix(in srgb,var(--cp-line) 75%,transparent);background:color-mix(in srgb,var(--cp-surface) 72%,var(--cp-bg))}
   .lane-dot{width:8px;height:8px;flex:none;border-radius:50%;background:var(--lane-color,var(--cp-accent))}
@@ -605,8 +620,8 @@
   .collapsed-wip{writing-mode:vertical-rl;text-orientation:upright;color:var(--cp-muted);font-size:8px;font-weight:650;letter-spacing:.05em}
   .collapsed-wip.over{color:var(--cp-danger-ink)}
   .swimlane-board{flex:1;min-height:0;overflow:auto;padding:10px 20px 18px;scrollbar-width:thin;scrollbar-color:var(--cp-line-strong) transparent}
-  .swimlane-scroll{min-width:100%;display:flex;flex-direction:column;gap:10px}
-  .swimlane-col-head{position:sticky;top:0;z-index:4;display:grid;gap:10px;padding:0 0 6px;background:var(--cp-bg)}
+  .swimlane-scroll{display:flex;flex-direction:column;gap:10px}
+  .swimlane-col-head{position:sticky;top:-10px;z-index:4;display:grid;gap:10px;padding:0 0 6px;background:var(--cp-bg)}
   .swimlane-col{position:relative;display:flex;align-items:center;gap:7px;padding:8px 11px;border:1px solid color-mix(in srgb,var(--cp-line) 90%,transparent);border-top:3px solid var(--lane-color,var(--cp-accent));border-radius:8px;background:var(--cp-surface);box-shadow:0 1px 2px var(--cp-shadow)}
   .swimlane-col h3{flex:1;min-width:0;margin:0;font-size:13px;font-weight:680;line-height:1.3;color:var(--cp-fg);overflow-wrap:anywhere}
   .swimlane-col-collapsed{display:flex;align-items:center;justify-content:center;padding:8px 0;border:1px solid color-mix(in srgb,var(--cp-line) 90%,transparent);border-top:3px solid var(--lane-color,var(--cp-accent));border-radius:8px;background:var(--cp-surface);cursor:pointer}
@@ -633,12 +648,14 @@
   .compact .filter-label,.compact .select-label{display:none}
   .compact .board{padding:10px 14px 14px;gap:10px}
   .compact .lane{flex-basis:240px;min-width:225px}
+  .compact .lane.is-empty{flex:0 1 180px;min-width:160px;max-width:200px}
   .compact .lane.collapsed{min-width:42px;flex-basis:42px}
   .compact .cards{gap:6px;padding:7px}
   .compact .card-main{padding:8px 9px}
   .compact .card-label{font-size:12px}
   .compact .card-summary{font-size:11px;margin-top:3px}
   .compact .swimlane-board{padding:8px 14px 14px}
+  .compact .swimlane-col-head{top:-8px}
   .compact .swimlane-col-head,.compact .swimlane-cells{gap:8px}
   .compact .swimlane-cell{padding:6px;gap:6px}
   .compact .caption{padding:6px 14px;font-size:10px}
