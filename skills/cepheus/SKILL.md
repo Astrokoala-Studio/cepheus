@@ -41,7 +41,7 @@ Match built-in views to the actual question and data shape:
 
 **Build a custom `*.view.js` view when built-ins flatten or distort the question:**
 
-Do not force-fit data into an awkward built-in view. Whenever the question calls for a structure built-ins do not express well — e.g. a 2×2 tradeoff matrix, before/after state diff, waterfall/funnel, multi-dimension comparison, or domain-specific annotated diagram — propose and build a focused `*.view.js` module and bind it from a `.cepv` ViewModel (`presentation: views/my-view.view.js`). It stays indexed in the nav sidebar, inherits themes (`--cp-*`) and `InfoCard` hover, and needs no custom HTML page. [Selection guide and worked examples](references/presentations.md#reusable-view-templates) · [View module contract](references/views.md) · [Runnable templates / 中文选型指南](templates/views/README.md)
+Do not force-fit data into an awkward built-in view. Whenever the question calls for a structure built-ins do not express well — e.g. a 2×2 tradeoff matrix, before/after state diff, waterfall/funnel, multi-dimension comparison, or domain-specific annotated diagram — propose and build a focused `*.view.js` module and bind it from a `.cepv` ViewModel (`presentation: views/my-view.view.js`). It stays indexed in the nav sidebar, inherits themes (`--cp-*`) and `InfoCard` hover, and needs no custom HTML page. The mount renders inside the runtime shell, so **the Cepheus navigation stays visible**: never render, hide or replace the host's nav, header or theme switch inside the view. [Selection guide and worked examples](references/presentations.md#reusable-view-templates) · [View module contract](references/views.md) · [Runnable templates / 中文选型指南](templates/views/README.md)
 
 Step 4 — write one `*.cepv` (and `*.view.js` if custom)
 
@@ -80,6 +80,8 @@ Every view, built-in or custom, passes these before presenting:
 Not — never build a website
 
 Do not build landing pages, marketing heroes, decorative headers, site navigation chrome, or bloated multi-widget dashboards. (Cepheus already provides global navigation and theme switching.)
+
+All built-in and custom views run inside that shell: the nav rail, page actions and theme switching belong to Cepheus, not to the view. Style only the mount's own content area.
 
 Expand details on selection; do not put every field on screen.
 

@@ -7,6 +7,12 @@ owns the HTML mount. Custom HTML composition is an advanced option. ViewModel qu
 prepare runtime data for rendering; views receive those evaluated outputs through
 the scene. They do not fetch model APIs or keep an independent factual database.
 
+A module is mounted into an element the shell provides, so the runtime chrome stays
+around it: nav rail, page actions, theme switching and `InfoCard` hover all belong to
+Cepheus. Do not render a replacement nav, header, breadcrumb or theme switch inside
+the mount, and do not hide or restyle the host chrome from view CSS; style the
+mount's own subtree only.
+
 Export `mount(element, props)`. It may be async. `props` contains:
 
 - `scene`: the complete scene envelope and its model/spec revision identities.
