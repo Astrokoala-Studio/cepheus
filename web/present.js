@@ -24,7 +24,7 @@ await connect({
     header.querySelector('small').textContent = preset?.[zh ? 'zh' : 'en'] ?? '';
     const mode = view?.module?.replace('builtin:', '');
     const options = view?.options ?? {};
-    const hasHeading = ['gantt','infographic','graph','relation-map','star-map','table'].includes(mode)
+    const hasHeading = ['diagram','gantt','infographic','graph','relation-map','star-map','table'].includes(mode)
       || (mode === 'flow' && options.flowMode === 'swimlanes')
       || (mode === 'card' && (!options.compact || (scene.datasets[view.data.records]?.rows?.length ?? 0) > 1))
       || (mode === 'kanban' && options.showHeader !== false)

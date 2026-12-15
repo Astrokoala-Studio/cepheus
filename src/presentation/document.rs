@@ -29,6 +29,7 @@ const SEGMENT_ENCODE: &AsciiSet = &QUERY_ENCODE
     .remove(b'*');
 const PRESETS: &[(&str, &str)] = &[
     ("flow", "nodes"),
+    ("diagram", "nodes"),
     ("kanban", "items"),
     ("timeline", "items"),
     ("gantt", "items"),
@@ -206,16 +207,16 @@ fn from_view_model(input: &Value, path: &str) -> ModelResult<Value> {
         return Err(invalid("Declare layout at the ViewModel top level."));
     }
     let layout = input.get("layout").map(presentation_layout).transpose()?;
-    if layout.is_some() && !matches!(preset, "flow" | "relation-map") {
+    if layout.is_some() && !matches!(preset, "flow" | "relation-map" | "diagram") {
         return Err(invalid(
-            "Saved node positions currently apply to flow and relation-map presentations.",
+            "Saved node positions currently apply to flow, diagram and relation-map presentations.",
         ));
     }
     if let Some(required) = required {
         let default_aliases = json!([required]);
         let configured_aliases = match preset {
             _ if required == "items" => options.get("itemAliases"),
-            "flow" | "star-map" | "relation-map" => options.get("nodeAliases"),
+            "flow" | "diagram" | "star-map" | "relation-map" => options.get("nodeAliases"),
             _ => None,
         };
         let aliases = configured_aliases
@@ -246,6 +247,12 @@ fn from_view_model(input: &Value, path: &str) -> ModelResult<Value> {
         merge(
             &mut view_options,
             json!({"direction":"auto","minimap":false}),
+        );
+    }
+    if preset == "diagram" {
+        merge(
+            &mut view_options,
+            json!({"direction":"auto","minimap":false,"trace":"down"}),
         );
     }
     merge(&mut view_options, Value::Object(options));
@@ -965,6 +972,42 @@ mod tests {
         let listed = index.list(&host, None).unwrap();
         assert_eq!(listed["count"], 500);
         assert_eq!(listed["truncated"], true);
+    }
+
+    #[test]
+    fn diagram_presentation_binds_kinds_boundaries_and_accepts_layout() {
+        let directory = tempfile::tempdir().unwrap();
+        fs::write(
+            directory.path().join("model.cep"),
+            "服务 网关\n  类型: frontend\n  职责: 统一鉴权\n  依赖: [@订单服务]\n\n服务 订单服务\n  类型: backend\n\n关系 交易域\n  成员: [@网关, @订单服务]\n",
+        )
+        .unwrap();
+        fs::write(
+            directory.path().join("下单架构.cepv"),
+            "ViewModel 下单架构\n  presentation: diagram\n  nodes:\n    type: 服务\n  edges:\n    from: relations\n  groups:\n    from: groups\n  options:\n    kindField: 类型\n    sublabelField: 职责\n    relations: [依赖]\n",
+        )
+        .unwrap();
+        let host = ProjectHost::new(directory.path(), None);
+        let service = PresentationService::new(host.clone());
+        let scene = service.scene("下单架构.cepv", None, true).unwrap();
+        let view = &scene["views"][0];
+        assert_eq!(view["module"], "builtin:diagram");
+        assert_eq!(view["options"]["trace"], "down");
+        assert_eq!(view["options"]["compact"], true);
+        assert_eq!(view["options"]["direction"], "auto");
+        assert_eq!(view["data"]["nodes"], "nodes");
+        assert_eq!(view["data"]["groups"], "groups");
+
+        fs::write(
+            directory.path().join("看板.cepv"),
+            "ViewModel 看板\n  presentation: table\n  rows:\n    type: 服务\n  layout:\n    positions:\n      网关:\n        x: 12\n        y: 8\n",
+        )
+        .unwrap();
+        let error = service.scene("看板.cepv", None, true).unwrap_err();
+        assert!(
+            error.to_string().contains("flow, diagram and relation-map"),
+            "{error}"
+        );
     }
 
     #[test]

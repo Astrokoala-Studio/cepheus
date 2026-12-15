@@ -1,0 +1,25 @@
+ViewModel architecture
+  presentation: diagram
+  title: Release chain
+  purpose: Show which systems a release passes through, and what each connection means.
+  nodes:
+    type: Component
+  edges:
+    from: objects
+    type: Connection
+  groups:
+    from: groups
+  group: zone
+  summary: role
+  options:
+    kindField: kind
+    sublabelField: role
+    variantField: 方式
+    sourceField: 起点
+    targetField: 终点
+    edgeLabelField: 语义
+    direction: auto
+    nodeSpacing: 64
+    rankSpacing: 130
+    trace: down
+    caption: Arrows are declared connections; the dashed line is asynchronous sampling.

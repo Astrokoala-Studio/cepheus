@@ -64,12 +64,20 @@ From the repository root, serve the return-and-refund model and open the first l
 cepheus serve --root examples/returns --viewmodel return-flow.cepv
 ```
 
-Open the refund project in Home to explore the ten view templates or the searchable register of process steps. The swimlanes show who can release a refund, the handoff diagram shows which systems exchange work, and the schedule shows when integration tasks overlap.
+Open the refund project in Home to explore the eleven view templates or the searchable register of process steps. The swimlanes show who can release a refund, the handoff diagram shows which systems exchange work, and the schedule shows when integration tasks overlap.
 
 ```sh
 cepheus serve --root examples/退货退款
 ```
 
 Each template can be copied into another project and bound to its fields. [Template selection guide](skills/cepheus/references/presentations.md#reusable-view-templates) · [Runnable refund views](examples/退货退款/)
+
+The architecture map reads the same kind of facts as typed component cards inside layer boundaries. Open the Chinese example, or start from the English template:
+
+```sh
+cepheus serve --root examples/架构图 --viewmodel 运行时架构.cepv
+```
+
+[Preview](docs/diagram-preview.png) · [Dark theme](docs/diagram-dark.png) · [Authoring guide](skills/cepheus/references/diagrams.md)
 
 [Example files](examples/returns/) · [Diagram preview](docs/returns-inspection.png) · [Runtime and developer guide (Chinese)](docs/runtime.md) · [MIT license](LICENSE) · [Third-party notices](web/views/compiled/THIRD-PARTY-NOTICES.txt)

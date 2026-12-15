@@ -86,7 +86,7 @@ fn installed_view_templates_render_the_sample_without_adding_project_facts() {
     let pack = root.path().join(".agents/skills/cepheus/templates/views");
     let host = ProjectHost::new(pack, None);
     let templates = index.list(&host, None).unwrap();
-    assert_eq!(templates["count"], 10);
+    assert_eq!(templates["count"], 11);
     let service = PresentationService::new(host);
     for (name, preset, dataset, field, value) in [
         ("swimlanes", "flow", "nodes", "owner", "Product"),
@@ -116,6 +116,14 @@ fn installed_view_templates_render_the_sample_without_adding_project_facts() {
             .unwrap_or_else(|| panic!("{name} must select {field}"));
         assert_eq!(rows[0][column], value, "{name}");
     }
+    let diagram = service.scene("architecture.cepv", None, true).unwrap();
+    assert_eq!(
+        diagram["views"][0]["moduleUrl"],
+        "/cepheus/views/diagram.js"
+    );
+    assert_eq!(diagram["datasets"]["nodes"]["rows"].as_array().unwrap().len(), 6);
+    assert_eq!(diagram["datasets"]["groups"]["rows"].as_array().unwrap().len(), 2);
+    assert_eq!(diagram["datasets"]["edges"]["rows"].as_array().unwrap().len(), 6);
 }
 
 #[test]
@@ -253,3 +261,4 @@ fn info_card_resolves_positions_without_publishing_them_as_facts() {
         .unwrap();
     assert_eq!(cached["info"]["location"]["status"], "matched");
 }
+

@@ -2,6 +2,11 @@
 
 All notable changes to Cepheus are documented in this file.
 
+## [Unreleased]
+
+### Added
+- **Diagram View**: `builtin:diagram` renders an architecture map from model facts — typed component cards (`frontend`, `backend`, `database`, `cloud`, `security`, `messagebus`, `external`, `other`), dashed layer or trust boundaries from `关系` groups, labelled connections with `emphasis` / `security` / `dashed` variants, a legend of what is actually on screen, and downstream/upstream path tracing. Layout is compound Dagre, so members stay inside their boundary; dragging saves `layout.positions` like `flow`. Documented in `references/diagrams.md`, with an English template (`templates/views/architecture.cepv`) and a Chinese example in `examples/架构图`.
+
 ## [1.1.1] - 2026-12-09
 
 ### Changed

@@ -501,10 +501,34 @@ fn inferred_fields(role: &str, from: &str, preset: &str, options: &Value) -> Vec
                 "label"
             },
         ));
-        if preset == "flow" {
+        if matches!(preset, "flow" | "relation-map" | "diagram") {
             add(default("edgeSummaryField", "summary"));
             add(opt("edgeLinkField"));
             add_details(&options["edgeDetailFields"], &mut add);
+        }
+        if preset == "diagram" {
+            add(default("variantField", "variant"));
+            add(opt("edgeLabelField"));
+        }
+        if preset == "relation-map" {
+            for field in ["身份", "语义类型", "mutual", "双向"] {
+                add(field);
+            }
+            add(opt("edgeColorField"));
+        }
+    } else if role == "groups" && preset == "relation-map" {
+        for field in ["label", "名称", "summary", "简介", "color"] {
+            add(field);
+        }
+        for key in ["groupLabelField", "groupSummaryField", "groupColorField"] {
+            add(opt(key));
+        }
+    } else if role == "groups" && preset == "diagram" {
+        for field in ["label", "名称", "summary", "简介", "kind", "类型"] {
+            add(field);
+        }
+        for key in ["groupLabelField", "groupSummaryField", "groupKindField"] {
+            add(opt(key));
         }
     } else if !["groups", "rows"].contains(&role) {
         if from == "objects" {
@@ -570,8 +594,24 @@ fn inferred_fields(role: &str, from: &str, preset: &str, options: &Value) -> Vec
             add(default("endField", "end"));
             add(opt("orderField"));
         }
+        if preset == "relation-map" && role == "nodes" {
+            for field in ["名称", "字", "subtitle", "简介", "阵营", "标签", "tags", "color", "avatar"] {
+                add(field);
+            }
+            for key in ["subtitleField", "tagField", "avatarField", "colorField"] {
+                add(opt(key));
+            }
+        }
+        if preset == "diagram" && role == "nodes" {
+            for field in ["kind", "类型", "sublabel", "职责", "tag", "标记"] {
+                add(field);
+            }
+            for key in ["kindField", "sublabelField", "tagField"] {
+                add(opt(key));
+            }
+        }
         if matches!(role, "items" | "records")
-            || role == "nodes" && matches!(preset, "flow" | "graph" | "star-map")
+            || role == "nodes" && matches!(preset, "flow" | "diagram" | "graph" | "star-map" | "relation-map")
         {
             add(opt("linkField"));
             add_details(&options["detailFields"], &mut add);

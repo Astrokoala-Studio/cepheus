@@ -48,3 +48,80 @@ WorkItem observe
   note: Observe the rollout and record the outcome.
   starts: "2027-02-11"
   ends: "2027-02-17"
+
+# The systems behind the same release. One `Connection` carries the meaning, so
+# the diagram never has to guess an arrow from work-item ordering.
+Component buildPipeline
+  kind: backend
+  role: Build, sign and package
+  zone: Release
+
+Component artifactStore
+  kind: database
+  role: Keep every candidate
+  zone: Release
+
+Component releaseGate
+  kind: security
+  role: Accept or return a candidate
+  zone: Release
+
+Component rollout
+  kind: backend
+  role: Deploy in batches, roll back
+  zone: Release
+
+Component production
+  kind: cloud
+  role: Serve the released version
+  zone: Runtime
+
+Component telemetry
+  kind: messagebus
+  role: Collect rollout signals
+  zone: Runtime
+
+关系 releaseZone
+  类型: region
+  label: Release
+  成员: [@buildPipeline, @artifactStore, @releaseGate, @rollout]
+
+关系 runtimeZone
+  类型: region
+  label: Runtime
+  成员: [@production, @telemetry]
+
+Connection uploadArtifact
+  起点: @buildPipeline
+  终点: @artifactStore
+  语义: Upload
+  方式: emphasis
+
+Connection readCandidate
+  起点: @releaseGate
+  终点: @artifactStore
+  语义: Read candidate
+
+Connection recordVerdict
+  起点: @releaseGate
+  终点: @artifactStore
+  语义: Record verdict
+  方式: async
+
+Connection pullArtifact
+  起点: @rollout
+  终点: @artifactStore
+  语义: Pull artifact
+
+Connection deploy
+  起点: @rollout
+  终点: @production
+  语义: Deploy
+
+Connection sample
+  起点: @telemetry
+  终点: @production
+  语义: Sample
+  方式: async
+
+

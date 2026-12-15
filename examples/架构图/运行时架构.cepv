@@ -1,0 +1,53 @@
+ViewModel 运行时架构
+  presentation: diagram
+  title: Cepheus 运行时
+  purpose: 一眼看清一次查询从浏览器到 .cep 事实的路径。
+  audience: 新加入的开发者
+  nodes:
+    type: 组件
+  edges:
+    from: objects
+    type: 连接
+  groups:
+    from: groups
+  group: 所属
+  summary: 说明
+  options:
+    locale: zh-CN
+    kindField: 类型
+    sublabelField: 职责
+    variantField: 方式
+    sourceField: 起点
+    targetField: 终点
+    edgeLabelField: 语义
+    direction: auto
+    trace: down
+    caption: 内置视图运行在浏览器宿主内；箭头是声明过的调用方向，虚线表示异步事件。
+  layout:
+    positions:
+      浏览器界面:
+        x: 40
+        y: 330
+      HTTP服务:
+        x: 320
+        y: 40
+      MCP入口:
+        x: 320
+        y: 200
+      文件监听:
+        x: 320
+        y: 360
+      场景文档:
+        x: 620
+        y: 100
+      查询引擎:
+        x: 620
+        y: 300
+      事实模型:
+        x: 930
+        y: 160
+      内置视图:
+        x: 930
+        y: 400
+
+

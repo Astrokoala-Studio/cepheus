@@ -31,7 +31,7 @@ Usage: cepheus COMMAND [OPTIONS]
   scene           --viewmodel FILE (evaluate queries and presentation bindings)
   serve           [--viewmodel FILE] [--port 8787] [--address 127.0.0.1]
   mcp             Serve MCP on stdio; stdout contains protocol messages only
-  guide           [--topic model|queries|presentations|views]
+  guide           [--topic model|queries|presentations|views|diagrams]
   skill           --output DIR [--force] (export a portable skill directory)
 
 Common: --root DIR (default cwd), --project PATH (default root itself)
@@ -288,7 +288,7 @@ fn run_cli(args: &[String], format: &mut &'static str) -> CliResult<u8> {
         let text = guide_text(topic).ok_or_else(|| {
             ModelError::new(
                 "UNKNOWN_GUIDE",
-                "Guide topic must be model, queries, presentations or views.",
+                "Guide topic must be model, queries, presentations, views or diagrams.",
             )
         })?;
         print(json!({"topic": topic, "text": text}), format, compact)?;
@@ -469,13 +469,14 @@ fn run_cli(args: &[String], format: &mut &'static str) -> CliResult<u8> {
             let presentation = flags.get("presentation").cloned();
             let server = PresentationServer::bind(host, address, port, presentation)?;
             let url = server.url();
+            let entry = server.presentation_url().unwrap_or_else(|| url.to_owned());
             let home = match project.filter(|p| !p.is_empty() && *p != ".") {
                 Some(p) => format!("{url}?p={p}"),
                 None => url.to_owned(),
             };
             {
                 let mut stdout = io::stdout().lock();
-                writeln!(stdout, "Cepheus presentation server listening on {url}")?;
+                writeln!(stdout, "Cepheus presentation server listening on {entry}")?;
                 writeln!(stdout, "Project home: {home}")?;
                 stdout.flush()?;
             }

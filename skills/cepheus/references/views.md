@@ -231,6 +231,7 @@ loop inside each view.
 | `builtin:graph` | `nodes` with `$id` and optional `edges` with `$source`, `$target`, or node reference fields in `relations` | `graphMode` selects `trace` (default), `matrix` or `handoffs`. Handoffs also require `groupField`. |
 | `builtin:star-map` | `nodes`, directed links and optional `groups` with `$members` | `clusterField` groups the atlas and enables its member index. See [Star map](#star-map). |
 | `builtin:flow` | `nodes` and directed links | `flowMode: swimlanes` with `groupField` arranges steps by owner. `exceptionRelations` marks authored branch labels. The canvas supports automatic and saved layouts. |
+| `builtin:diagram` | `nodes`, optional `groups` with `$members`, directed links | `kindField` types the cards, `groupField` or `关系` groups draw boundaries, `variantField` emphasises the main path. See [Diagram](#diagram). |
 | `builtin:timeline` | `items` with a mapped date or order | `timelineMode: agenda` opens the date picker and journal. See [Timeline](#timeline). |
 | `builtin:gantt` | `items` with `dateField`, optional `endField`, `groupField` and `relations` | Inclusive ISO dates set the bars. Owner filtering and dependency lines use the mapped groups and references. |
 | `builtin:infographic` | `items` grouped by `groupField` (defaults to `$type`) | `breakdownField` adds a second category. Selecting a group or cross-tab cell lists its records. |
@@ -342,6 +343,70 @@ transition and causality are different meanings.
  "options":{"labelField":"名称","summaryField":"说明","direction":"auto",
             "caption":"Arrows show declared transitions."}}
 ```
+
+### Diagram
+
+`builtin:diagram` draws an architecture map: typed component cards, dashed
+boundaries around a layer or trust zone, labelled connections and optional path
+tracing. Layout is compound Dagre, so a boundary keeps its members together
+instead of scattering them across ranks. Reach for it when the reader asks how
+the parts fit together, not in what order work happens; [Flow](#flow) orders
+steps, a diagram names structure.
+
+| Option | Meaning |
+| --- | --- |
+| `kindField` | Optional component category, default `kind`. Recognised values: `frontend`, `backend`, `database`, `cloud`, `security`, `messagebus`, `external`, `other`, plus common synonyms (`db`, `queue`, `service`, `web`, `前端`, `数据库`, `消息队列`…). The kind selects the card colour, icon and legend entry; unknown values fall back to `other` |
+| `sublabelField` | Second line under the label, default `sublabel`; one short responsibility reads best |
+| `tagField` | Optional short badge, default `tag` (environment, tier, owner) |
+| `variantField` | Optional connection emphasis, default `variant`: `emphasis` for the main path, `security` for a guarded boundary crossing, `dashed` / `async` for optional or asynchronous traffic, anything else plain |
+| `sourceField`, `targetField`, `edgeLabelField` | Defaults `$source`, `$target`, `label`. Keep the label to a verb such as `Upload` or `Read`; an unlabelled edge shows no pill |
+| `edgeSummaryField`, `edgeDetailFields`, `edgeLinkField` | Connection popup explanation, detail mappings and source links, as in Flow |
+| `groupField` | Membership field that derives boundaries when the model has no `关系` group |
+| `groupLabelField`, `groupSummaryField`, `groupKindField` | Defaults `label`, `summary`, `kind`; a `groupKindField` value of `security` draws a trust boundary |
+| `direction` | `auto` (default), `LR` or `TB`; `auto` compares both fits and keeps the better one |
+| `trace` | `off`, `down` (default) or `up`. The toolbar toggle lights the reachable path from the clicked component and dims everything else |
+| `legend`, `search`, `minimap`, `draggable` | Default true, true, false, true. Dragging saves positions through `layout.positions` exactly like Flow; set `draggable` false for read-only embeds |
+| `height` | Default canvas height 480px, bounded to 280–1200px; `--cepheus-diagram-height` overrides it per mount |
+
+Cards are fixed size (198×72 compact, 226×100 otherwise) so the map does not
+reflow between readings. The legend lists only the kinds and variants actually
+on the canvas, so an empty category never appears. Tracing walks declared edges
+in the chosen direction and never routes through a boundary it has no edge for.
+Boundaries are drawn behind the cards, are not selectable and do not open a
+popup. Selecting a component reuses the Flow popup: category, summary,
+`detailFields` and source links; details and references stay inside the card
+system, so long text belongs in a detail view, not on the canvas.
+
+Authoring rules:
+
+1. Components are nouns (a service, store, queue, gateway); steps and tasks
+   belong to Flow. One card per component, or the map stops reading as a whole.
+2. Group same-layer components so a boundary stays wide rather than tall. A
+   cluster that spans several ranks becomes a tall column and pushes unrelated
+   cards far apart; move such members into their own boundary or drop the
+   boundary and let the labels carry the layer.
+3. Draw every arrow from a declared `Connection`. Ordering, ownership or
+   co-occurrence never becomes an edge, and an edge whose endpoint is unloaded
+   is omitted and counted.
+4. Prefer one reading direction per map. Use `emphasis` sparingly, for the path
+   the reader should follow first; mark asynchronous or optional traffic
+   `dashed` instead of adding a second arrow.
+5. Say what an arrow means. `Deploy`, `Read`, `Sample` and `Publish` are
+   different claims; a caption that explains the arrow vocabulary belongs in
+   `caption`.
+
+```json
+{"id":"runtime","element":"runtime","module":"builtin:diagram",
+ "data":{"nodes":"components","edges":"links","groups":"zones"},
+ "options":{"kindField":"类型","sublabelField":"职责","sourceField":"起点",
+            "targetField":"终点","edgeLabelField":"语义","variantField":"方式",
+            "direction":"auto","trace":"down",
+            "caption":"Arrows are declared connections; dashed edges are asynchronous."}}
+```
+
+`skills/cepheus/templates/views/architecture.cepv` is the minimal English
+starter, and `examples/架构图` holds a Chinese worked example with boundaries,
+a traced path and a dark-theme screenshot in `docs/diagram-preview.png`.
 
 ### Timeline
 

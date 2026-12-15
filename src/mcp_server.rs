@@ -608,7 +608,8 @@ const TOOL_DEFINITION_JSON: &str = r##"
             "model",
             "queries",
             "presentations",
-            "views"
+            "views",
+            "diagrams"
           ]
         }
       }

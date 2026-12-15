@@ -193,6 +193,16 @@ impl PresentationServer {
         &self.url
     }
 
+    pub fn presentation_url(&self) -> Option<String> {
+        self.app.presentation.as_deref().map(|presentation| {
+            let base = self.url.trim_end_matches('/');
+            format!(
+                "{base}{}",
+                presentation_url(&self.app.host.default_project, presentation)
+            )
+        })
+    }
+
     pub fn shutdown_handle(&self) -> ServerShutdown {
         self.shutdown.clone()
     }
@@ -490,18 +500,6 @@ impl Application {
             return Ok(rejected(405, "Use GET."));
         }
         let head = request.method == Method::HEAD;
-        if path == "/" {
-            if let Some(presentation) = &self.presentation {
-                return Ok(Response::builder()
-                    .status(302)
-                    .header(
-                        "Location",
-                        presentation_url(&self.host.default_project, presentation),
-                    )
-                    .body(full(Bytes::new()))
-                    .expect("valid redirect"));
-            }
-        }
         if let Some(path) = path.strip_prefix("/p/") {
             let (encoded, relative) = path
                 .split_once('/')

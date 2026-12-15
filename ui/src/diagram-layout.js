@@ -1,0 +1,91 @@
+import dagre from '@dagrejs/dagre';
+
+// Component cards carry a kind line, a label and one responsibility line, so the
+// box is wider than a flow step and never resized by text length: an even grid
+// of cards is what makes a system diagram scannable.
+export const diagramDimensions = (compact) => compact ? { width: 198, height: 72 } : { width: 226, height: 100 };
+
+const labelWidth = (text) => [...(text ?? '')].reduce((sum, char) => sum + (char.codePointAt(0) > 255 ? 12 : 6.5), 0);
+const bounded = (value, fallback) => Number.isFinite(value) ? Math.max(24, Math.min(240, value)) : fallback;
+
+// Compound Dagre lays out the components and the boundary frames together, so a
+// frame never swallows a component that does not belong to it. Frames are then
+// tightened around their members and clamped inside Dagre's own reservation.
+export function layoutDiagram(items, edges, boundaries, { compact = false, direction = 'LR', width = 1000, height = 520,
+  nodeSpacing, rankSpacing, groupPad = 26 } = {}) {
+  const dimensions = diagramDimensions(compact);
+  const clusterOf = (item) => item.groupId || '';
+  const members = new Map();
+  for (const item of items) {
+    const id = clusterOf(item);
+    if (!id) continue;
+    if (!members.has(id)) members.set(id, []);
+    members.get(id).push(item.id);
+  }
+  const framed = new Set([...members.keys()].filter((id) => boundaries.some((boundary) => boundary.id === id)));
+  const make = (orientation) => {
+    const graph = new dagre.graphlib.Graph({ compound: true, multigraph: true });
+    graph.setGraph({ rankdir: orientation, nodesep: bounded(nodeSpacing, compact ? 40 : 48),
+      ranksep: bounded(rankSpacing, compact ? 62 : 80), edgesep: 20, marginx: 26, marginy: 26 });
+    graph.setDefaultEdgeLabel(() => ({}));
+    for (const id of framed) {
+      graph.setNode(`cluster:${id}`, {});
+      for (const member of members.get(id) ?? []) {
+        graph.setNode(member, { ...dimensions });
+        graph.setParent(member, `cluster:${id}`);
+      }
+    }
+    for (const item of items) if (!framed.has(clusterOf(item))) graph.setNode(item.id, { ...dimensions });
+    let index = 0;
+    for (const edge of edges) {
+      const text = labelWidth(edge.label);
+      graph.setEdge(edge.source, edge.target, { width: text ? Math.min(260, text + 18) : 0,
+        height: text ? 24 : 0, labelpos: 'c' }, `e${index++}`);
+    }
+    if (items.length) dagre.layout(graph);
+    const bounds = graph.graph();
+    const positions = new Map();
+    for (const item of items) {
+      const point = graph.node(item.id);
+      if (!point) continue;
+      positions.set(item.id, { x: Math.round(point.x - dimensions.width / 2), y: Math.round(point.y - dimensions.height / 2) });
+    }
+    const frames = new Map();
+    for (const id of framed) {
+      const cluster = graph.node(`cluster:${id}`);
+      const placed = (members.get(id) ?? []).map((member) => positions.get(member)).filter(Boolean);
+      if (!placed.length) continue;
+      const pad = Math.max(12, groupPad);
+      let left = Math.min(...placed.map((point) => point.x)) - pad;
+      let top = Math.min(...placed.map((point) => point.y)) - pad - 12;
+      let right = Math.max(...placed.map((point) => point.x + dimensions.width)) + pad;
+      let bottom = Math.max(...placed.map((point) => point.y + dimensions.height)) + pad * .6;
+      if (Number.isFinite(cluster?.x)) {
+        const inset = 6;
+        left = Math.max(left, cluster.x - cluster.width / 2 + inset);
+        top = Math.max(top, cluster.y - cluster.height / 2 + inset);
+        right = Math.min(right, cluster.x + cluster.width / 2 - inset);
+        bottom = Math.min(bottom, cluster.y + cluster.height / 2 - inset);
+      }
+      frames.set(id, { x: Math.round(left), y: Math.round(top), width: Math.round(Math.max(dimensions.width + pad, right - left)),
+        height: Math.round(Math.max(dimensions.height, bottom - top)) });
+    }
+    const routes = new Map();
+    for (const edge of edges) {
+      const source = positions.get(edge.source), target = positions.get(edge.target);
+      if (!source || !target || routes.has(edge.id)) continue;
+      routes.set(edge.id, { x: (source.x + target.x + dimensions.width) / 2, y: (source.y + target.y + dimensions.height) / 2 });
+    }
+    return { direction: orientation, dimensions, positions, frames, routes,
+      width: bounds.width || 1, height: bounds.height || 1 };
+  };
+  if (direction !== 'auto') return make(direction === 'TB' ? 'TB' : 'LR');
+  const horizontal = make('LR'), vertical = make('TB');
+  // Compare how much of the viewport each direction actually fills: a wide graph
+  // scales down to a thin band just as easily as a tall one fits by width.
+  const coverage = (layout) => {
+    const scale = Math.min(Math.max(1, width) / layout.width, Math.max(1, height) / layout.height, 1);
+    return (layout.width * scale * layout.height * scale) / (Math.max(1, width) * Math.max(1, height));
+  };
+  return coverage(vertical) > coverage(horizontal) * 1.02 ? vertical : horizontal;
+}

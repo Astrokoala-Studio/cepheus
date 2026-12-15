@@ -74,7 +74,10 @@ pub fn save_presentation_layout(project: &Path, input: &Value) -> ModelResult<Va
         ));
     }
     let view = &document.spec["views"][0];
-    if view["module"] != "builtin:flow" {
+    if !matches!(
+        view["module"].as_str(),
+        Some("builtin:flow" | "builtin:diagram" | "builtin:relation-map")
+    ) {
         return Err(invalid("This presentation has no editable node layout."));
     }
     let mut positions = if clear {

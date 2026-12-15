@@ -58,6 +58,23 @@ function plate(type) {
         pieces.push(line(pts,i===7?accent:'var(--wire)'));
       }
       break;
+    case 'relation-map': {
+      const nodes = [[-64,-22,12],[-18,-36,20],[-36,24,8],[32,-18,16],[66,18,10],[18,34,6]];
+      const edges = [[0,1],[0,2],[1,2],[1,3],[3,4],[3,5],[2,5]];
+      for(const [a,b] of edges) pieces.push(line([nodes[a],nodes[b]], a===1&&b===3 ? accent : 'var(--wire)'));
+      for(const [i,[x,y,z]] of nodes.entries()) pieces.push(slab(x-6,y-6,z,12,12,6,i===1||i===3?accent:'var(--top)'));
+      break;
+    }
+    case 'diagram': {
+      const frame = (x,y,w,d) => line([[x,y,1],[x+w,y,1],[x+w,y+d,1],[x,y+d,1],[x,y,1]]);
+      pieces.push(frame(-86,-40,88,74),frame(8,-40,74,74));
+      for(const [x,y,z] of [[-72,-32,6],[-72,-4,6],[-30,-32,6],[20,-32,12],[46,2,4],[-64,20,12]])
+        pieces.push(slab(x,y,z,28,17,7,accent));
+      pieces.push(line([[-44,-23,13],[-4,-23,13]],accent));
+      pieces.push(line([[-4,-23,13],[20,-23,13]]));
+      pieces.push(line([[20,-6,13],[20,2,6]]));
+      break;
+    }
     default: {
       const nodes = type==='star-map' ? [[-77,-9,8],[-48,-45,16],[-45,37,2],[-6,-5,26],[23,35,8],[43,-43,13],[75,6,18],[61,36,4]] :
         [[-74,-3,4],[-20,-6,18],[28,-42,7],[48,31,3],[80,0,12]];

@@ -31,6 +31,7 @@ Match built-in views to the actual question and data shape:
 - Reviewing an approval or a return path? Use **swimlanes** (`flow`) to follow each branch to its owner. Use **handoffs** (`graph`) when the question is which teams exchange work and which steps connect them.
 - Investigating a change? Use a **dependency trace** (`graph`) for one object’s neighbors and downstream paths, a **relationship matrix** (`graph`) for a direct connection between two named objects, or a **cluster atlas** (`star-map`) to orient someone to a whole model.
 - Coordinating delivery? Use a **Gantt schedule** (`gantt`) for overlapping intervals and dependencies, or a **milestone calendar** (`timeline`) for events on specific dates.
+- Explaining how a system fits together? Use an **architecture map** (`diagram`) for typed components, layer or trust boundaries and labelled connections, with optional path tracing.
 - Reviewing evidence? Use a **dossier** (`card`) to compare fields on two records, or a **composition report** (`infographic`) to show counts and shares and open the records behind a group.
 - Geographic data with coordinates? Use `map`. Raw fact browsing/editing? Use Project Home (`/browser.html`).
 
@@ -119,6 +120,14 @@ Rule — flow edges
 
    see: references/presentations.md#flow-edge-meaning
 
+Diagram — structure, not sequence
+
+`diagram` answers how the parts fit together; it is not a process chart. One card per deployable or accountable part, typed by `kind` (frontend, backend, database, cloud, security, messagebus, external). Boundaries come from a top-level `关系` with 2–6 same-layer members, not from art direction. Every arrow is a declared connection whose verb matches its direction; `emphasis` marks one main path, `dashed` marks optional or asynchronous traffic, and everything else stays plain. Group by layer, keep the edge-to-node ratio near 1–1.5, and never fill a gap with an invented component.
+
+Authoring order: question → facts → connections → one `.cepv` → layout → verify. Field names in `options` must match the model exactly; a `variantField` typo silently flattens every emphasis.
+
+see: references/diagrams.md
+
 InfoCard — one project default, inherited
 
 Register one `InfoCard TYPE` in a project `.cepv`; every presentation inherits it, and a ViewModel carries no hover code or card datasets. Typed references keep their identity, so hover or deliberate Tab focus opens the card, click pins it, and outside click, Close or Escape dismisses.
@@ -175,11 +184,11 @@ Resident MCP and web runtimes track `.cep` creation, edits, deletion, renames an
 
 Reference — read only what this step needs
 
-model.md → facts; queries.md → schema, projections, sources, pagination; presentations.md → ViewModels; views.md → renderer inputs and field mapping; html-presentations.md → only when no single presentation expresses the interaction; presentation-craft.md → page forms, infographic blocks, typography, charts, diagrams, quality gate and verification for that custom HTML path.
+model.md → facts; queries.md → schema, projections, sources, pagination; presentations.md → ViewModels; views.md → renderer inputs and field mapping; diagrams.md → authoring an architecture map (choosing the shape, boundaries, connections, layout and its quality gate); html-presentations.md → only when no single presentation expresses the interaction; presentation-craft.md → page forms, infographic blocks, typography, charts, diagrams, quality gate and verification for that custom HTML path.
 
 Guide
 
-`cepheus guide --topic presentations` or `cepheus_guide` gives the same context without skill discovery; other topics are model, queries and views.
+`cepheus guide --topic presentations` or `cepheus_guide` gives the same context without skill discovery; other topics are model, queries, views and diagrams.
 
 ## Related skills
 

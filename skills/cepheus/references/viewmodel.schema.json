@@ -19,6 +19,7 @@
     "presentation": {
       "enum": [
         "flow",
+        "diagram",
         "kanban",
         "timeline",
         "gantt",
@@ -99,9 +100,9 @@
   "dependentSchemas": {
     "layout": {
       "properties": {
-        "presentation": {"const": "flow"}
+        "presentation": {"enum": ["flow", "diagram"]}
       }
     }
   },
-  "description": "Compatibility JSON ViewModel envelope; new authoring uses .cepv CEP syntax. Bind the selected renderer's required aliases to runtime queries; see presentations.md and views.md. Saved layout applies only to flow."
+  "description": "Compatibility JSON ViewModel envelope; new authoring uses .cepv CEP syntax. Bind the selected renderer's required aliases to runtime queries; see presentations.md and views.md. Saved layout applies only to flow and diagram."
 }
