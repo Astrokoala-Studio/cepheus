@@ -100,10 +100,14 @@ export const sidePair = (from, to, dimensions) => {
 
 // Connections never share an attachment point: every line arriving on the same
 // side gets its own port, ordered by where the far end sits, so parallel arrows
-// stay apart instead of merging into one stem at the border.
+// stay apart instead of merging into one stem at the border. Lines leaving the
+// same side also take their own corridor, otherwise two arrows to different
+// targets would run down one vertical and read as a single line.
+export const corridorGap = 26;
+
 export function portSeats(edges, positions, dimensions) {
   const { width, height } = dimensions;
-  const buckets = new Map(), sides = new Map(), seats = new Map();
+  const buckets = new Map(), sides = new Map(), ranks = new Map(), seats = new Map();
   for (const edge of edges) {
     const from = positions.get(edge.source), to = positions.get(edge.target);
     if (!from || !to) continue;
@@ -123,7 +127,10 @@ export function portSeats(edges, positions, dimensions) {
       const vb = horizontal ? (b.other?.y ?? 0) + height / 2 : (b.other?.x ?? 0) + width / 2;
       return va - vb || a.id.localeCompare(b.id);
     });
-    entries.forEach((entry, index) => fractions.set(`${key}|${entry.id}`, (index + 1) / (entries.length + 1)));
+    entries.forEach((entry, index) => {
+      fractions.set(`${key}|${entry.id}`, (index + 1) / (entries.length + 1));
+      ranks.set(`${key}|${entry.id}`, { index, count: entries.length });
+    });
   }
   for (const edge of edges) {
     const side = sides.get(edge.id);
@@ -131,9 +138,41 @@ export function portSeats(edges, positions, dimensions) {
     const point = (node, at, fraction) => at === 'l' || at === 'r'
       ? { x: node.x + (at === 'l' ? 0 : width), y: node.y + height * fraction }
       : { x: node.x + width * fraction, y: node.y + (at === 't' ? 0 : height) };
+    const outgoing = ranks.get(`${edge.source}|${side.fromSide}|${edge.id}`) ?? { index: 0, count: 1 };
     seats.set(edge.id, { ...side,
       from: point(positions.get(edge.source), side.fromSide, fractions.get(`${edge.source}|${side.fromSide}|${edge.id}`) ?? .5),
-      to: point(positions.get(edge.target), side.toSide, fractions.get(`${edge.target}|${side.toSide}|${edge.id}`) ?? .5) });
+      to: point(positions.get(edge.target), side.toSide, fractions.get(`${edge.target}|${side.toSide}|${edge.id}`) ?? .5),
+      lane: (outgoing.index - (outgoing.count - 1) / 2) * corridorGap,
+      labelAt: outgoing.count > 1 ? (outgoing.index + 1) / (outgoing.count + 1) : .5 });
   }
   return seats;
+}
+
+// The orthogonal route a connection takes: straight out of the port, across its
+// own corridor, then into the far port. `lane` is what keeps lines that leave
+// the same side from sharing a corridor.
+export function routeCorners(from, to, fromSide, lane = 0) {
+  return fromSide === 'l' || fromSide === 'r'
+    ? [[from.x, from.y], [(from.x + to.x) / 2 + lane, from.y], [(from.x + to.x) / 2 + lane, to.y], [to.x, to.y]]
+    : [[from.x, from.y], [from.x, (from.y + to.y) / 2 + lane], [to.x, (from.y + to.y) / 2 + lane], [to.x, to.y]];
+}
+
+// Where a label sits on that route, as a fraction of its drawn length.
+export function pointAlong(corners, fraction = .5) {
+  const spans = [];
+  let total = 0;
+  for (let index = 1; index < corners.length; index++) {
+    const length = Math.hypot(corners[index][0] - corners[index - 1][0], corners[index][1] - corners[index - 1][1]);
+    spans.push(length); total += length;
+  }
+  let target = total * fraction;
+  for (let index = 0; index < spans.length; index++) {
+    if (target <= spans[index] || index === spans.length - 1) {
+      const ratio = spans[index] ? Math.min(1, target / spans[index]) : 0;
+      const [px, py] = corners[index], [nx, ny] = corners[index + 1];
+      return { x: px + (nx - px) * ratio, y: py + (ny - py) * ratio };
+    }
+    target -= spans[index];
+  }
+  return { x: corners[0][0], y: corners[0][1] };
 }

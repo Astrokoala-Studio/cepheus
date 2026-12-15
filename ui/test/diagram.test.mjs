@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { diagramData, reachable } from '../src/diagram-data.js';
-import { layoutDiagram, diagramDimensions, sidePair, portSeats } from '../src/diagram-layout.js';
+import { layoutDiagram, diagramDimensions, sidePair, portSeats, routeCorners, pointAlong } from '../src/diagram-layout.js';
 import { classifyBoundary, classifyKind, classifyVariant } from '../src/diagram-kinds.js';
 
 const set = (keys, rows, truncated = false) => ({
@@ -152,5 +152,21 @@ test('portSeats keeps parallel connections on separate attachment points', () =>
   assert.notEqual(down.from.x, up.to.x, 'departures do not share a point');
   assert.deepEqual(sidePair({ x: 0, y: 0 }, { x: 260, y: 20 }, dimensions), ['r', 'l']);
   assert.deepEqual(sidePair({ x: 0, y: 0 }, { x: 20, y: 260 }, dimensions), ['b', 't']);
+});
+
+
+test('connections leaving one side take separate corridors and label slots', () => {
+  const dimensions = diagramDimensions(true);
+  const positions = new Map([['a', { x: 0, y: 0 }], ['b', { x: 320, y: -120 }], ['c', { x: 320, y: 220 }]]);
+  const seats = portSeats([{ id: 'up', source: 'a', target: 'b' }, { id: 'down', source: 'a', target: 'c' }], positions, dimensions);
+  const up = seats.get('up'), down = seats.get('down');
+  assert.equal(up.fromSide, 'r');
+  assert.notEqual(up.from.y, down.from.y, 'departures do not share a point');
+  assert.notEqual(up.lane, down.lane, 'departures take different corridors');
+  assert.notEqual(up.labelAt, down.labelAt, 'labels do not stack on one slot');
+  const corners = routeCorners(up.from, up.to, up.fromSide, up.lane);
+  assert.equal(corners.length, 4);
+  const middle = pointAlong(corners, .5);
+  assert.ok(middle.x > up.from.x && middle.x < up.to.x + 1);
 });
 

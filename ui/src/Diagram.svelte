@@ -9,7 +9,7 @@
   import FlowEdgeTooltip from './FlowEdgeTooltip.svelte';
   import { messages } from './data.js';
   import { diagramMessages, reachable } from './diagram-data.js';
-  import { layoutDiagram, sidePair, portSeats } from './diagram-layout.js';
+  import { layoutDiagram, sidePair, portSeats, routeCorners, pointAlong } from './diagram-layout.js';
   import { KINDS, KIND_ORDER, VARIANTS } from './diagram-kinds.js';
 
   let { state: view } = $props();
@@ -188,33 +188,30 @@
     if (!layout) return;
     const selectedId = view.selection?.id;
     const placed = ports(links);
-    // Labels from different connections can land on the same corridor; nudge the
-    // lower one until the two pills no longer overlap.
-    const labelDy = new Map();
-    const boxes = [];
+    // Two connections can still share a corridor; rather than stack their
+    // pills, each label slides along its own line until the two separate.
+    const labelAt = new Map(), taken = [];
+    const bowPoint = (seat, bow, at) => {
+      const dx = seat.to.x - seat.from.x, dy = seat.to.y - seat.from.y, length = Math.hypot(dx, dy) || 1;
+      const cx = (seat.from.x + seat.to.x) / 2 + (-dy / length) * bow, cy = (seat.from.y + seat.to.y) / 2 + (dx / length) * bow;
+      return {x: (1 - at) ** 2 * seat.from.x + 2 * (1 - at) * at * cx + at ** 2 * seat.to.x,
+        y: (1 - at) ** 2 * seat.from.y + 2 * (1 - at) * at * cy + at ** 2 * seat.to.y};
+    };
     for (const edge of links) {
       if (!edge.label) continue;
       const seat = placed.get(edge.id);
       if (!seat) continue;
-      const bow = edge.parallel?.offset ?? 0, at = edge.parallel?.label ?? .5;
-      if (bow) {
-        const dx = seat.to.x - seat.from.x, dy = seat.to.y - seat.from.y, length = Math.hypot(dx, dy) || 1;
-        const cx = (seat.from.x + seat.to.x) / 2 + (-dy / length) * bow, cy = (seat.from.y + seat.to.y) / 2 + (dx / length) * bow;
-        boxes.push({id: edge.id, x: (1 - at) ** 2 * seat.from.x + 2 * (1 - at) * at * cx + at ** 2 * seat.to.x,
-          y: (1 - at) ** 2 * seat.from.y + 2 * (1 - at) * at * cy + at ** 2 * seat.to.y});
-      } else {
-        const line = getSmoothStepPath({sourceX: seat.from.x, sourceY: seat.from.y, targetX: seat.to.x, targetY: seat.to.y,
-          sourcePosition: SIDES[seat.fromSide], targetPosition: SIDES[seat.toSide]});
-        boxes.push({id: edge.id, x: line[1], y: line[2]});
+      const bow = edge.parallel?.offset ?? 0;
+      const spot = (at) => bow ? bowPoint(seat, bow, at)
+        : pointAlong(routeCorners(seat.from, seat.to, seat.fromSide, seat.lane), at);
+      let at = edge.parallel?.label ?? seat.labelAt ?? .5, point = spot(at);
+      for (let step = 0; step < 8; step++) {
+        if (!taken.some((other) => Math.abs(other.x - point.x) < 104 && Math.abs(other.y - point.y) < 26)) break;
+        at = Math.min(.86, at + .08);
+        point = spot(at);
       }
-    }
-    boxes.sort((a, b) => a.y - b.y);
-    const settled = [];
-    for (const box of boxes) {
-      let y = box.y;
-      for (const other of settled) if (Math.abs(other.x - box.x) < 96 && Math.abs(other.y - y) < 19) y = other.y + 19;
-      labelDy.set(box.id, y - box.y);
-      settled.push({x: box.x, y});
+      labelAt.set(edge.id, at);
+      taken.push(point);
     }
 
     edges = links.map((edge) => {
@@ -232,8 +229,8 @@
       return { id: edge.id, source: edge.source, target: edge.target, label: edge.label,
         type: 'cepheus', sourceHandle:`s-${fromSide}`, targetHandle:`t-${toSide}`,
         sourcePosition:SIDES[fromSide], targetPosition:SIDES[toSide],
-        data: {...(layout.routes.get(edge.id) ?? {}), offset: edge.parallel?.offset ?? 0, labelAt: edge.parallel?.label ?? .5,
-          from: seat?.from, to: seat?.to, labelDy: labelDy.get(edge.id) ?? 0,
+        data: {...(layout.routes.get(edge.id) ?? {}), offset: edge.parallel?.offset ?? 0, labelAt: labelAt.get(edge.id) ?? .5,
+          from: seat?.from, to: seat?.to, lane: seat?.lane ?? 0, fromSide,
           chosen,ariaLabel,select,hover,leave:()=>{hoveredEdgeId=null;}}, animated: animated && edge.variant === 'emphasis',
         selected:chosen,focusable:true,ariaRole:'button',ariaLabel,interactionWidth:24,
         domAttributes:{'aria-pressed':String(chosen),onkeydown:(event)=>{if(['Enter',' '].includes(event.key)){event.preventDefault();event.stopPropagation();select(event.currentTarget);}}},

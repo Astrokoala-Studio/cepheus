@@ -137,11 +137,11 @@ the rest is packed around those clusters.
   behind a detail view.
 - **One emphasis.** `emphasis` marks the path to read first; two competing
   highlights cancel each other.
-- **Let parallel connections fan out.** Several connections between one pair of
-  components stay separate: each takes its own port along the shared side, bows
-  beside its siblings, and carries its own label. Declare the meaning in the
-  edge label — `label` is part of the edge identity, so a second connection is
-  never collapsed into the first.
+- **Let parallel connections fan out.** Several connections leaving one component
+  never share a port, a corridor or a label slot: each takes its own attachment
+  point, its own lane between the columns, and its own place on the line. Declare
+  the meaning in the edge label — `label` is part of the edge identity, so a
+  second connection is never collapsed into the first.
 - **Explain the vocabulary in `caption`.** One line stating what arrows mean and
   whether dashed edges are asynchronous.
 
