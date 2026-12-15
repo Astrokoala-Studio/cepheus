@@ -232,6 +232,7 @@ loop inside each view.
 | `builtin:star-map` | `nodes`, directed links and optional `groups` with `$members` | `clusterField` groups the atlas and enables its member index. See [Star map](#star-map). |
 | `builtin:flow` | `nodes` and directed links | `flowMode: swimlanes` with `groupField` arranges steps by owner. `exceptionRelations` marks authored branch labels. The canvas supports automatic and saved layouts. |
 | `builtin:diagram` | `nodes`, optional `groups` with `$members`, directed links | `kindField` types the cards, `groupField` or `关系` groups draw boundaries, `variantField` emphasises the main path. See [Diagram](#diagram). |
+| `builtin:relation-map` | `nodes` with an avatar or portrait link, relation links with a label, optional `groups` with `$members` and a colour | `style` picks `avatar` (default) or `minimal` dots; links are coloured by semantic category and faction hulls come from the groups. See [Relation map](#relation-map). |
 | `builtin:timeline` | `items` with a mapped date or order | `timelineMode: agenda` opens the date picker and journal. See [Timeline](#timeline). |
 | `builtin:gantt` | `items` with `dateField`, optional `endField`, `groupField` and `relations` | Inclusive ISO dates set the bars. Owner filtering and dependency lines use the mapped groups and references. |
 | `builtin:infographic` | `items` grouped by `groupField` (defaults to `$type`) | `breakdownField` adds a second category. Selecting a group or cross-tab cell lists its records. |
@@ -410,6 +411,42 @@ Authoring rules:
 `skills/cepheus/templates/views/architecture.cepv` is the minimal English
 starter, and `examples/架构图` holds a Chinese worked example with boundaries,
 a traced path and a dark-theme screenshot in `docs/diagram-preview.png`.
+
+### Relation map
+
+`builtin:relation-map` draws a cast of characters instead of a system: one node
+per person, links between them, and a hull around each faction. Use it for
+novels, dramas, case files — anything where the interesting structure is who
+stands next to whom.
+
+```json
+{"id":"cast","element":"cast","module":"builtin:relation-map","options":{
+  "style":"avatar","groupField":"阵营","edgeLabelField":"关系",
+  "title":"Cast"}}
+```
+
+Nodes read `label`, `subtitle`, `summary`, `tags`, `avatar` and `color`, with
+Chinese aliases (`名称`, `身份`, `简介`, `标签`, `头像`). Links read `label` for
+the pill and are coloured by keyword: romance, hostility, family, friendship,
+hierarchy and a few minor categories (`SEMANTIC_CATEGORIES` in
+`ui/src/relation-map-data.js`). Groups take `$members` and a `color`; a node
+with a `阵营` / `group` / `faction` value joins that group even without a member
+list, and gets its colour.
+
+| Option | Default | Effect |
+| --- | --- | --- |
+| `style` | `avatar` | `minimal` or `dots` drops the portraits for degree-scaled dots |
+| `groupField` | `group` / `阵营` / `faction` | Field that assigns a faction |
+| `avatarField` | `avatar` / `image` / `头像` | Image URL, absolute path or data URI |
+| `edgeLabelField` | `label` / `身份` / `语义类型` | Text of the relationship pill |
+| `colorRules` | — | `{keyword: "#hex"}` overrides the semantic palette |
+| `draggable` | `true` | `false` locks the layout |
+| `locale` | page language | `zh` / `en` for labels and category names |
+| `layout.positions` | auto | Saved coordinates, written by dragging |
+
+The toolbar carries faction and category filters, a search box and a style
+toggle, and selecting a link pins its details. Dragging a node saves
+`layout.positions` into the `.cepv` exactly like `flow` and `diagram`.
 
 ### Timeline
 

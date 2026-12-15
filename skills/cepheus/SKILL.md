@@ -32,6 +32,7 @@ Match built-in views to the actual question and data shape:
 - Investigating a change? Use a **dependency trace** (`graph`) for one object’s neighbors and downstream paths, a **relationship matrix** (`graph`) for a direct connection between two named objects, or a **cluster atlas** (`star-map`) to orient someone to a whole model.
 - Coordinating delivery? Use a **Gantt schedule** (`gantt`) for overlapping intervals and dependencies, or a **milestone calendar** (`timeline`) for events on specific dates.
 - Explaining how a system fits together? Use an **architecture map** (`diagram`), the archify-style picture: typed component cards, dashed layer or trust boundaries, orthogonal connections that each keep their own lane and label, a legend of what is on screen, and optional path tracing.
+- Mapping people rather than parts — a cast, a family, a case file? Use a **relation map** (`relation-map`): one node per person, faction hulls, and links coloured by romance, hostility, family, friendship or hierarchy.
 - Reviewing evidence? Use a **dossier** (`card`) to compare fields on two records, or a **composition report** (`infographic`) to show counts and shares and open the records behind a group.
 - Geographic data with coordinates? Use `map`. Raw fact browsing/editing? Use Project Home (`/browser.html`).
 

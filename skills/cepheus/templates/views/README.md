@@ -15,6 +15,7 @@
 | [构成分析报告](composition.cepv) | 汇报事项按团队或状态的分布，并说明一个占比由哪些事项组成。 | 运维有 2 条，占当前 5 条记录的 40%。点「Operations × Planned」可以看到发布和监控两条明细。分母是当前载入的记录数。 | 主分类 `group`。交叉统计再绑定 `options.breakdownField`。 |
 | [分组星图](atlas.cepv) | 新成员熟悉一个模型，先找团队或模块，再看某个对象与谁相连。 | 分组索引可高亮 Operations 的成员。点「Publish release」，可查看与它直接相连的验证和监控事项。 | 对象、分组 `options.clusterField`。展示连接需要有向引用或边数据。 |
 | [架构图](architecture.cepv) | 讲清一次发布经过哪些系统，各自属于哪一层，箭头代表什么（archify 风格）。 | 六张按类型着色的组件卡，「Release」「Runtime」两个虚线边界，强调主链路、异步采样用虚线。点卡片可沿下游追踪。 | 组件 `Component`（`kind`/`role`/`zone`）、`Connection` 连接，以及带 `类型` 和 `成员` 的 `关系` 边界。示例事实见 [release.cep](release.cep)。 |
+| 关系图（`relation-map`，暂无模板文件） | 梳理人物关系：一个演员表、一个家族、一桩案子，谁跟谁是什么关系。 | 头像或圆点两种画法，按阵营圈出虚线轮廓，关系标签按情感／敌对／家族／友谊／上下级着色。可按阵营和类别筛选，拖动节点会保存位置。 | 人物 `label`（可加 `subtitle`/`avatar`/`阵营`），关系 `edgeLabel`，分组带 `成员` 和 `color`。 |
 
 需要查找原始记录、查看字段来源或编辑事实时，打开 Home 的数据库。要分享一份可搜索、排序的字段清单，可用 `table`。要查看经纬度对应的地点分布，可用 `map`。
 
