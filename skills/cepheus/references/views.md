@@ -372,6 +372,9 @@ Cards are fixed size (198×72 compact, 226×100 otherwise) so the map does not
 reflow between readings. The legend lists only the kinds and variants actually
 on the canvas, so an empty category never appears. Tracing walks declared edges
 in the chosen direction and never routes through a boundary it has no edge for.
+Connections are orthogonal and never share a route: each gets its own port on the
+side it touches, its own lane when several corridors land on the same column, and
+its own label slot, so two arrows between the same components stay two lines.
 Boundaries are drawn behind the cards, are not selectable and do not open a
 popup. Selecting a component reuses the Flow popup: category, summary,
 `detailFields` and source links; details and references stay inside the card

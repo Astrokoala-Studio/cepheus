@@ -9,6 +9,24 @@ whole-model atlas, use `star-map`.
 A diagram is authored, not generated from layout luck. The order below keeps the
 picture honest: question → facts → structure → bindings → shape → verification.
 
+The visual reference is **archify**: type-coloured cards with an icon, a small
+type name, a bold label and a muted responsibility line; dashed frames with a
+corner label for a layer or trust zone; thin orthogonal connections with small
+label pills; a legend for what is actually on screen; click-to-trace. When
+someone asks for "an archify-style diagram" or shows one as the target, this view
+is the answer — and the table below maps their JSON onto Cepheus facts.
+
+| archify | Cepheus |
+| --- | --- |
+| `components[].type / label / sublabel` | `Component` with `kind` / `label` / `role` |
+| `components[].pos / size` | `layout.positions` in the ViewModel, or auto Dagre |
+| `boundaries{kind, label, wraps}` | a top-level `关系` with `类型`, `label` and 2+ members |
+| `connections{from, to, label}` | a `Connection` object with `起点` / `终点` / `语义` |
+| `variant: emphasis / dashed / security` | `方式: emphasis / async / security` via `variantField` |
+| `fromSide / toSide`, anchor slots | derived: each connection gets its own port and lane |
+| `labelAt` | derived: labels get their own slot on their own line |
+| theme switch, legend, path highlight | app theme, `legend`, and `trace: down / up` |
+
 ## 1. Pick the shape before the data
 
 | The reader is asking | Reach for |
@@ -145,6 +163,35 @@ the rest is packed around those clusters.
 - **Explain the vocabulary in `caption`.** One line stating what arrows mean and
   whether dashed edges are asynchronous.
 
+### Pinning the grid
+
+Auto layout is the default, but a map that is read as a poster — README, slide,
+review doc — benefits from hand-placed columns, exactly like archify's `pos`.
+`layout.positions` takes flow pixels on the card's top-left corner:
+
+```cep
+layout:
+  positions:
+    browser:
+      x: 40
+      y: 330
+    gateway:
+      x: 320
+      y: 40
+    store:
+      x: 620
+      y: 100
+```
+
+- Column step ≈ card width + 100 (226 + 100 for full-size cards, 198 + 100 in
+  `compact`), row step ≈ card height + 90. Even steps are what make a grid read as
+  a grid.
+- One concern per column: entry, services, state. Do not interleave.
+- Boundaries are drawn around their members, so leave a little breathing room
+  between a frame edge and the next column.
+- Anything you drag in the browser is written back to the same block; "arrange"
+  clears it and returns to auto layout.
+
 ## 6. Verify before presenting
 
 ```powershell
@@ -162,7 +209,9 @@ Then open the page and check, in this order:
 3. Each boundary contains exactly its members, and no card sits in a boundary it
    does not belong to.
 4. `kind` colours match the legend, and the legend lists only what is on screen.
-5. The trace passes 5-second test: title, one claim, the main path visible; the
+5. No two connectors share a port, a lane or a label slot; every arrow can be
+   followed from source to target without ambiguity.
+6. The trace passes 5-second test: title, one claim, the main path visible; the
    rest is readable on selection.
 
 | Symptom | Usual cause | Fix |
@@ -173,6 +222,8 @@ Then open the page and check, in this order:
 | Boundary shows a camelCase name | Group has no label | Add `label` (or `名称`) to the `关系` object |
 | Cards overlap the frame | Too many members in one cluster at high zoom | Reduce members, widen `nodeSpacing`, or split the zone |
 | Arrows to missing cards | Endpoint object not loaded by the query | Widen the query; the dropped count is reported, not drawn |
+| Two connections show as one arrow | Both declare the same `语义`, so they share one edge identity | Give each connection a distinct verb; the pair only fans out when the labels differ |
+| One long vertical with two labels | Two corridors land on the same column and the map is very wide | Usually resolved by ports and lanes; if not, add `nodeSpacing` or pin a grid |
 
 ## Worked examples
 

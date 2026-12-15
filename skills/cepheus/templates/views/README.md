@@ -14,7 +14,7 @@
 | [对象档案与字段对比](dossier.cepv) | 评审两个方案、流程环节或配置，找出字段差异。 | 从索引选择构建和验证，两份档案按字段对齐。「只看差异」会列出不同的负责人、状态或日期，也能检查引用和嵌套值。 | 对象、名称 `label` 和待比较字段 `details`。并排比较需要两条记录。 |
 | [构成分析报告](composition.cepv) | 汇报事项按团队或状态的分布，并说明一个占比由哪些事项组成。 | 运维有 2 条，占当前 5 条记录的 40%。点「Operations × Planned」可以看到发布和监控两条明细。分母是当前载入的记录数。 | 主分类 `group`。交叉统计再绑定 `options.breakdownField`。 |
 | [分组星图](atlas.cepv) | 新成员熟悉一个模型，先找团队或模块，再看某个对象与谁相连。 | 分组索引可高亮 Operations 的成员。点「Publish release」，可查看与它直接相连的验证和监控事项。 | 对象、分组 `options.clusterField`。展示连接需要有向引用或边数据。 |
-| [架构图](architecture.cepv) | 讲清一次发布经过哪些系统，各自属于哪一层，箭头代表什么。 | 六张按类型着色的组件卡，「Release」「Runtime」两个虚线边界，强调主链路、异步采样用虚线。点卡片可沿下游追踪。 | 组件 `Component`（`kind`/`role`/`zone`）、`Connection` 连接，以及带 `类型` 和 `成员` 的 `关系` 边界。示例事实见 [release.cep](release.cep)。 |
+| [架构图](architecture.cepv) | 讲清一次发布经过哪些系统，各自属于哪一层，箭头代表什么（archify 风格）。 | 六张按类型着色的组件卡，「Release」「Runtime」两个虚线边界，强调主链路、异步采样用虚线。点卡片可沿下游追踪。 | 组件 `Component`（`kind`/`role`/`zone`）、`Connection` 连接，以及带 `类型` 和 `成员` 的 `关系` 边界。示例事实见 [release.cep](release.cep)。 |
 
 需要查找原始记录、查看字段来源或编辑事实时，打开 Home 的数据库。要分享一份可搜索、排序的字段清单，可用 `table`。要查看经纬度对应的地点分布，可用 `map`。
 
@@ -31,3 +31,4 @@ cepheus serve --root . --viewmodel swimlanes.cepv
 3. 用 `cepheus serve --root <项目目录> --viewmodel <文件名.cepv>` 打开。向用户说明这个视图回答的具体问题，并指出一条可以点开核对的记录或关系。
 
 配色由读者在「外观」中选择，保存在当前浏览器。同一服务地址下的 Home、各个项目和 View 共用这项偏好。
+
