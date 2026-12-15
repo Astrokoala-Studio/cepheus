@@ -9,7 +9,7 @@
   import FlowEdgeTooltip from './FlowEdgeTooltip.svelte';
   import { messages } from './data.js';
   import { diagramMessages, reachable } from './diagram-data.js';
-  import { layoutDiagram } from './diagram-layout.js';
+  import { layoutDiagram, sidePair, portSeats } from './diagram-layout.js';
   import { KINDS, KIND_ORDER, VARIANTS } from './diagram-kinds.js';
 
   let { state: view } = $props();
@@ -84,7 +84,7 @@
     if (!focusedEdge || !layout) return null;
     const source=nodes.find(node=>node.id===focusedEdge.source),target=nodes.find(node=>node.id===focusedEdge.target);
     if (!source || !target) return null;
-    const [fromSide,toSide]=sidePair(source.position,target.position);
+    const [fromSide,toSide]=sidePair(source.position,target.position,layout.dimensions);
     const start=sidePoint(source.position,fromSide),end=sidePoint(target.position,toSide);
     const smooth=getSmoothStepPath({sourceX:start.x,sourceY:start.y,targetX:end.x,targetY:end.y,sourcePosition:SIDES[fromSide],targetPosition:SIDES[toSide]});
     const automatic=[source,target].every(node=>{const point=layout.positions.get(node.id);return point&&Math.abs(point.x-node.position.x)<.01&&Math.abs(point.y-node.position.y)<.01;});
@@ -98,15 +98,9 @@
   const variantColor = (variant) => variant === 'emphasis' ? 'var(--cp-accent)' : variant === 'security' ? 'var(--cp-danger)' : 'var(--cp-muted)';
   const variantWidth = (variant, active) => active ? 3.2 : variant === 'emphasis' ? 2.2 : variant === 'security' ? 1.8 : 1.3;
   const SIDES = { r: Position.Right, l: Position.Left, t: Position.Top, b: Position.Bottom };
-  // Attach each connection to the sides that actually face each other, so a
-  // vertical neighbour does not receive an arrow that loops out to the right.
-  const sidePair = (from, to) => {
-    const dimensions = layout?.dimensions ?? {width: 0, height: 0};
-    const dx = (to.x + dimensions.width / 2) - (from.x + dimensions.width / 2);
-    const dy = (to.y + dimensions.height / 2) - (from.y + dimensions.height / 2);
-    if (Math.abs(dx) >= Math.abs(dy) * .8) return dx >= 0 ? ['r', 'l'] : ['l', 'r'];
-    return dy >= 0 ? ['b', 't'] : ['t', 'b'];
-  };
+  // Connections are seated on their own port along the facing side; the helper
+  // lives with the layout so the geometry can be unit-tested.
+  const ports = (list) => portSeats(list, positions, layout.dimensions);
   const sidePoint = (node, side) => {
     const {width, height} = layout.dimensions;
     return {x: node.x + (side === 'l' ? 0 : side === 'r' ? width : width / 2),
@@ -193,6 +187,35 @@
   $effect(() => {
     if (!layout) return;
     const selectedId = view.selection?.id;
+    const placed = ports(links);
+    // Labels from different connections can land on the same corridor; nudge the
+    // lower one until the two pills no longer overlap.
+    const labelDy = new Map();
+    const boxes = [];
+    for (const edge of links) {
+      if (!edge.label) continue;
+      const seat = placed.get(edge.id);
+      if (!seat) continue;
+      const bow = edge.parallel?.offset ?? 0, at = edge.parallel?.label ?? .5;
+      if (bow) {
+        const dx = seat.to.x - seat.from.x, dy = seat.to.y - seat.from.y, length = Math.hypot(dx, dy) || 1;
+        const cx = (seat.from.x + seat.to.x) / 2 + (-dy / length) * bow, cy = (seat.from.y + seat.to.y) / 2 + (dx / length) * bow;
+        boxes.push({id: edge.id, x: (1 - at) ** 2 * seat.from.x + 2 * (1 - at) * at * cx + at ** 2 * seat.to.x,
+          y: (1 - at) ** 2 * seat.from.y + 2 * (1 - at) * at * cy + at ** 2 * seat.to.y});
+      } else {
+        const line = getSmoothStepPath({sourceX: seat.from.x, sourceY: seat.from.y, targetX: seat.to.x, targetY: seat.to.y,
+          sourcePosition: SIDES[seat.fromSide], targetPosition: SIDES[seat.toSide]});
+        boxes.push({id: edge.id, x: line[1], y: line[2]});
+      }
+    }
+    boxes.sort((a, b) => a.y - b.y);
+    const settled = [];
+    for (const box of boxes) {
+      let y = box.y;
+      for (const other of settled) if (Math.abs(other.x - box.x) < 96 && Math.abs(other.y - y) < 19) y = other.y + 19;
+      labelDy.set(box.id, y - box.y);
+      settled.push({x: box.x, y});
+    }
 
     edges = links.map((edge) => {
       const chosen=focusedEdge?.id===edge.id, hovered=hoveredEdgeId===edge.id;
@@ -203,12 +226,14 @@
       const labels=edgeLabels(edge),ariaLabel=`${labels.sourceLabel} → ${labels.targetLabel}${edge.label?`: ${edge.label}`:''}`;
       const select=(element)=>selectEdge(edge,element), hover=(event)=>hoverEdge(edge,event);
       const from=positions.get(edge.source),to=positions.get(edge.target);
-      const [fromSide,toSide]=from&&to?sidePair(from,to):(direction==='LR'?['r','l']:['b','t']);
+      const [fromSide,toSide]=from&&to?sidePair(from,to,layout.dimensions):(direction==='LR'?['r','l']:['b','t']);
+      const seat=placed.get(edge.id);
       
       return { id: edge.id, source: edge.source, target: edge.target, label: edge.label,
         type: 'cepheus', sourceHandle:`s-${fromSide}`, targetHandle:`t-${toSide}`,
         sourcePosition:SIDES[fromSide], targetPosition:SIDES[toSide],
         data: {...(layout.routes.get(edge.id) ?? {}), offset: edge.parallel?.offset ?? 0, labelAt: edge.parallel?.label ?? .5,
+          from: seat?.from, to: seat?.to, labelDy: labelDy.get(edge.id) ?? 0,
           chosen,ariaLabel,select,hover,leave:()=>{hoveredEdgeId=null;}}, animated: animated && edge.variant === 'emphasis',
         selected:chosen,focusable:true,ariaRole:'button',ariaLabel,interactionWidth:24,
         domAttributes:{'aria-pressed':String(chosen),onkeydown:(event)=>{if(['Enter',' '].includes(event.key)){event.preventDefault();event.stopPropagation();select(event.currentTarget);}}},
@@ -383,3 +408,4 @@
   :global(.svelte-flow__minimap){border:1px solid var(--cp-line);border-radius:7px;overflow:hidden}:global(.svelte-flow__controls){box-shadow:0 2px 6px var(--cp-shadow)}
   @container(max-width:600px){.legend{padding:7px 13px}.legend .boundary-key{display:none}}
 </style>
+

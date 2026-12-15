@@ -89,3 +89,51 @@ export function layoutDiagram(items, edges, boundaries, { compact = false, direc
   };
   return coverage(vertical) > coverage(horizontal) * 1.02 ? vertical : horizontal;
 }
+
+// Attach a connection to the sides that actually face each other, so a vertical
+// neighbour does not receive an arrow that loops out to the right.
+export const sidePair = (from, to, dimensions) => {
+  const dx = to.x - from.x, dy = to.y - from.y;
+  if (Math.abs(dx) >= Math.abs(dy) * .8) return dx >= 0 ? ['r', 'l'] : ['l', 'r'];
+  return dy >= 0 ? ['b', 't'] : ['t', 'b'];
+};
+
+// Connections never share an attachment point: every line arriving on the same
+// side gets its own port, ordered by where the far end sits, so parallel arrows
+// stay apart instead of merging into one stem at the border.
+export function portSeats(edges, positions, dimensions) {
+  const { width, height } = dimensions;
+  const buckets = new Map(), sides = new Map(), seats = new Map();
+  for (const edge of edges) {
+    const from = positions.get(edge.source), to = positions.get(edge.target);
+    if (!from || !to) continue;
+    const [fromSide, toSide] = sidePair(from, to, dimensions);
+    sides.set(edge.id, { fromSide, toSide });
+    for (const [nodeId, side, otherId] of [[edge.source, fromSide, edge.target], [edge.target, toSide, edge.source]]) {
+      const key = `${nodeId}|${side}`;
+      if (!buckets.has(key)) buckets.set(key, []);
+      buckets.get(key).push({ id: edge.id, other: positions.get(otherId) });
+    }
+  }
+  const fractions = new Map();
+  for (const [key, entries] of buckets) {
+    const side = key.split('|')[1], horizontal = side === 'l' || side === 'r';
+    entries.sort((a, b) => {
+      const va = horizontal ? (a.other?.y ?? 0) + height / 2 : (a.other?.x ?? 0) + width / 2;
+      const vb = horizontal ? (b.other?.y ?? 0) + height / 2 : (b.other?.x ?? 0) + width / 2;
+      return va - vb || a.id.localeCompare(b.id);
+    });
+    entries.forEach((entry, index) => fractions.set(`${key}|${entry.id}`, (index + 1) / (entries.length + 1)));
+  }
+  for (const edge of edges) {
+    const side = sides.get(edge.id);
+    if (!side) continue;
+    const point = (node, at, fraction) => at === 'l' || at === 'r'
+      ? { x: node.x + (at === 'l' ? 0 : width), y: node.y + height * fraction }
+      : { x: node.x + width * fraction, y: node.y + (at === 't' ? 0 : height) };
+    seats.set(edge.id, { ...side,
+      from: point(positions.get(edge.source), side.fromSide, fractions.get(`${edge.source}|${side.fromSide}|${edge.id}`) ?? .5),
+      to: point(positions.get(edge.target), side.toSide, fractions.get(`${edge.target}|${side.toSide}|${edge.id}`) ?? .5) });
+  }
+  return seats;
+}

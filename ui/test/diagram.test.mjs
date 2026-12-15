@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { diagramData, reachable } from '../src/diagram-data.js';
-import { layoutDiagram, diagramDimensions } from '../src/diagram-layout.js';
+import { layoutDiagram, diagramDimensions, sidePair, portSeats } from '../src/diagram-layout.js';
 import { classifyBoundary, classifyKind, classifyVariant } from '../src/diagram-kinds.js';
 
 const set = (keys, rows, truncated = false) => ({
@@ -133,3 +133,24 @@ test('layoutDiagram frames members and leaves outsiders outside the boundary', (
   assert.equal(inside, false);
   assert.ok(layout.routes.get('e2'));
 });
+
+test('portSeats keeps parallel connections on separate attachment points', () => {
+  const dimensions = diagramDimensions(false);
+  const positions = new Map([['a', { x: 0, y: 0 }], ['b', { x: 0, y: 220 }]]);
+  const edges = [
+    { id: 'go', source: 'a', target: 'b' },
+    { id: 'back', source: 'b', target: 'a' },
+  ];
+  const seats = portSeats(edges, positions, dimensions);
+  const down = seats.get('go'), up = seats.get('back');
+  assert.deepEqual([down.fromSide, down.toSide], ['b', 't']);
+  assert.deepEqual([up.fromSide, up.toSide], ['t', 'b']);
+  // Four lines touch the top border of `b`: two leave it, two arrive on it.
+  const portsOnB = [down.to, up.from].map((point) => point.y);
+  assert.ok(portsOnB.every((y) => Math.abs(y - positions.get('b').y) < .01), 'ports sit on the border');
+  assert.notEqual(down.to.x, up.from.x, 'arrivals do not share a point');
+  assert.notEqual(down.from.x, up.to.x, 'departures do not share a point');
+  assert.deepEqual(sidePair({ x: 0, y: 0 }, { x: 260, y: 20 }, dimensions), ['r', 'l']);
+  assert.deepEqual(sidePair({ x: 0, y: 0 }, { x: 20, y: 260 }, dimensions), ['b', 't']);
+});
+
