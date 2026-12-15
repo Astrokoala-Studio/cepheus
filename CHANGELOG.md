@@ -4,9 +4,15 @@ All notable changes to Cepheus are documented in this file.
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-15
+
 ### Added
-- **Diagram View**: `builtin:diagram` renders an architecture map from model facts — typed component cards (`frontend`, `backend`, `database`, `cloud`, `security`, `messagebus`, `external`, `other`), dashed layer or trust boundaries from `关系` groups, labelled connections with `emphasis` / `security` / `dashed` variants, a legend of what is actually on screen, and downstream/upstream path tracing. Layout is compound Dagre, so members stay inside their boundary; dragging saves `layout.positions` like `flow`. Documented in `references/diagrams.md`, with an English template (`templates/views/architecture.cepv`) and a Chinese example in `examples/架构图`.
+- **Diagram View**: `builtin:diagram` renders an architecture map from model facts — typed component cards (`frontend`, `backend`, `database`, `cloud`, `security`, `messagebus`, `external`, `other`), dashed layer or trust boundaries from `关系` groups, labelled connections with `emphasis` / `security` / `dashed` variants, a legend of what is actually on screen, and downstream/upstream path tracing. Layout is compound Dagre, so members stay inside their boundary; dragging saves `layout.positions` like `flow`. The look follows archify, and `references/diagrams.md` maps its JSON onto Cepheus facts. Ships an English template (`templates/views/architecture.cepv`) and a Chinese example in `examples/架构图`.
+- **Relation Map View**: `builtin:relation-map` draws a cast of characters: avatar or minimal-dot nodes, faction hulls, and connections coloured by semantic category (romance, hostility, family, friendship, hierarchy). Filters by faction and category, edge inspection, and the same `layout.positions` persistence.
 - **Parallel Connections**: several connections leaving one component never merge — each takes its own port, its own corridor between the columns and its own label slot, so arrows to different targets no longer run down one line with stacked pills.
+
+### Changed
+- **Serve startup line**: `cepheus serve` now prints the presentation entry URL, so the terminal points at the page instead of the project home.
 
 ## [1.1.1] - 2026-12-09
 
