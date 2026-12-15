@@ -92,7 +92,7 @@
   },
   "files": {
     "THIRD-PARTY-NOTICES.txt": "c3e1d4f21c106faf7a8431a53e6a93cc90c3ee916f59db733beb1e4abca39757",
-    "diagram.js": "b4108c6cfed38f2adb8647bc3a6d764abd65758cd2b1fc1cf1b13761e459dc0f",
+    "diagram.js": "f34697eef628764ad2cd78c52c7178139e64dee56ce348c2818701aa5d929307",
     "dossier.js": "a79600f513c384e9c9dfe36496eb8434352c6360b60c37b4db03c8d8e34b5d90",
     "flow.js": "2989d40feb4b1b26d3becfdf7f3adcc7812506df2c99525f235137bc1f7ba5bf",
     "gantt.js": "b341ce61d81b43961b2bdb0fe9f0510193f3330f11542f2b8063bdb826bef1a9",
@@ -125,7 +125,7 @@
     "src/data.js": "50a0d5222759ded6870c8af2892852e12ff954f17ca76bf840e40967dcd6943d",
     "src/diagram-data.js": "e37c38eff9ac7bb677cc7b2a920595706737a3a9defbf6717c9e8a40a586ce7e",
     "src/diagram-kinds.js": "626b1ad86ca2e3a32b03849e2843c1cf7de1f5cc73ee6a36305dd55ff74dcd1f",
-    "src/diagram-layout.js": "c6114ac243e7ef33161d93b969b38f428bf113fffb6e24b2a215a856666d70e4",
+    "src/diagram-layout.js": "b8afb42b90406ad8ee83928c095f8b89bb3fb60525775bc85a8d622ab4659253",
     "src/Diagram.svelte": "e27a2a618e1c7bde23150a5e3ea832384f2f2689c6099891065778fd78e34454",
     "src/diagram.svelte.js": "a103e5795e9aff23b40ccdc31d8592fd03c2513adee7b91ea37bf51992c3fdf5",
     "src/DiagramBoundary.svelte": "00bd5b18328636709a4c290990c884c8eac2585a1826565e67aa2e65d0fbec9e",

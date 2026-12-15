@@ -138,12 +138,31 @@ export function portSeats(edges, positions, dimensions) {
     const point = (node, at, fraction) => at === 'l' || at === 'r'
       ? { x: node.x + (at === 'l' ? 0 : width), y: node.y + height * fraction }
       : { x: node.x + width * fraction, y: node.y + (at === 't' ? 0 : height) };
-    const outgoing = ranks.get(`${edge.source}|${side.fromSide}|${edge.id}`) ?? { index: 0, count: 1 };
     seats.set(edge.id, { ...side,
       from: point(positions.get(edge.source), side.fromSide, fractions.get(`${edge.source}|${side.fromSide}|${edge.id}`) ?? .5),
-      to: point(positions.get(edge.target), side.toSide, fractions.get(`${edge.target}|${side.toSide}|${edge.id}`) ?? .5),
-      lane: (outgoing.index - (outgoing.count - 1) / 2) * corridorGap,
-      labelAt: outgoing.count > 1 ? (outgoing.index + 1) / (outgoing.count + 1) : .5 });
+      to: point(positions.get(edge.target), side.toSide, fractions.get(`${edge.target}|${side.toSide}|${edge.id}`) ?? .5) });
+  }
+  // Two lines whose corridor lands on the same column overlap even when they
+  // leave different components — a query engine and the document above it can
+  // both drop into the same x. Columns are shared, so the lanes are assigned
+  // per column, not per component.
+  const columns = new Map();
+  for (const [id, seat] of seats) {
+    const horizontal = seat.fromSide === 'l' || seat.fromSide === 'r';
+    const middle = horizontal ? (seat.from.x + seat.to.x) / 2 : (seat.from.y + seat.to.y) / 2;
+    const key = `${horizontal ? 'h' : 'v'}${Math.round(middle / 12)}`;
+    if (!columns.has(key)) columns.set(key, []);
+    columns.get(key).push({ id, seat, horizontal });
+  }
+  for (const entries of columns.values()) {
+    entries.sort((a, b) => {
+      const va = a.horizontal ? a.seat.from.y : a.seat.from.x;
+      const vb = b.horizontal ? b.seat.from.y : b.seat.from.x;
+      return va - vb || a.id.localeCompare(b.id);
+    });
+    entries.forEach(({ id, seat }, index) => seats.set(id, { ...seat,
+      lane: (index - (entries.length - 1) / 2) * corridorGap,
+      labelAt: entries.length > 1 ? (index + 1) / (entries.length + 1) : .5 }));
   }
   return seats;
 }
@@ -176,3 +195,4 @@ export function pointAlong(corners, fraction = .5) {
   }
   return { x: corners[0][0], y: corners[0][1] };
 }
+
